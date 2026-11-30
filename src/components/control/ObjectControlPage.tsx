@@ -118,9 +118,15 @@ function repairInWorkObjects(client: ClientCard): ClientObject[] {
   return (client.objects ?? []).filter((o) => objectInWorkUnderRepair(client, o))
 }
 
-/** Размер ячейки дня (lg: 2 месяца) — легенда зеркалит тот же footprint. */
-const dayCellLgSizeCls =
-  'h-10 w-10 sm:h-9 sm:w-9 rounded text-[9px] leading-tight sm:text-[10px] font-semibold tabular-nums'
+/**
+ * Footprint ячейки дня в режиме lg (1–2 месяца): высота / радиус / кегль.
+ * В сетке день — `w-full`; легенда — та же высота + min-w под текст («будущее»).
+ */
+const dayCellLgFootprintCls =
+  'h-10 sm:h-9 rounded text-sm sm:text-base font-semibold tabular-nums leading-none'
+
+/** Легенда: тот же footprint, что день; min-w = высота ячейки, шире по тексту. */
+const dayLegendChipCls = `inline-flex min-w-10 items-center justify-center px-1 sm:min-w-9 ${dayCellLgFootprintCls}`
 
 /** Дата договора: docDate ремонта, иначе startDate объекта. */
 function objectContractDateIso(o: ClientObject, clientId?: string): string | undefined {
@@ -313,10 +319,10 @@ function MiniMonth({
               type="button"
               title={d.date}
               onClick={() => onPick(d.date, d.future)}
-              className={`flex w-full items-center justify-center font-semibold tabular-nums leading-none ${
+              className={`flex w-full items-center justify-center ${
                 large
-                  ? 'h-10 rounded text-sm sm:h-9 sm:text-base'
-                  : 'h-4 rounded-[2px] text-[9px]'
+                  ? dayCellLgFootprintCls
+                  : 'h-4 rounded-[2px] text-[9px] font-semibold tabular-nums leading-none'
               } ${cls}`}
             >
               {dayNum}
@@ -645,7 +651,6 @@ export default function ObjectControlPage() {
   const focusedContractIso = focusedObject
     ? objectContractDateIso(focusedObject, client?.id)
     : undefined
-  const focusedObjectLabel = focusedObject ? objectDisplayLabel(focusedObject) : 'Объект'
 
   useEffect(() => {
     setCopiedLink(false)
@@ -1028,16 +1033,16 @@ export default function ObjectControlPage() {
 
       {client && (
         <div className={`${panelCls} space-y-2`}>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <div className="space-y-1.5">
             <p
               className={`min-w-0 max-w-full truncate ${panelLabelCls}`}
               title={
                 focusedContractMeta
-                  ? `Объект · ${focusedObjectLabel} · ${focusedContractMeta}`
-                  : `Объект · ${focusedObjectLabel}`
+                  ? `Объект · ${focusedContractMeta}`
+                  : 'Объект'
               }
             >
-              Объект · {focusedObjectLabel}
+              Объект
               {focusedContractMeta ? (
                 <span className="ml-1 font-normal text-gray-500">
                   · {focusedContractMeta}
@@ -1045,28 +1050,26 @@ export default function ObjectControlPage() {
               ) : null}
             </p>
 
-            {inWorkObjects.length > 0 && focusedLink ? (
-              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5 sm:justify-end">                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => void copyForemanLink()}
-                    className={btnSoftPrimaryCls}
-                    title="Скопировать ссылку формы для прораба"
-                  >
-                    {copiedLink ? 'Скопировано' : 'Ссылка прорабу'}
-                  </button>
-                  <Link
-                    to={controlReportPath(focusedLink.token, reportDate)}
-                    className={btnSecondaryCls}
-                  >
-                    Форма →
-                  </Link>
-                </div>
-              </div>
-            ) : null}
-
             {inWorkObjects.length > 0 ? (
-              <div className="ml-auto flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center justify-start gap-x-2 gap-y-1.5">
+                {focusedLink ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => void copyForemanLink()}
+                      className={btnSoftPrimaryCls}
+                      title="Скопировать ссылку формы для прораба"
+                    >
+                      {copiedLink ? 'Скопировано' : 'Ссылка прорабу'}
+                    </button>
+                    <Link
+                      to={controlReportPath(focusedLink.token, reportDate)}
+                      className={btnSecondaryCls}
+                    >
+                      Форма →
+                    </Link>
+                  </>
+                ) : null}
                 <div className="flex items-center gap-0.5">
                   <button
                     type="button"
@@ -1091,17 +1094,17 @@ export default function ObjectControlPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-1" aria-label="Легенда календаря">
                   <span
-                    className={`inline-flex items-center justify-center border border-rose-200 bg-rose-50 text-center text-rose-800 ${dayCellLgSizeCls}`}
+                    className={`border border-rose-200 bg-rose-50 text-center text-rose-800 ${dayLegendChipCls}`}
                   >
                     нет
                   </span>
                   <span
-                    className={`inline-flex items-center justify-center border border-emerald-200 bg-emerald-50 text-center text-emerald-800 ${dayCellLgSizeCls}`}
+                    className={`border border-emerald-200 bg-emerald-50 text-center text-emerald-800 ${dayLegendChipCls}`}
                   >
                     есть
                   </span>
                   <span
-                    className={`inline-flex items-center justify-center border border-transparent bg-gray-100 text-center text-gray-400 ${dayCellLgSizeCls}`}
+                    className={`border border-transparent bg-gray-100 text-center text-gray-400 ${dayLegendChipCls}`}
                   >
                     будущее
                   </span>
@@ -1110,11 +1113,11 @@ export default function ObjectControlPage() {
             ) : null}
           </div>
 
-          {/* Ряд чипов: всегда min-h-9, чтобы календарь не прыгал при 0/1/N объектах */}
-          <div className="flex min-h-9 gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {/* Слайдер объекта: ширина = колонка календаря; стрелки внутри, не снаружи сетки */}
+          <div className="flex min-h-9 w-full items-center gap-1.5">
             {inWorkObjects.length === 0 ? (
               <div
-                className={`${btnSecondaryCls} max-w-[min(100%,20rem)] shrink-0 cursor-default truncate border-dashed text-left text-gray-400`}
+                className={`${btnSecondaryCls} max-w-full min-w-0 flex-1 cursor-default truncate border-dashed text-left text-gray-400`}
                 title="Нет объектов ремонта «в работе»"
               >
                 Нет объектов ремонта «в работе»
@@ -1126,56 +1129,58 @@ export default function ObjectControlPage() {
                 </Link>
               </div>
             ) : (
-              inWorkObjects.map((o) => {
-                const active = o.id === objectId
-                const label = objectDisplayLabel(o)
-                return (
+              <>
+                {inWorkObjects.length > 1 ? (
                   <button
-                    key={o.id}
                     type="button"
-                    onClick={() => setObjectId(o.id)}
-                    className={`${
-                      active ? btnSoftPrimaryCls : btnSecondaryCls
-                    } max-w-[min(100%,20rem)] shrink-0 truncate text-left`}
-                    title={label}
+                    aria-label="Предыдущий объект"
+                    onClick={() => goSlide(-1)}
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                   >
-                    {label}
+                    <RiArrowLeftSLine className="h-5 w-5" />
                   </button>
-                )
-              })
+                ) : null}
+                {(() => {
+                  const label = focusedObject
+                    ? objectDisplayLabel(focusedObject)
+                    : objectDisplayLabel(inWorkObjects[0])
+                  return (
+                    <div
+                      className={`${btnSoftPrimaryCls} min-w-0 overflow-hidden ${
+                        inWorkObjects.length > 1 ? 'flex-1' : 'max-w-full'
+                      } cursor-default justify-start gap-1.5 text-left`}
+                      title={label}
+                    >
+                      <span className="min-w-0 truncate">{label}</span>
+                      {inWorkObjects.length > 1 ? (
+                        <span className="shrink-0 tabular-nums text-sky-700/80">
+                          {slideIndex + 1}/{inWorkObjects.length}
+                        </span>
+                      ) : null}
+                    </div>
+                  )
+                })()}
+                {inWorkObjects.length > 1 ? (
+                  <button
+                    type="button"
+                    aria-label="Следующий объект"
+                    onClick={() => goSlide(1)}
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                  >
+                    <RiArrowRightSLine className="h-5 w-5" />
+                  </button>
+                ) : null}
+              </>
             )}
           </div>
 
           {inWorkObjects.length > 0 ? (
             <>
               <div
-                className={`relative touch-pan-y ${
-                  inWorkObjects.length > 1 ? 'px-8 sm:px-9' : ''
-                }`}
+                className="relative w-full touch-pan-y"
                 onTouchStart={onCarouselTouchStart}
                 onTouchEnd={onCarouselTouchEnd}
               >
-                {inWorkObjects.length > 1 ? (
-                  <>
-                    <button
-                      type="button"
-                      aria-label="Предыдущий объект"
-                      onClick={() => goSlide(-1)}
-                      className="absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white"
-                    >
-                      <RiArrowLeftSLine className="h-5 w-5 text-gray-700" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Следующий объект"
-                      onClick={() => goSlide(1)}
-                      className="absolute right-0 top-1/2 z-10 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white"
-                    >
-                      <RiArrowRightSLine className="h-5 w-5 text-gray-700" />
-                    </button>
-                  </>
-                ) : null}
-
                 {focusedObject && focusedLink ? (
                   <ObjectCalendarSlide
                     key={focusedObject.id}
