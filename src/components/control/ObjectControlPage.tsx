@@ -19,15 +19,14 @@ import {
 } from '../../lib/objectReports'
 import { runDeadlineNotify } from '../../lib/deadlineNotify'
 import {
-  computeWeekReportKpi,
   currentWeekSatFri,
   fullWeekSatFri,
   loadControlPeriod,
   saveControlPeriod,
   shiftWeekSatFri,
 } from '../../lib/weekRange'
+import { listIssuedDocs } from '../../lib/docRegistry'
 import { useAuth } from '../../contexts/AuthContext'
-import { usePageHeaderMeta } from '../../contexts/PageHeaderContext'
 import {
   btnSecondaryCls,
   btnSoftPrimaryCls,
@@ -39,11 +38,52 @@ function controlReportPath(token: string, date: string) {
   return `/control/report/${token}?date=${encodeURIComponent(date)}`
 }
 
-/** Шапка «Объект · N/M · …»: договор + статус; адрес только в чипах. */
-function formatObjectContractMeta(o: ClientObject): string {
+function isoDot(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : iso
+}
+
+function normalizeContractNum(s: string): string {
+  return s.replace(/[№#\s]/g, '').toLowerCase()
+}
+
+/** Дата договора ремонта (docDate) для объекта; иначе undefined. */
+function repairContractDocDate(
+  clientId: string,
+  objectId: string,
+  contractNumber?: string,
+): string | undefined {
+  const docs = listIssuedDocs({ kind: 'repair', clientId, objectId })
+  if (docs.length === 0) return undefined
+  const wanted = contractNumber ? normalizeContractNum(contractNumber) : ''
+  const statusRank = (st: string) => (st === 'agreed' ? 2 : st === 'issued' ? 1 : 0)
+  const sorted = [...docs].sort((a, b) => {
+    const aMatch =
+      wanted && a.contractNumber && normalizeContractNum(a.contractNumber) === wanted ? 1 : 0
+    const bMatch =
+      wanted && b.contractNumber && normalizeContractNum(b.contractNumber) === wanted ? 1 : 0
+    if (aMatch !== bMatch) return bMatch - aMatch
+    const sr = statusRank(b.status) - statusRank(a.status)
+    if (sr !== 0) return sr
+    return (b.docDate ? 1 : 0) - (a.docDate ? 1 : 0)
+  })
+  const best = sorted[0]
+  const raw = (best.docDate || best.createdAt || '').slice(0, 10)
+  return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : undefined
+}
+
+/** Шапка «Объект · дог. №… от ДД.ММ.ГГГГ · …»; адрес только в чипах. */
+function formatObjectContractMeta(o: ClientObject, clientId?: string): string {
   const raw = (o.contractNumber || '').trim()
   const workStatus = o.inWork ? 'в работе' : 'не в работе'
-  if (!raw) return `без договора · ${workStatus}`
+  let dateIso: string | undefined
+  if (clientId) dateIso = repairContractDocDate(clientId, o.id, o.contractNumber)
+  if (!dateIso && o.startDate && /^\d{4}-\d{2}-\d{2}/.test(o.startDate)) {
+    dateIso = o.startDate.slice(0, 10)
+  }
+  const datePart = dateIso ? ` от ${isoDot(dateIso)}` : ''
+
+  if (!raw) return `без договора${datePart} · ${workStatus}`
 
   // «№1002 Реализован» / «1002» / «№1002»
   const m = raw.match(/^(№?\s*[\dA-Za-zА-Яа-я\-]+)\s*(.*)$/u)
@@ -51,11 +91,10 @@ function formatObjectContractMeta(o: ClientObject): string {
     const numPart = m[1].replace(/\s+/g, '')
     const num = numPart.startsWith('№') ? numPart : `№${numPart}`
     const rest = (m[2] || '').trim()
-    return `дог. ${num} · ${rest || workStatus}`
+    return `дог. ${num}${datePart} · ${rest || workStatus}`
   }
-  return `дог. ${raw} · ${workStatus}`
+  return `дог. ${raw}${datePart} · ${workStatus}`
 }
-
 type DayCell = { date: string; hasReport: boolean; future: boolean; today: boolean }
 
 function buildMonth(year: number, month: number, reported: Set<string>): DayCell[] {
@@ -77,22 +116,6 @@ function buildMonth(year: number, month: number, reported: Set<string>): DayCell
 
 function monthName(month: number) {
   return new Date(2000, month, 1).toLocaleString('ru-RU', { month: 'long' })
-}
-
-function countMissInYear(year: number, reported: Set<string>): number {
-  const today = new Date()
-  const today0 = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  let miss = 0
-  for (let m = 0; m < 12; m++) {
-    const days = new Date(year, m + 1, 0).getDate()
-    for (let d = 1; d <= days; d++) {
-      const dayDate = new Date(year, m, d)
-      if (dayDate > today0) continue
-      const date = `${year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-      if (!reported.has(date)) miss += 1
-    }
-  }
-  return miss
 }
 
 /** Текущий год: прошлый + текущий (−1/+0). Прошлые годы: все 12. */
@@ -453,6 +476,7 @@ export default function ObjectControlPage() {
   const [periodFrom, setPeriodFrom] = useState(periodDefaults.from)
   const [periodTo, setPeriodTo] = useState(periodDefaults.to)
   const swipeRef = useRef<{ x: number; y: number } | null>(null)
+  const clientSwipeRef = useRef<{ x: number; y: number } | null>(null)
 
   const bump = () => setTick((t) => t + 1)
 
@@ -467,28 +491,6 @@ export default function ObjectControlPage() {
     setPeriodFrom(next.from)
     setPeriodTo(next.to > today ? today : next.to)
   }
-
-  const weekKpi = useMemo(() => {
-    void tick
-    return computeWeekReportKpi()
-  }, [tick])
-
-  const headerMeta = useMemo(
-    () => (
-      <span className="text-xs tabular-nums text-gray-600">
-        Неделя сб–пт:{' '}
-        <strong className="text-emerald-700">{weekKpi.filled}</strong>
-        {' / '}
-        <strong className="text-rose-400">{weekKpi.missing}</strong>
-        <span className="hidden text-gray-400 sm:inline">
-          {' '}
-          · {weekKpi.objects} об.
-        </span>
-      </span>
-    ),
-    [weekKpi],
-  )
-  usePageHeaderMeta(headerMeta)
 
   /** Клиенты с ≥1 объектом «в работе»; у прораба — только свои по `prorab`. */
   const inWorkClients = useMemo(() => {
@@ -524,12 +526,10 @@ export default function ObjectControlPage() {
     tick,
     bump,
   )
-  const missCount = useMemo(
-    () => (focusedLink ? countMissInYear(viewYear, focusedReported) : 0),
-    [focusedLink, viewYear, focusedReported],
-  )
   const [copiedLink, setCopiedLink] = useState(false)
-  const focusedContractMeta = focusedObject ? formatObjectContractMeta(focusedObject) : ''
+  const focusedContractMeta = focusedObject
+    ? formatObjectContractMeta(focusedObject, client?.id)
+    : ''
 
   useEffect(() => {
     setCopiedLink(false)
@@ -815,12 +815,7 @@ export default function ObjectControlPage() {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <p className={`min-w-0 max-w-full truncate ${panelLabelCls}`}>
               Объект
-              {inWorkObjects.length > 0 ? (
-                <span className="ml-1 font-normal tabular-nums text-gray-400">
-                  · {slideIndex + 1}/{inWorkObjects.length}
-                </span>
-              ) : null}
-              {focusedContractMeta ? (
+                            {focusedContractMeta ? (
                 <span className="ml-1 font-normal text-gray-500" title={focusedContractMeta}>
                   · {focusedContractMeta}
                 </span>
@@ -828,12 +823,7 @@ export default function ObjectControlPage() {
             </p>
 
             {inWorkObjects.length > 0 && focusedLink ? (
-              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5 sm:justify-end">
-                <span className="text-xs text-gray-500">
-                  Без отчёта:{' '}
-                  <strong className="tabular-nums font-semibold text-rose-400">{missCount}</strong>
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5 sm:justify-end">                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => void copyForemanLink()}
