@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useObjects } from '../../hooks/useObjects'
+import { formatRuPhone } from '../../lib/phoneActions'
 
 const STATUS_LABEL: Record<string, string> = {
   lead: 'Лид',
@@ -40,7 +41,11 @@ export default function ObjectsPage() {
                 </div>
                 <div>
                   <dt className="text-gray-400">Контакт</dt>
-                  <dd>{o.contacts[0]?.phone ?? '—'}</dd>
+                  <dd>
+                    {o.contacts[0]?.phone
+                      ? formatRuPhone(o.contacts[0].phone) || o.contacts[0].phone
+                      : '—'}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-gray-400">След. шаг</dt>

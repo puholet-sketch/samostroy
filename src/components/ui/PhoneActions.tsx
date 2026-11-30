@@ -1,6 +1,12 @@
 import { RiPhoneFill } from '@remixicon/react'
 import type { ClientMessengers } from '../../lib/clients'
-import { maxHref, telegramHref, telHref, whatsappHref } from '../../lib/phoneActions'
+import {
+  formatRuPhone,
+  maxHref,
+  telegramHref,
+  telHref,
+  whatsappHref,
+} from '../../lib/phoneActions'
 
 const btnMd =
   'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-gray-100'
@@ -129,8 +135,8 @@ export function PhoneActions({
         </a>
       )}
       {showNumber && (
-        <span className="ml-0.5 max-w-[7.5rem] truncate tabular-nums text-gray-700 sm:max-w-none">
-          {phone}
+        <span className="ml-0.5 max-w-[9.5rem] truncate tabular-nums text-gray-700 sm:max-w-none">
+          {formatRuPhone(phone) || phone}
         </span>
       )}
     </span>

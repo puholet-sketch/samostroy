@@ -14,6 +14,7 @@ import {
   saveFeedbackApiConfig,
   saveFeedbackEmailConfig,
 } from '../../lib/feedbackConfig'
+import { formatRuPhone } from '../../lib/phoneActions'
 import { formatDeadlineLine } from '../../lib/stageDeadlines'
 import { formatDateTimeRuSec } from '../../lib/userDisplay'
 import {
@@ -125,7 +126,7 @@ export default function SecurityPage() {
       login: u.login,
       password: u.password,
       name: u.name,
-      phone: u.phone || '',
+      phone: u.phone ? formatRuPhone(u.phone) : '',
       role,
       active: u.active,
       allowedModules: (u.allowedModules?.length
@@ -349,8 +350,10 @@ export default function SecurityPage() {
                   <input
                     className={inputCls}
                     value={form.phone || ''}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    placeholder="+7…"
+                    onChange={(e) =>
+                      setForm({ ...form, phone: formatRuPhone(e.target.value) })
+                    }
+                    placeholder="+7 (999) 123-45-67"
                     inputMode="tel"
                   />
                   <span className="mt-0.5 block text-[11px] text-gray-400">
@@ -459,7 +462,7 @@ function DeadlineNotifyPanel() {
       }
       const lines = [
         `Дедлайнов: ${r.deadlines.length}`,
-        `Получатели: ${r.recipients.map((x) => `${x.name} ${x.phone}`).join('; ')}`,
+        `Получатели: ${r.recipients.map((x) => `${x.name} ${x.phone ? formatRuPhone(x.phone) || x.phone : ''}`).join('; ')}`,
         `Email: ${r.email.skipped ? 'пропуск' : r.email.ok ? 'ok' : r.email.error}`,
         `Telegram: ${r.telegram.skipped ? 'пропуск (API/туннель)' : r.telegram.ok ? 'ok' : r.telegram.error}`,
         '',

@@ -23,6 +23,7 @@ import {
   type DesignTariffId,
 } from './designTariffs'
 import { formatDateRu, formatMoney, rublesInWords, splitPassport } from './moneyRu'
+import { formatRuPhone } from './phoneActions'
 
 const FONT = 'Times New Roman'
 const PAGE_W = 11906
@@ -254,7 +255,7 @@ function clientPartyRows(c: ClientCard): [string, string][] {
       ['БИК', c.bik || '—'],
       ['Р/с', c.rs || '—'],
       ['К/с', c.ks || '—'],
-      ['Телефон', c.mobile || '—'],
+      ['Телефон', c.mobile ? formatRuPhone(c.mobile) || c.mobile : '—'],
       ['Email', c.email || '—'],
     ]
   }
@@ -265,7 +266,7 @@ function clientPartyRows(c: ClientCard): [string, string][] {
     ['Дата выдачи', c.passport_date_issued || '—'],
     ['Код подразделения', c.passport_code || '—'],
     ['Адрес регистрации', c.address || '—'],
-    ['Телефон', c.mobile || '—'],
+    ['Телефон', c.mobile ? formatRuPhone(c.mobile) || c.mobile : '—'],
     ['Email', c.email || '—'],
   ]
 }
@@ -279,7 +280,7 @@ function contractorPartyRows(executorName: string): [string, string][] {
     ['Дата выдачи', CONTRACTOR.passportDate],
     ['Код подразделения', CONTRACTOR.passportCode],
     ['Адрес регистрации', CONTRACTOR.address],
-    ['Телефон', CONTRACTOR.phone],
+    ['Телефон', formatRuPhone(CONTRACTOR.phone) || CONTRACTOR.phone],
     ['Email', CONTRACTOR.email],
   ]
 }

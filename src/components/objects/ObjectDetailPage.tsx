@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../../services/api'
 import { useAuth } from '../../contexts/AuthContext'
+import { formatRuPhone } from '../../lib/phoneActions'
 import type { RenovationObject, ObjectStage } from '../../services/types'
 import PipelinePanel from '../pipeline/PipelinePanel'
 
@@ -129,7 +130,23 @@ export default function ObjectDetailPage() {
                   onChange={(e) => setObj({ ...obj, address: e.target.value })}
                 />
               </div>
-              <Field label="Телефон" value={obj.contacts[0]?.phone ?? ''} onChange={(v) => setObj({ ...obj, contacts: [{ ...obj.contacts[0], name: obj.contacts[0]?.name ?? '', phone: v }] })} disabled={!writable} />
+              <Field
+                label="Телефон"
+                value={obj.contacts[0]?.phone ?? ''}
+                onChange={(v) =>
+                  setObj({
+                    ...obj,
+                    contacts: [
+                      {
+                        ...obj.contacts[0],
+                        name: obj.contacts[0]?.name ?? '',
+                        phone: formatRuPhone(v),
+                      },
+                    ],
+                  })
+                }
+                disabled={!writable}
+              />
               <Field label="Хобби" value={obj.crm.hobbies} onChange={(v) => updateCrm('hobbies', v)} disabled={!writable} />
               <Field label="Канал связи" value={obj.crm.preferredChannel} onChange={(v) => updateCrm('preferredChannel', v)} disabled={!writable} />
               <Field label="Семейное положение" value={obj.crm.maritalStatus} onChange={(v) => updateCrm('maritalStatus', v)} disabled={!writable} />

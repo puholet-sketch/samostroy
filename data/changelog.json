@@ -2,23 +2,23 @@
   {
     "id": "2026-11-30-an",
     "at": "2026-11-30T20:50:00+03:00",
-    "title": "Клиенты · иконки мессенджеров в реестре",
+    "title": "Клиенты · иконки мессенджеров + формат +7 (XXX) XXX-XX-XX",
     "items": [
       {
         "section": "Клиенты",
         "text": "В колонке Телефон снова компактная полоска PhoneActions: звонок, MAX, WhatsApp, Telegram + номер"
       },
       {
-        "section": "Клиенты",
-        "text": "Подсветка мессенджеров по client.messengers (как в карточке и Контроле); ФИО nowrap"
+        "section": "Телефоны",
+        "text": "Единый formatRuPhone: отображение +7 (XXX) XXX-XX-XX в PhoneActions, объектах, DOCX; маска ввода в карточке / безопасности / объекте"
       },
       {
         "section": "Клиенты",
-        "text": "Колонки без изменений: ФИО · Телефон · Город · В работе (без Канал/Менеджер/Тег/Тип/Действия)"
+        "text": "Подсветка мессенджеров по client.messengers; ФИО nowrap; колонки ФИО · Телефон · Город · В работе"
       },
       {
         "section": "Сборка",
-        "text": "BUILD_STAMP 2026-11-30 · clients list PhoneActions restore"
+        "text": "BUILD_STAMP 2026-11-30 · PhoneActions + formatRuPhone"
       }
     ],
     "docs": [
