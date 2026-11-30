@@ -36,7 +36,6 @@ import {
   btnSecondaryCls,
   btnSoftAmberCls,
   btnSoftPrimaryCls,
-  filterChipCls,
 } from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
 import { SoftDatePicker } from '../ui/SoftDatePicker'
@@ -97,11 +96,14 @@ function Section({
 const inputCls =
   'block w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm leading-tight text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
 
-/** Soft pastel tabs — active matches filterChipCls / btnSoftPrimaryCls gamut */
-const tabBtnCls = (on: boolean) =>
-  on
-    ? filterChipCls(true)
-    : 'inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-transparent px-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900'
+/** Soft pastel tabs — full-width strip; active soft sky like registry kind tabs. */
+const tabBtnCls = (on: boolean) => {
+  const base =
+    'inline-flex h-9 min-w-0 flex-1 items-center justify-center rounded-md px-2 text-sm font-medium transition-colors'
+  return on
+    ? `${base} border border-sky-200 bg-sky-100 text-sky-800`
+    : `${base} border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900`
+}
 
 const docRowCls = (on: boolean) =>
   [
@@ -418,35 +420,18 @@ export default function ClientCardPage() {
         </div>
       )}
 
-      {/* Mobile + desktop tabs — scrollable on narrow screens */}
-      <div className="-mx-1 overflow-x-auto px-1 lg:hidden">
-        <div className="flex w-max gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5">
-          {CLIENT_SECTIONS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => goSection(s.id)}
-              className={tabBtnCls(active === s.id)}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="hidden lg:block">
-        <div className="inline-flex max-w-full flex-wrap gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5">
-          {CLIENT_SECTIONS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => goSection(s.id)}
-              className={tabBtnCls(active === s.id)}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
+      {/* Section tabs — full width, evenly distributed (same language as DocRegistry kind strip) */}
+      <div className="flex w-full gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5">
+        {CLIENT_SECTIONS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            onClick={() => goSection(s.id)}
+            className={tabBtnCls(active === s.id)}
+          >
+            {s.label}
+          </button>
+        ))}
       </div>
 
       <div className={shellCls}>
