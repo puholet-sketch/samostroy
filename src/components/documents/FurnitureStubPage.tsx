@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { WizardShell, btnSecondaryCls } from './docUi'
+import { WizardShell, btnSecondaryCls, wizardFooterActionsCls } from './docUi'
 
 export default function FurnitureStubPage() {
   useEffect(() => {
@@ -10,8 +10,8 @@ export default function FurnitureStubPage() {
   return (
     <WizardShell
       footer={
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to="/documents" className={`${btnSecondaryCls} w-full sm:w-auto`}>
+        <div className={wizardFooterActionsCls}>
+          <Link to="/documents" className={btnSecondaryCls}>
             Назад
           </Link>
         </div>

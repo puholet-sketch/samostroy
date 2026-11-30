@@ -33,8 +33,12 @@ import {
   btnSecondaryCls,
   btnSuccessCls,
   btnSuccessSolidCls,
+  calcVersionRowCls,
   inputCls,
   todayIso,
+  wizardFooterActionsCls,
+  wizardFooterBarCls,
+  wizardFooterTotalCls,
 } from './docUi'
 import { SoftDatePicker } from '../ui/SoftDatePicker'
 
@@ -276,33 +280,16 @@ export default function SmetaWizardPage() {
         />
       }
       footer={
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-          {step === 2 ? (
-            <div className="min-w-0 text-sm text-gray-600">
-              <span className="text-xs text-gray-500">
-                {calcTotal.discountPct > 0
-                  ? `Итого (−${calcTotal.discountPct}%)`
-                  : 'Итого по смете'}
-              </span>{' '}
-              <span className="font-medium tabular-nums text-gray-800">
-                {formatMoney(calcTotal.total)} ₽
-              </span>
-            </div>
-          ) : (
-            <div className="hidden sm:block sm:min-w-0 sm:flex-1" />
-          )}
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
+        <div className={wizardFooterBarCls}>
+          <div className={wizardFooterActionsCls}>
             {step === 1 ? (
-              <Link
-                to="/documents"
-                className={`${btnSecondaryCls} w-full sm:w-auto`}
-              >
+              <Link to="/documents" className={btnSecondaryCls}>
                 Назад
               </Link>
             ) : (
               <button
                 type="button"
-                className={`${btnSecondaryCls} w-full sm:w-auto`}
+                className={btnSecondaryCls}
                 onClick={() => setStep((s) => s - 1)}
               >
                 Назад
@@ -312,7 +299,7 @@ export default function SmetaWizardPage() {
               <button
                 type="button"
                 disabled={!address.trim()}
-                className={`${btnPrimaryCls} w-full sm:w-auto`}
+                className={btnPrimaryCls}
                 onClick={() => setStep(2)}
               >
                 Далее: смета
@@ -322,7 +309,7 @@ export default function SmetaWizardPage() {
               <button
                 type="button"
                 disabled={!agreed && !(activeVersion?.agreed)}
-                className={`${btnPrimaryCls} w-full sm:w-auto`}
+                className={btnPrimaryCls}
                 onClick={() => setStep(3)}
               >
                 Далее: выпуск
@@ -332,7 +319,7 @@ export default function SmetaWizardPage() {
               <button
                 type="button"
                 disabled={busy}
-                className={`${btnSuccessSolidCls} w-full sm:w-auto`}
+                className={btnSuccessSolidCls}
                 onClick={() => void issueSmeta()}
               >
                 {busy
@@ -345,14 +332,22 @@ export default function SmetaWizardPage() {
             {step === 4 && (
               <button
                 type="button"
-                className={`${btnPrimaryCls} w-full sm:w-auto`}
+                className={btnPrimaryCls}
                 onClick={transferToRepair}
               >
                 Перенести в договор
               </button>
             )}
-            {msg && <span className="col-span-2 text-sm text-gray-600 sm:col-auto">{msg}</span>}
+            {msg && <span className="text-sm text-gray-600">{msg}</span>}
           </div>
+          {step === 2 && (
+            <div className={wizardFooterTotalCls}>
+              {calcTotal.discountPct > 0
+                ? `Итого (−${calcTotal.discountPct}%) `
+                : 'Итого по смете '}
+              <span className="font-semibold">{formatMoney(calcTotal.total)} ₽</span>
+            </div>
+          )}
         </div>
       }
     >
@@ -456,33 +451,37 @@ export default function SmetaWizardPage() {
             ) : (
               <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
                 {versions.map((v) => (
-                  <li
-                    key={v.id}
-                    className="flex flex-wrap items-center gap-2 px-2 py-2 text-sm hover:bg-gray-50"
-                  >
-                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
-                      <input
-                        type="radio"
-                        name="smeta-ver"
-                        checked={versionId === v.id || (!versionId && v.agreed)}
-                        onChange={() => setVersionId(v.id)}
-                      />
-                      <span className="min-w-0 truncate font-medium">{v.label}</span>
-                    </label>
+                  <li key={v.id} className={calcVersionRowCls}>
+                    <input
+                      type="radio"
+                      name="smeta-ver"
+                      className="shrink-0"
+                      checked={versionId === v.id || (!versionId && v.agreed)}
+                      onChange={() => setVersionId(v.id)}
+                      aria-label={v.label}
+                    />
                     <button
                       type="button"
-                      className={`shrink-0 ${btnSecondaryCls}`}
+                      className="min-w-0 truncate text-left font-medium text-gray-900"
+                      onClick={() => setVersionId(v.id)}
+                    >
+                      {v.label}
+                    </button>
+                    <button
+                      type="button"
+                      className={btnSecondaryCls}
                       onClick={() => editVersion(v)}
                     >
                       Изменить
                     </button>
                     <button
                       type="button"
-                      className={`shrink-0 ${btnDangerCls}`}
+                      className={btnDangerCls}
                       onClick={() => removeVersion(v)}
                     >
                       Удалить
                     </button>
+                    <span aria-hidden className="min-w-0" />
                     <span className="shrink-0 tabular-nums text-gray-600">
                       {formatMoney(v.total)} ₽
                     </span>

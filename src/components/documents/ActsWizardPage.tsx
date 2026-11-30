@@ -30,6 +30,7 @@ import {
   btnSuccessSolidCls,
   inputCls,
   todayIso,
+  wizardFooterActionsCls,
 } from './docUi'
 import { SoftDatePicker } from '../ui/SoftDatePicker'
 
@@ -265,14 +266,14 @@ export default function ActsWizardPage() {
   return (
     <WizardShell
       footer={
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          <Link to="/documents" className={`${btnSecondaryCls} w-full sm:w-auto`}>
+        <div className={wizardFooterActionsCls}>
+          <Link to="/documents" className={btnSecondaryCls}>
             Назад
           </Link>
           <button
             type="button"
             disabled={busy || !contract || !picked.length}
-            className={`${btnSuccessSolidCls} w-full sm:w-auto`}
+            className={btnSuccessSolidCls}
             onClick={() => void issue()}
           >
             {busy
@@ -281,7 +282,7 @@ export default function ActsWizardPage() {
                 ? 'Сохранить и скачать PDF'
                 : 'Выпустить акт (PDF)'}
           </button>
-          {msg && <span className="col-span-2 text-sm text-gray-600 sm:col-auto">{msg}</span>}
+          {msg && <span className="text-sm text-gray-600">{msg}</span>}
         </div>
       }
     >

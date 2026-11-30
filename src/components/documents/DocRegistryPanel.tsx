@@ -18,6 +18,8 @@ import DocCardModal from './DocCardModal'
 import {
   Field,
   inputCls,
+  panelStripCls,
+  panelTabCls,
   registryActionLinkCls,
   registryActionMutedCls,
   registryBadgeCls,
@@ -30,14 +32,6 @@ import {
   registryTheadCls,
 } from './docUi'
 
-/** ClientCard-style tabs — soft sky active; flex-1 so the strip spans full width. */
-function kindTabCls(active: boolean): string {
-  const base =
-    'inline-flex h-9 min-w-0 flex-1 items-center justify-center rounded-md px-2.5 text-sm font-medium transition-colors'
-  return active
-    ? `${base} border border-sky-200 bg-sky-100 text-sky-800`
-    : `${base} border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900`
-}
 
 /** Filter chips — ТЗ / Мебель hidden (docs still appear under «Все»). */
 const KINDS: { id: '' | IssuedDocKind; label: string }[] = [
@@ -176,14 +170,14 @@ export default function DocRegistryPanel() {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3">
-      {/* Kind filters — full-width ClientCard-style tab strip */}
-      <div className="flex w-full shrink-0 gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5">
+      {/* Kind filters — shared panel strip (same language as wizard steps) */}
+      <div className={`shrink-0 ${panelStripCls}`}>
         {KINDS.map((k) => (
           <button
             key={k.id || 'all'}
             type="button"
             onClick={() => setKind(k.id)}
-            className={kindTabCls(kind === k.id)}
+            className={panelTabCls(kind === k.id, true)}
           >
             {k.label}
           </button>

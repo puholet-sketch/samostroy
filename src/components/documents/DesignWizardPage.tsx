@@ -21,6 +21,7 @@ import {
   Field,
   WizardShell,
   WizardSteps,
+  wizardFooterActionsCls,
   btnPrimaryCls,
   btnSoftPrimaryCls,
   btnSecondaryCls,
@@ -240,18 +241,18 @@ export default function DesignWizardPage() {
         />
       }
       footer={
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        <div className={wizardFooterActionsCls}>
           {step === 1 ? (
             <Link
               to="/documents"
-              className={`${btnSecondaryCls} w-full sm:w-auto`}
+              className={btnSecondaryCls}
             >
               Назад
             </Link>
           ) : (
             <button
               type="button"
-              className={`${btnSecondaryCls} w-full sm:w-auto`}
+              className={btnSecondaryCls}
               onClick={() => setStep((s) => s - 1)}
             >
               Назад
@@ -261,7 +262,7 @@ export default function DesignWizardPage() {
             <button
               type="button"
               disabled={!picker.client || !picker.objectId}
-              className={`${btnPrimaryCls} w-full sm:w-auto`}
+              className={btnPrimaryCls}
               onClick={() => setStep(2)}
             >
               Далее: тариф
@@ -270,7 +271,7 @@ export default function DesignWizardPage() {
           {step === 2 && (
             <button
               type="button"
-              className={`${btnPrimaryCls} w-full sm:w-auto`}
+              className={btnPrimaryCls}
               onClick={() => setStep(3)}
             >
               Далее: выпуск
@@ -280,7 +281,7 @@ export default function DesignWizardPage() {
             <button
               type="button"
               disabled={busy}
-              className={`${btnSuccessSolidCls} w-full sm:w-auto`}
+              className={btnSuccessSolidCls}
               onClick={() => void issue()}
             >
               {busy
@@ -293,7 +294,7 @@ export default function DesignWizardPage() {
           {step === 4 && (
             <Link
               to="/documents?kind=design"
-              className={`${btnSoftPrimaryCls} w-full sm:w-auto`}
+              className={btnSoftPrimaryCls}
             >
               В реестр дизайна
             </Link>

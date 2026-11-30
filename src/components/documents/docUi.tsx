@@ -65,10 +65,51 @@ export function filterChipCls(active: boolean): string {
   }`
 }
 
-/** Wizard step tabs — same soft chip language as registry filters. */
-export function wizardStepCls(active: boolean): string {
-  return filterChipCls(active)
+/**
+ * Registry / wizard segmented panel track — Documents hub kind tabs language.
+ * Outer: thin gray border, large radius, white fill, tight inner padding.
+ */
+export const panelStripCls =
+  'flex w-full min-w-0 gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5'
+
+/**
+ * Segment inside {@link panelStripCls} — soft sky active, transparent inactive.
+ * Pass `grow` for equal-width hub tabs; wizard steps stay content-sized.
+ */
+export function panelTabCls(active: boolean, grow = false): string {
+  const base = `inline-flex h-9 min-w-0 items-center justify-center rounded-md px-2.5 text-sm font-medium transition-colors ${
+    grow ? 'flex-1' : 'shrink-0'
+  }`
+  return active
+    ? `${base} border border-sky-200 bg-sky-100 text-sky-800`
+    : `${base} border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900`
 }
+
+/** Wizard step chips — same soft sky segment language as hub kind tabs. */
+export function wizardStepCls(active: boolean): string {
+  return panelTabCls(active, false)
+}
+
+/** Sticky wizard footer actions — Назад / Далее left-aligned as a group. */
+export const wizardFooterActionsCls =
+  'flex flex-wrap items-center justify-start gap-2'
+
+/**
+ * Estimate-step sticky bar: nav left, Итого right under «Сумма» (px-4 = last col).
+ */
+export const wizardFooterBarCls =
+  'flex flex-wrap items-center justify-between gap-x-3 gap-y-2'
+
+/** Right slot for Итого — matches CalculatorPanel «Сумма» cell (text-right + px-4). */
+export const wizardFooterTotalCls =
+  'shrink-0 whitespace-nowrap px-4 text-right text-sm font-medium tabular-nums text-gray-800'
+
+/**
+ * Calc version list row — fixed label column so Изменить/Удалить share one left edge:
+ * [radio] [Версия…] [Изменить] [Удалить] …… [сумма] [статус]
+ */
+export const calcVersionRowCls =
+  'grid items-center gap-x-2 gap-y-1.5 px-2 py-2 text-sm hover:bg-gray-50 [grid-template-columns:auto_minmax(12rem,18rem)_auto_auto_minmax(0,1fr)_auto_auto]'
 
 /** Shared registry table chrome (Документы / Клиенты). */
 export const registryTableCls = 'min-w-full text-left text-sm'
@@ -302,7 +343,7 @@ export function ClientObjectPicker({
   )
 }
 
-/** Step chips for document wizards (title lives in AppShell). */
+/** Step chips for document wizards — panel strip like Documents hub kind tabs. */
 export function WizardSteps({
   labels,
   active,
@@ -311,7 +352,7 @@ export function WizardSteps({
   active: number
 }) {
   return (
-    <ol className="flex min-w-0 flex-wrap gap-2 text-sm font-medium">
+    <ol className={`${panelStripCls} flex-wrap text-sm font-medium`} aria-label="Шаги мастера">
       {labels.map((label, i) => (
         <li key={label} className={wizardStepCls(active === i + 1)}>
           {i + 1}. {label}
@@ -333,9 +374,7 @@ export function WizardShell({
 }) {
   return (
     <div className="space-y-3 pb-28">
-      {steps && (
-        <div className="flex min-w-0 flex-wrap items-center gap-2">{steps}</div>
-      )}
+      {steps && <div className="min-w-0">{steps}</div>}
       {children}
       {footer && (
         <div

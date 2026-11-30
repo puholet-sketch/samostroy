@@ -2,13 +2,14 @@
   "v": 4,
   "updated": "2026-12-01",
   "status": "active",
-  "goal": "Control carousel repair filter + legend + Object label deploy bt",
+  "goal": "Wizard chrome panel + left footer + Итого under Сумма + version row grid deploy bu",
   "next": "Commit + push master + GITHUB_PAGES build + gh-pages + CDN",
   "blockers": [],
   "hot_files": [
-    "src/components/control/ObjectControlPage.tsx",
+    "src/components/documents/docUi.tsx",
+    "src/components/documents/RepairWizardPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-01-bt.md",
+    "data/releases/2026-12-01-bu.md",
     "src/lib/buildStamp.ts"
   ]
 }
