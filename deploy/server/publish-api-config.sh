@@ -52,7 +52,8 @@ main() {
   if [[ -z "${TOKEN:-}" ]]; then
     echo "WARN: no GITHUB_TOKEN/GH_TOKEN — skip publish ($url)" >&2
     echo "  Put token in $STATE_DIR/github.env or run ASUS deploy/sync-api-config.ps1" >&2
-    exit 0
+    # Non-zero so watchdog does not log a false "published"
+    exit 2
   fi
 
   local payload

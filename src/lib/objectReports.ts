@@ -326,10 +326,12 @@ export function saveDailyReport(
 
 async function syncMediaForReport(
   media: ReportMediaMeta[],
-): Promise<ReportMediaMeta[]> {
-  if (!isObjectReportsApiConfigured() || media.length === 0) return media
+): Promise<{ media: ReportMediaMeta[]; mediaError?: string }> {
+  if (!isObjectReportsApiConfigured() || media.length === 0) return { media }
   const out: ReportMediaMeta[] = []
-  for (const m of media) {
+  let mediaError: string | undefined
+  for (let i = 0; i < media.length; i++) {
+    const m = media[i]
     if (m.remote) {
       out.push(m)
       continue
@@ -343,14 +345,23 @@ async function syncMediaForReport(
       await uploadReportMediaRemote(m, blob)
       out.push({ ...m, remote: true })
     } catch (e) {
+      const msg = e instanceof Error ? e.message : 'media upload failed'
       console.warn('media upload failed', m.id, e)
+      mediaError = mediaError ?? msg
       out.push(m)
+      // Don't burn the whole save budget on remaining files after a timeout.
+      if (msg.startsWith('таймаут')) {
+        for (let j = i + 1; j < media.length; j++) out.push(media[j])
+        break
+      }
     }
   }
-  return out
+  return { media: out, mediaError }
 }
 
-/** Сохранить локально сразу; API — с таймаутом. UI никогда не должен висеть бесконечно. */
+const SAVE_API_BUDGET_MS = 45_000
+
+/** Сохранить локально сразу; API — с жёстким бюджетом. UI никогда не должен висеть бесконечно. */
 export async function saveDailyReportAsync(
   report: Omit<ObjectDailyReport, 'id' | 'createdAt'> & { id?: string },
 ): Promise<{ row: ObjectDailyReport; synced: boolean; error?: string }> {
@@ -361,13 +372,16 @@ export async function saveDailyReportAsync(
     return { row, synced: false }
   }
 
-  try {
-    const media = await syncMediaForReport(row.media)
+  const syncRemote = async (): Promise<{
+    row: ObjectDailyReport
+    synced: boolean
+    error?: string
+  }> => {
+    const { media, mediaError } = await syncMediaForReport(row.media)
     if (media.some((m, i) => m.remote !== row.media[i]?.remote)) {
       row = saveDailyReport({ ...row, media })
     }
     const remote = await postObjectReportRemote(row)
-    // зафиксировать ответ API в local (id/media), не теряя локальную полноту
     const merged = mergeReports([row], [remote])[0] ?? row
     const list = loadAllReports()
     const idx = list.findIndex((r) => r.token === merged.token && r.date === merged.date)
@@ -375,7 +389,29 @@ export async function saveDailyReportAsync(
     else list.push({ ...merged, media: row.media })
     saveAllReports(list)
     notifyReportsChanged(row.token)
+    if (mediaError) {
+      return {
+        row: { ...merged, media: row.media },
+        synced: true,
+        error: `отчёт на сервере, фото: ${mediaError}`,
+      }
+    }
     return { row: { ...merged, media: row.media }, synced: true }
+  }
+
+  try {
+    return await Promise.race([
+      syncRemote(),
+      new Promise<{ row: ObjectDailyReport; synced: boolean; error: string }>((resolve) => {
+        window.setTimeout(() => {
+          resolve({
+            row,
+            synced: false,
+            error: `таймаут синхронизации ${Math.round(SAVE_API_BUDGET_MS / 1000)} с`,
+          })
+        }, SAVE_API_BUDGET_MS)
+      }),
+    ])
   } catch (e) {
     const message = e instanceof Error ? e.message : 'sync error'
     appendErrorLog({

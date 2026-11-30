@@ -20,14 +20,27 @@ async function fetchWithTimeout(
 ): Promise<Response> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, logKind = 'object-reports-api', ...rest } = init
   const ctrl = new AbortController()
-  const timer = window.setTimeout(() => ctrl.abort(), timeoutMs)
+  const timeoutMsg = `таймаут ${Math.round(timeoutMs / 1000)} с`
+  let timer = 0
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => {
+      ctrl.abort()
+      // Belt-and-suspenders: FormData uploads can stall past abort alone.
+      reject(new Error(timeoutMsg))
+    }, timeoutMs)
+  })
   try {
-    return await fetch(input, { ...rest, signal: ctrl.signal })
+    return await Promise.race([
+      fetch(input, { ...rest, signal: ctrl.signal }),
+      timeoutPromise,
+    ])
   } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') {
-      const msg = `таймаут ${Math.round(timeoutMs / 1000)} с`
-      logFetchFailure({ kind: logKind, url: input, error: new Error(msg) })
-      throw new Error(msg)
+    if (
+      (e instanceof DOMException && e.name === 'AbortError') ||
+      (e instanceof Error && e.message.startsWith('таймаут'))
+    ) {
+      logFetchFailure({ kind: logKind, url: input, error: new Error(timeoutMsg) })
+      throw new Error(timeoutMsg)
     }
     logFetchFailure({ kind: logKind, url: input, error: e })
     throw e
@@ -145,7 +158,8 @@ export async function uploadReportMediaRemote(
     method: 'POST',
     headers: headers(cfg.token),
     body: fd,
-    timeoutMs: 30_000,
+    // Free LHR is slow; hard-cap so UI never hangs on «…»
+    timeoutMs: 20_000,
     logKind: 'object-report-media-post',
   })
   if (!res.ok) {

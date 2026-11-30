@@ -11,7 +11,6 @@ import {
   sortClientsRecentFirst,
   type ClientCard,
 } from '../../lib/clients'
-import { telHref } from '../../lib/phoneActions'
 import {
   btnSoftPrimaryCls,
   registryLinkCls,
@@ -22,6 +21,7 @@ import {
   registryThCls,
   registryTheadCls,
 } from '../documents/docUi'
+import { PhoneActions } from '../ui/PhoneActions'
 
 /** Fallback if no data row is mounted yet (py-2 + ~20px line ≈ 41). */
 const ROW_H_FALLBACK = 41
@@ -240,7 +240,6 @@ export default function ClientsListPage() {
               )}
               {pageRows.map((c) => {
                 const inWorkCount = (c.objects ?? []).filter((o) => o.inWork).length
-                const phoneTel = telHref(c.mobile)
                 return (
                   <tr
                     key={c.id}
@@ -249,33 +248,25 @@ export default function ClientsListPage() {
                     onClick={() => navigate(`/clients/${c.id}/main`)}
                   >
                     <td
-                      className={`min-w-0 max-w-[11rem] font-medium text-gray-900 sm:min-w-[14rem] sm:max-w-none ${registryTdCls}`}
+                      className={`min-w-[9rem] whitespace-nowrap font-medium text-gray-900 sm:min-w-[14rem] ${registryTdCls}`}
                     >
                       <Link
                         to={`/clients/${c.id}/main`}
-                        className={`block truncate ${registryLinkCls}`}
+                        className={`whitespace-nowrap ${registryLinkCls}`}
                         onClick={(e) => e.stopPropagation()}
                         title={c.name || 'Без имени'}
                       >
                         {c.name || 'Без имени'}
                       </Link>
                     </td>
-                    <td className={`whitespace-nowrap tabular-nums ${registryTdCls}`}>
-                      {c.mobile.trim() ? (
-                        phoneTel ? (
-                          <a
-                            href={phoneTel}
-                            className={registryLinkCls}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {c.mobile}
-                          </a>
-                        ) : (
-                          <span className="text-gray-800">{c.mobile}</span>
-                        )
-                      ) : (
-                        <span className="text-gray-400">—</span>
-                      )}
+                    <td className={`whitespace-nowrap ${registryTdCls}`}>
+                      <PhoneActions
+                        phone={c.mobile}
+                        showNumber
+                        size="sm"
+                        stopPropagation
+                        active={c.messengers}
+                      />
                     </td>
                     <td
                       className={`hidden whitespace-nowrap text-gray-600 md:table-cell ${registryTdCls}`}

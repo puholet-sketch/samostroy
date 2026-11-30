@@ -244,21 +244,36 @@ export default function PublicReportPage() {
       return
     }
     setBusy(true)
-    setMsg('')
+    setMsg(media.length ? 'Отправка отчёта и фото…' : 'Отправка отчёта…')
+    const HARD_UI_MS = 55_000
     try {
-      const { synced, error } = await saveDailyReportAsync({
+      const payload = {
         token,
         date,
         workerName: workerName.trim(),
         workDone: workDone.trim(),
         problems: problems.trim(),
         media,
-      })
+      }
+      const { synced, error } = await Promise.race([
+        saveDailyReportAsync(payload),
+        new Promise<{ synced: false; error: string }>((resolve) => {
+          window.setTimeout(
+            () =>
+              resolve({
+                synced: false,
+                error: `таймаут ${Math.round(HARD_UI_MS / 1000)} с — сеть или туннель`,
+              }),
+            HARD_UI_MS,
+          )
+        }),
+      ])
       setSent(true)
       // media мог получить remote:true после upload
       const latest = getReportForDate(token, date)
       if (latest?.media) setMedia(latest.media)
-      if (synced) setMsg('Отчёт сохранён в общую базу')
+      if (synced && error) setMsg(`Отчёт в базе, но не всё ушло: ${error}`)
+      else if (synced) setMsg('Отчёт сохранён в общую базу')
       else if (error) setMsg(`Сохранено локально (API: ${error})`)
       else setMsg('Отчёт сохранён (только в этом браузере — API не настроен)')
     } catch (e) {
@@ -304,7 +319,7 @@ export default function PublicReportPage() {
   const subtitle = sent
     ? 'Отчёт прораба · Принят · можно дополнить'
     : 'Отчёт прораба · новый'
-  const msgOk = msg.includes('сохран') || msg.includes('Принят')
+  const msgOk = msg.includes('общую базу') || msg.includes('только в этом браузере')
 
   const card = (
     <form
