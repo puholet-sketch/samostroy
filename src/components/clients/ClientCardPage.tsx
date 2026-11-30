@@ -33,7 +33,6 @@ import { formatRuPhone } from '../../lib/phoneActions'
 import DocCardModal from '../documents/DocCardModal'
 import {
   btnDangerCls,
-  btnPrimaryCls,
   btnSecondaryCls,
   btnSoftAmberCls,
   btnSoftPrimaryCls,
@@ -413,7 +412,7 @@ export default function ClientCardPage() {
               ? 'Укажите площадь объекта и вернитесь в мастер договора.'
               : 'После правок можно вернуться в мастер документов.'}
           </span>
-          <Link to={returnTo} className={btnPrimaryCls}>
+          <Link to={returnTo} className={btnSoftPrimaryCls}>
             ← Вернуться в мастер
           </Link>
         </div>

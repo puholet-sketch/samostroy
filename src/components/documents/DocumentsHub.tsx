@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import DocRegistryPanel from './DocRegistryPanel'
+import { btnSoftPrimaryCls } from './docUi'
 
 const TILES: {
   to: string
@@ -45,7 +46,7 @@ export default function DocumentsHub() {
           >
             <h2 className="text-base font-semibold text-gray-900">{t.title}</h2>
             <p className="mt-1 text-sm text-gray-500">{t.desc}</p>
-            <span className="mt-3 inline-block text-sm font-medium text-blue-700">
+            <span className={`${btnSoftPrimaryCls} mt-3`}>
               Начать →
             </span>
           </Link>

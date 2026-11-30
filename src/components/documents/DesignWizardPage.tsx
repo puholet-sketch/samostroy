@@ -21,6 +21,7 @@ import {
   Field,
   WizardShell,
   btnPrimaryCls,
+  btnSoftPrimaryCls,
   btnSecondaryCls,
   btnSuccessSolidCls,
   inputCls,
@@ -280,7 +281,7 @@ export default function DesignWizardPage() {
           {step === 4 && (
             <Link
               to="/documents?kind=design"
-              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+              className={`${btnSoftPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
             >
               В реестр дизайна
             </Link>

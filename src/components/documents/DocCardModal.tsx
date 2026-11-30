@@ -15,8 +15,8 @@ import {
 import { formatMoney } from '../../lib/moneyRu'
 import {
   btnGhostCls,
-  btnPrimaryCls,
   btnSecondaryCls,
+  btnSoftPrimaryCls,
   btnSuccessCls,
   btnWarnCls,
 } from './docUi'
@@ -279,7 +279,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
             <button
               type="button"
               disabled={busy}
-              className={`${btnPrimaryCls} w-full sm:w-auto sm:flex-none`}
+              className={`${btnSoftPrimaryCls} w-full sm:w-auto sm:flex-none`}
               onClick={() => void download(false)}
             >
               {busy ? 'PDF…' : 'Скачать'}

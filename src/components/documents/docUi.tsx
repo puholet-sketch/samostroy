@@ -13,12 +13,27 @@ export const inputControlCls =
 /**
  * Shared control chrome — pastel palette, fixed h-9, rounded-md.
  * Prefer these over ad-hoc bg-blue-600 / py-0.5 one-offs on labeled buttons.
+ *
+ * Color roles:
+ * - Soft sky (`btnSoftPrimaryCls` / `filterChipCls(true)`) — chips, secondary CTAs, hub «Начать»
+ * - Soft amber (`btnPrimaryCls` / `btnSoftAmberCls`) — wizard «Далее» / continue (distinct from sky)
+ * - Emerald solid (`btnSuccessSolidCls`) — «Выпустить» / submit-success
+ * Never use solid sky-400 + white for labeled soft actions.
  */
 export const btnBaseCls =
   'inline-flex h-9 items-center justify-center rounded-md px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40'
 
-/** Primary — soft sky fill (not saturated indigo). */
-export const btnPrimaryCls = `${btnBaseCls} bg-sky-400 text-white hover:bg-sky-500`
+/** Soft primary tint — chips / secondary CTAs (matches active wizard step). */
+export const btnSoftPrimaryCls = `${btnBaseCls} border border-sky-200 bg-sky-100 text-sky-800 hover:bg-sky-200`
+
+/** Soft amber tint — «Далее» / continue accent (distinct from soft sky). */
+export const btnSoftAmberCls = `${btnBaseCls} border border-amber-200 bg-amber-100 text-amber-900 hover:bg-amber-200`
+
+/**
+ * Primary continue — soft amber (wizard Next / form submit).
+ * Alias of btnSoftAmberCls; kept for call-site readability.
+ */
+export const btnPrimaryCls = btnSoftAmberCls
 
 /** Secondary / ghost close — white + gray border; same height as primary. */
 export const btnSecondaryCls = `${btnBaseCls} border border-gray-300 bg-white text-gray-800 hover:bg-gray-50`
@@ -37,12 +52,6 @@ export const btnSuccessCls = `${btnBaseCls} border border-emerald-300 bg-emerald
 
 /** Soft success fill — wizard «Выпустить» CTAs. */
 export const btnSuccessSolidCls = `${btnBaseCls} bg-emerald-400 text-white hover:bg-emerald-500`
-
-/** Soft primary tint — chips/badges like «Физлицо», «Ссылка прорабу». */
-export const btnSoftPrimaryCls = `${btnBaseCls} border border-sky-200 bg-sky-100 text-sky-800 hover:bg-sky-200`
-
-/** Soft amber tint — «Юрлицо» badge twin of soft primary. */
-export const btnSoftAmberCls = `${btnBaseCls} border border-amber-200 bg-amber-100 text-amber-800`
 
 /**
  * Filter / segment chips — soft pastel active (client-card tabs language),
@@ -198,8 +207,12 @@ export function ClientObjectPicker({
 
   return (
     <div className="space-y-2 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="min-w-0 flex-1 space-y-1.5">
+      <div
+        className={`grid gap-2 sm:items-start ${
+          client ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+        }`}
+      >
+        <div className="min-w-0 space-y-1.5">
           <input
             className={inputControlCls}
             placeholder="Поиск клиента…"
@@ -240,8 +253,8 @@ export function ClientObjectPicker({
           )}
         </div>
         {client && (
-          <div className="flex h-9 min-w-0 max-w-full shrink-0 items-center gap-1.5 overflow-hidden rounded-md border border-sky-200 bg-sky-50 px-2.5 text-sm text-gray-900 sm:max-w-[min(100%,22rem)]">
-            <span className="min-w-0 flex-1 truncate font-normal">{client.name}</span>
+          <div className="flex h-9 min-w-0 w-full items-center gap-1.5 overflow-hidden rounded-md border border-sky-200 bg-sky-100 px-2.5 text-sm text-sky-800">
+            <span className="min-w-0 flex-1 truncate font-medium">{client.name}</span>
             <Link
               to={`/clients/${client.id}/docs`}
               className="shrink-0 whitespace-nowrap text-sm font-medium text-sky-700 hover:underline"
@@ -250,7 +263,7 @@ export function ClientObjectPicker({
             </Link>
             <button
               type="button"
-              className="shrink-0 px-0.5 text-base leading-none text-gray-500 hover:text-gray-800"
+              className="shrink-0 px-0.5 text-base leading-none text-sky-600 hover:text-sky-900"
               onClick={clearClient}
               aria-label="Сбросить клиента"
             >
