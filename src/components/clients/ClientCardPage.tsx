@@ -23,6 +23,7 @@ import {
   btnSecondaryCls,
   btnSoftAmberCls,
   btnSoftPrimaryCls,
+  filterChipCls,
 } from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
 import { PhoneActions } from '../ui/PhoneActions'
@@ -79,14 +80,11 @@ function Section({
 const inputCls =
   'block w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm leading-tight text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
 
-/** Soft pastel selection — same language as «Физлицо» (sky-100), not solid sky/indigo slabs */
+/** Soft pastel tabs — active matches filterChipCls / btnSoftPrimaryCls gamut */
 const tabBtnCls = (on: boolean) =>
-  [
-    'inline-flex h-9 shrink-0 items-center justify-center rounded-md border px-2.5 text-sm font-medium transition-colors',
-    on
-      ? 'border-sky-200 bg-sky-100 text-sky-800'
-      : 'border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900',
-  ].join(' ')
+  on
+    ? filterChipCls(true)
+    : 'inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-transparent px-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900'
 
 const docRowCls = (on: boolean) =>
   [

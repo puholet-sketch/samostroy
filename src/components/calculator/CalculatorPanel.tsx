@@ -406,17 +406,17 @@ export default function CalculatorPanel({
                     <button
                       type="button"
                       onClick={() => setActiveSection(name)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
+                      className={`flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm font-medium transition-colors ${
                         active
-                          ? 'bg-sky-400 text-white shadow-sm'
-                          : 'text-gray-700 hover:bg-white hover:text-gray-900'
+                          ? 'border-sky-200 bg-sky-100 text-sky-800'
+                          : 'border-transparent text-gray-700 hover:bg-white hover:text-gray-900'
                       }`}
                       aria-current={active ? 'page' : undefined}
                     >
                       <span className="min-w-0 truncate">{prettySection(name)}</span>
                       <span
                         className={`shrink-0 tabular-nums text-xs ${
-                          active ? 'text-blue-100' : 'text-gray-400'
+                          active ? 'text-sky-700' : 'text-gray-400'
                         }`}
                       >
                         {count}

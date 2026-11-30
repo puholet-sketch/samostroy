@@ -44,16 +44,19 @@ export const btnSoftPrimaryCls = `${btnBaseCls} border border-sky-200 bg-sky-100
 /** Soft amber tint — «Юрлицо» badge twin of soft primary. */
 export const btnSoftAmberCls = `${btnBaseCls} border border-amber-200 bg-amber-100 text-amber-800`
 
-/** Filter / segment chips — same h-9 rhythm as labeled buttons. */
+/**
+ * Filter / segment chips — soft pastel active (client-card tabs language),
+ * not solid sky-400 + white. Same h-9 / rounded-md as labeled buttons.
+ */
 export function filterChipCls(active: boolean): string {
   return `${btnBaseCls} border px-2.5 ${
     active
-      ? 'border-sky-400 bg-sky-400 text-white'
+      ? 'border-sky-200 bg-sky-100 text-sky-800'
       : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
   }`
 }
 
-/** Wizard step tabs — rectangular h-9 chips (not pills). */
+/** Wizard step tabs — same soft chip language as registry filters. */
 export function wizardStepCls(active: boolean): string {
   return filterChipCls(active)
 }
