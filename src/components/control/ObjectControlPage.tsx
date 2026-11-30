@@ -1112,26 +1112,26 @@ export default function ObjectControlPage() {
             </div>
 
             {inWorkObjects.length > 0 ? (
-              <div className="flex min-w-0 flex-wrap items-center justify-start gap-x-2 gap-y-1.5">
+              <div className="flex min-w-0 flex-nowrap items-center gap-1 sm:gap-1.5">
                 {focusedLink ? (
                   <>
                     <button
                       type="button"
                       onClick={() => void copyForemanLink()}
-                      className={btnSoftPrimaryCls}
+                      className={`${btnSoftPrimaryCls} shrink-0 !px-2.5 whitespace-nowrap`}
                       title="Скопировать ссылку формы для прораба"
                     >
                       {copiedLink ? 'Скопировано' : 'Ссылка прорабу'}
                     </button>
                     <Link
                       to={controlReportPath(focusedLink.token, reportDate)}
-                      className={btnSecondaryCls}
+                      className={`${btnSecondaryCls} shrink-0 !px-2.5 whitespace-nowrap`}
                     >
                       Форма →
                     </Link>
                   </>
                 ) : null}
-                <div className="flex items-center gap-0.5">
+                <div className="flex shrink-0 items-center gap-0.5">
                   <button
                     type="button"
                     aria-label="Предыдущий год"
@@ -1140,7 +1140,7 @@ export default function ObjectControlPage() {
                   >
                     <RiArrowLeftSLine className="h-4 w-4" />
                   </button>
-                  <h2 className="min-w-[3.5rem] text-center text-sm font-semibold tabular-nums text-gray-900">
+                  <h2 className="min-w-[3.25rem] text-center text-sm font-semibold tabular-nums text-gray-900">
                     {viewYear}
                   </h2>
                   <button
@@ -1153,7 +1153,10 @@ export default function ObjectControlPage() {
                     <RiArrowRightSLine className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="flex flex-wrap items-center gap-1" aria-label="Легенда календаря">
+                <div
+                  className="flex shrink-0 flex-nowrap items-center gap-0.5"
+                  aria-label="Легенда календаря"
+                >
                   <span
                     className={`border border-rose-200 bg-rose-50 text-center text-rose-800 ${dayLegendChipCls}`}
                   >

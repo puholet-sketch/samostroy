@@ -2,14 +2,13 @@
   "v": 4,
   "updated": "2026-12-01",
   "status": "active",
-  "goal": "Fix empty contracts Word+PDF — deploy bx",
+  "goal": "Control toolbar single row — deploy by",
   "next": "Commit + push master + GITHUB_PAGES build + gh-pages + CDN",
   "blockers": [],
   "hot_files": [
-    "src/lib/docPdf.ts",
-    "src/lib/generateDocs.ts",
+    "src/components/control/ObjectControlPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-01-bx.md",
+    "data/releases/2026-12-01-by.md",
     "src/lib/buildStamp.ts"
   ]
 }
