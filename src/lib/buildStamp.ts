@@ -1,2 +1,2 @@
 /** Visible in Updates + feedback metadata; bump on every Pages deploy. */
-export const BUILD_STAMP = '2026-11-30 · DocumentsHub 4-col compact'
+export const BUILD_STAMP = '2026-11-30 · control header date, drop KPI'
