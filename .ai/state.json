@@ -2,13 +2,13 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Deploy 2026-11-30-ax PublicReport drop top control link",
-  "next": "Hard-refresh embedded foreman report; confirm no top «← К контролю объекта», bottom «К контролю» remains",
+  "goal": "Deploy 2026-11-30-ay Objects chrome button align",
+  "next": "Hard-refresh client card Objects; confirm +/Удалить same width & column",
   "blockers": [],
   "hot_files": [
-    "src/components/control/PublicReportPage.tsx",
+    "src/components/clients/ClientCardPage.tsx",
     "data/changelog.json",
     "src/lib/buildStamp.ts",
-    "data/releases/2026-11-30-ax.md"
+    "data/releases/2026-11-30-ay.md"
   ]
 }
