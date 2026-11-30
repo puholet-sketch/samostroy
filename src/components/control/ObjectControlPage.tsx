@@ -72,15 +72,28 @@ function repairContractDocDate(
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : undefined
 }
 
-/** Шапка «Объект · дог. №… от ДД.ММ.ГГГГ · …»; адрес только в чипах. */
+/** Дата договора: docDate ремонта, иначе startDate объекта. */
+function objectContractDateIso(o: ClientObject, clientId?: string): string | undefined {
+  if (clientId) {
+    const fromDoc = repairContractDocDate(clientId, o.id, o.contractNumber)
+    if (fromDoc) return fromDoc
+  }
+  if (o.startDate && /^\d{4}-\d{2}-\d{2}/.test(o.startDate)) {
+    return o.startDate.slice(0, 10)
+  }
+  return undefined
+}
+
+/** Адрес / название объекта для шапки и чипов. */
+function objectDisplayLabel(o: ClientObject): string {
+  return (o.address || o.title || 'Объект').trim() || 'Объект'
+}
+
+/** Мета договора: «дог. №… от ДД.ММ.ГГГГ · …» (без названия объекта). */
 function formatObjectContractMeta(o: ClientObject, clientId?: string): string {
   const raw = (o.contractNumber || '').trim()
   const workStatus = o.inWork ? 'в работе' : 'не в работе'
-  let dateIso: string | undefined
-  if (clientId) dateIso = repairContractDocDate(clientId, o.id, o.contractNumber)
-  if (!dateIso && o.startDate && /^\d{4}-\d{2}-\d{2}/.test(o.startDate)) {
-    dateIso = o.startDate.slice(0, 10)
-  }
+  const dateIso = objectContractDateIso(o, clientId)
   const datePart = dateIso ? ` от ${isoDot(dateIso)}` : ''
 
   if (!raw) return `без договора${datePart} · ${workStatus}`
@@ -118,15 +131,47 @@ function monthName(month: number) {
   return new Date(2000, month, 1).toLocaleString('ru-RU', { month: 'long' })
 }
 
-/** Текущий год: прошлый + текущий (−1/+0). Прошлые годы: все 12. */
-function monthsForViewYear(viewYear: number): { year: number; month: number }[] {
+/**
+ * Пара месяцев для года просмотра.
+ * С якорем договора: месяц договора + следующий (не целый месяц до договора).
+ * Без якоря в текущем году: прошлый + текущий календарный (−1/+0).
+ * Прошлые годы: все 12. Годы после текущего — пусто.
+ */
+function monthsForViewYear(
+  viewYear: number,
+  contractIso?: string,
+): { year: number; month: number }[] {
   const now = new Date()
   const cy = now.getFullYear()
-  const cm = now.getMonth()
+  if (viewYear > cy) return []
+
+  let anchorY: number | undefined
+  let anchorM: number | undefined
+  if (contractIso && /^\d{4}-\d{2}-\d{2}/.test(contractIso)) {
+    anchorY = Number(contractIso.slice(0, 4))
+    anchorM = Number(contractIso.slice(5, 7)) - 1
+    if (!(anchorY >= 2000 && anchorM >= 0 && anchorM <= 11)) {
+      anchorY = undefined
+      anchorM = undefined
+    }
+  }
+
+  const pairFrom = (y: number, m: number) => {
+    const left = { year: y, month: m }
+    const right = m === 11 ? { year: y + 1, month: 0 } : { year: y, month: m + 1 }
+    return [left, right]
+  }
+
+  if (anchorY != null && anchorM != null && viewYear === anchorY) {
+    return pairFrom(anchorY, anchorM)
+  }
+
   if (viewYear < cy) {
     return Array.from({ length: 12 }, (_, m) => ({ year: viewYear, month: m }))
   }
-  if (viewYear > cy) return []
+
+  // Текущий календарный год без якоря (или якорь в другом году): «сегодня −1 / сегодня»
+  const cm = now.getMonth()
   const prev = cm === 0 ? { year: cy - 1, month: 11 } : { year: cy, month: cm - 1 }
   return [prev, { year: cy, month: cm }]
 }
@@ -157,6 +202,7 @@ function MiniMonth({
   reportDate,
   onPick,
   size = 'sm',
+  showYear = false,
 }: {
   year: number
   month: number
@@ -165,6 +211,8 @@ function MiniMonth({
   onPick: (date: string, future: boolean) => void
   /** sm — год (12 мес.), lg — два месяца на всю ширину */
   size?: 'sm' | 'lg'
+  /** Показать год в заголовке (пара месяцев через границу года) */
+  showYear?: boolean
 }) {
   const days = useMemo(() => buildMonth(year, month, reported), [year, month, reported])
   const pad = (new Date(year, month, 1).getDay() + 6) % 7
@@ -178,6 +226,7 @@ function MiniMonth({
         }`}
       >
         {monthName(month)}
+        {showYear ? ` ${year}` : ''}
       </p>
       <div className={`grid grid-cols-7 ${large ? 'gap-0.5 sm:gap-1' : 'gap-px'}`}>
         {WEEKDAYS.map((d, i) => (
@@ -416,6 +465,7 @@ function ObjectCalendarSlide({
   linkToken,
   reported,
   viewYear,
+  contractIso,
   reportDate,
   onReportDate,
 }: {
@@ -423,12 +473,17 @@ function ObjectCalendarSlide({
   linkToken: string
   reported: Set<string>
   viewYear: number
+  contractIso?: string
   reportDate: string
   onReportDate: (date: string) => void
 }) {
   const navigate = useNavigate()
-  const calendarMonths = useMemo(() => monthsForViewYear(viewYear), [viewYear])
+  const calendarMonths = useMemo(
+    () => monthsForViewYear(viewYear, contractIso),
+    [viewYear, contractIso],
+  )
   const large = calendarMonths.length <= 2
+  const spansYears = calendarMonths.some((m) => m.year !== viewYear)
 
   return (
     <div className="overflow-visible">
@@ -447,6 +502,7 @@ function ObjectCalendarSlide({
             reported={reported}
             reportDate={reportDate}
             size={large ? 'lg' : 'sm'}
+            showYear={spansYears}
             onPick={(date, future) => {
               onReportDate(date)
               if (!future) navigate(controlReportPath(linkToken, date))
@@ -536,10 +592,21 @@ export default function ObjectControlPage() {
   const focusedContractMeta = focusedObject
     ? formatObjectContractMeta(focusedObject, client?.id)
     : ''
+  const focusedContractIso = focusedObject
+    ? objectContractDateIso(focusedObject, client?.id)
+    : undefined
+  const focusedObjectLabel = focusedObject ? objectDisplayLabel(focusedObject) : 'Объект'
 
   useEffect(() => {
     setCopiedLink(false)
   }, [focusedObject?.id])
+
+  /** При смене объекта якорим год календаря на год договора. */
+  useEffect(() => {
+    if (!focusedContractIso) return
+    const y = Number(focusedContractIso.slice(0, 4))
+    if (y >= 2000 && y <= currentYear) setViewYear(y)
+  }, [focusedObject?.id, focusedContractIso, currentYear])
 
   async function copyForemanLink() {
     if (!focusedLink || typeof window === 'undefined') return
@@ -898,10 +965,17 @@ export default function ObjectControlPage() {
       {client && (
         <div className={`${panelCls} space-y-2`}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <p className={`min-w-0 max-w-full truncate ${panelLabelCls}`}>
-              Объект
-                            {focusedContractMeta ? (
-                <span className="ml-1 font-normal text-gray-500" title={focusedContractMeta}>
+            <p
+              className={`min-w-0 max-w-full truncate ${panelLabelCls}`}
+              title={
+                focusedContractMeta
+                  ? `${focusedObjectLabel} · ${focusedContractMeta}`
+                  : focusedObjectLabel
+              }
+            >
+              {focusedObjectLabel}
+              {focusedContractMeta ? (
+                <span className="ml-1 font-normal text-gray-500">
                   · {focusedContractMeta}
                 </span>
               ) : null}
@@ -982,7 +1056,7 @@ export default function ObjectControlPage() {
                 <div className="flex gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {inWorkObjects.map((o) => {
                     const active = o.id === objectId
-                    const label = o.address || o.title || 'Объект'
+                    const label = objectDisplayLabel(o)
                     return (
                       <button
                         key={o.id}
@@ -1035,6 +1109,7 @@ export default function ObjectControlPage() {
                     linkToken={focusedLink.token}
                     reported={focusedReported}
                     viewYear={viewYear}
+                    contractIso={focusedContractIso}
                     reportDate={reportDate}
                     onReportDate={setReportDate}
                   />
@@ -1047,7 +1122,7 @@ export default function ObjectControlPage() {
                     <button
                       key={`dot-${o.id}`}
                       type="button"
-                      aria-label={o.address || o.title || 'Объект'}
+                      aria-label={objectDisplayLabel(o)}
                       aria-current={o.id === objectId ? 'true' : undefined}
                       onClick={() => setObjectId(o.id)}
                       className={`h-2.5 rounded-full transition-all ${

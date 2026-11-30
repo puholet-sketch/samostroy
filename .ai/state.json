@@ -2,13 +2,13 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Control inWork client carousel + deploy bn",
-  "next": "Push master → GITHUB_PAGES build → gh-pages → CDN",
+  "goal": "Control object label + contract months + deploy bp",
+  "next": "Deploy 2026-11-30-bp (commit/push/CDN)",
   "blockers": [],
   "hot_files": [
     "src/components/control/ObjectControlPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-11-30-bn.md",
+    "data/releases/2026-11-30-bp.md",
     "src/lib/buildStamp.ts"
   ]
 }
