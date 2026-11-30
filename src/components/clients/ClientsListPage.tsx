@@ -11,10 +11,22 @@ import {
   sortClientsRecentFirst,
   type ClientCard,
 } from '../../lib/clients'
+import {
+  registryActionLinkCls,
+  registryActionMutedCls,
+  registryBadgeCls,
+  registryLinkCls,
+  registryRowCls,
+  registryTableCls,
+  registryTbodyCls,
+  registryTdCls,
+  registryThCls,
+  registryTheadCls,
+} from '../documents/docUi'
 import { PhoneActions } from '../ui/PhoneActions'
 
-/** Fallback if no data row is mounted yet (py-3 + ~20px line ≈ 49). */
-const ROW_H_FALLBACK = 49
+/** Fallback if no data row is mounted yet (py-2 + ~20px line ≈ 41). */
+const ROW_H_FALLBACK = 41
 const PAGE_SIZE_MIN = 3
 const PAGE_SIZE_MAX = 40
 
@@ -202,26 +214,31 @@ export default function ClientsListPage() {
           ref={scrollRef}
           className="min-h-0 flex-1 overflow-auto rounded-md border border-gray-200"
         >
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
+          <table className={registryTableCls}>
             <thead
               ref={theadRef}
-              className="sticky top-0 z-10 bg-gray-50 text-left text-xs uppercase text-gray-500 shadow-[0_1px_0_0_rgba(229,231,235,1)]"
+              className={`sticky top-0 z-10 shadow-[0_1px_0_0_rgba(229,231,235,1)] ${registryTheadCls}`}
             >
               <tr>
-                <th className="px-4 py-3 font-medium">ФИО / Организация</th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">Телефон</th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">Канал</th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">Город</th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">Менеджер</th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">Тег</th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">В работе</th>
-                <th className="whitespace-nowrap px-4 py-3 font-medium">Тип</th>
+                <th className={registryThCls}>ФИО / Организация</th>
+                <th className={`whitespace-nowrap ${registryThCls}`}>Телефон</th>
+                <th className={`whitespace-nowrap ${registryThCls}`}>Канал</th>
+                <th className={`hidden whitespace-nowrap md:table-cell ${registryThCls}`}>
+                  Город
+                </th>
+                <th className={`hidden whitespace-nowrap lg:table-cell ${registryThCls}`}>
+                  Менеджер
+                </th>
+                <th className={`whitespace-nowrap ${registryThCls}`}>Тег</th>
+                <th className={`whitespace-nowrap ${registryThCls}`}>В работе</th>
+                <th className={`whitespace-nowrap ${registryThCls}`}>Тип</th>
+                <th className={registryThCls}>Действия</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 bg-white">
+            <tbody className={`${registryTbodyCls} bg-white`}>
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
+                  <td colSpan={9} className={`${registryTdCls} py-6 text-center text-gray-500`}>
                     Ничего не найдено
                   </td>
                 </tr>
@@ -232,50 +249,69 @@ export default function ClientsListPage() {
                   <tr
                     key={c.id}
                     data-client-row
-                    className="cursor-pointer hover:bg-blue-50/60"
+                    className={registryRowCls}
                     onClick={() => navigate(`/clients/${c.id}/main`)}
                   >
-                    <td className="px-4 py-3 font-medium text-gray-900">
+                    <td className={`${registryTdCls} font-medium text-gray-900`}>
                       <Link
                         to={`/clients/${c.id}/main`}
-                        className="text-blue-700 hover:underline"
+                        className={registryLinkCls}
                         onClick={(e) => e.stopPropagation()}
                       >
                         {c.name || 'Без имени'}
                       </Link>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3">
-                      <PhoneActions phone={c.mobile} stopPropagation />
+                    <td className={`whitespace-nowrap ${registryTdCls}`}>
+                      <PhoneActions phone={c.mobile} stopPropagation size="sm" />
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-600">
+                    <td className={`whitespace-nowrap text-gray-600 ${registryTdCls}`}>
                       {c.channel || '—'}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-600">{c.city || '—'}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-gray-600">{c.manager || '—'}</td>
-                    <td className="whitespace-nowrap px-4 py-3">
-                      <span className="inline-flex rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
-                        {c.tag || '—'}
-                      </span>
+                    <td
+                      className={`hidden whitespace-nowrap text-gray-600 md:table-cell ${registryTdCls}`}
+                    >
+                      {c.city || '—'}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3">
+                    <td
+                      className={`hidden whitespace-nowrap text-gray-600 lg:table-cell ${registryTdCls}`}
+                    >
+                      {c.manager || '—'}
+                    </td>
+                    <td className={`whitespace-nowrap ${registryTdCls}`}>
+                      <span className={registryBadgeCls}>{c.tag || '—'}</span>
+                    </td>
+                    <td className={`whitespace-nowrap ${registryTdCls}`}>
                       {inWorkCount > 0 ? (
-                        <span className="inline-flex rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] text-emerald-800">
                           {inWorkCount} об.
                         </span>
                       ) : (
-                        <span className="text-xs text-gray-400">—</span>
+                        <span className="text-[11px] text-gray-400">—</span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3">
-                      <span
-                        className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${
-                          c.fizurlico === 'ur'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-blue-100 text-blue-800'
-                        }`}
-                      >
+                    <td className={`whitespace-nowrap ${registryTdCls}`}>
+                      <span className={registryBadgeCls}>
                         {c.fizurlico === 'ur' ? 'Юр' : 'Физ'}
                       </span>
+                    </td>
+                    <td
+                      className={registryTdCls}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex min-w-[7.5rem] flex-col gap-1 sm:min-w-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-0.5">
+                        <Link
+                          to={`/clients/${c.id}/main`}
+                          className={registryActionLinkCls}
+                        >
+                          Открыть
+                        </Link>
+                        <Link
+                          to={`/clients/${c.id}/docs`}
+                          className={registryActionMutedCls}
+                        >
+                          Документы
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 )
