@@ -44,3 +44,16 @@ export function formatDateTimeRu(iso: string | null | undefined): string {
     return iso
   }
 }
+
+/** Local TZ `DD.MM.YYYY HH:mm:ss` (e.g. error log UI); keep storage ISO elsewhere. */
+export function formatDateTimeRuSec(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  try {
+    const d = new Date(iso)
+    if (Number.isNaN(d.getTime())) return iso
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+  } catch {
+    return iso
+  }
+}

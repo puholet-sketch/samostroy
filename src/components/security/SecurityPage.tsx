@@ -15,6 +15,7 @@ import {
   saveFeedbackEmailConfig,
 } from '../../lib/feedbackConfig'
 import { formatDeadlineLine } from '../../lib/stageDeadlines'
+import { formatDateTimeRuSec } from '../../lib/userDisplay'
 import {
   MVP_MODULE_LABEL,
   MVP_MODULES,
@@ -22,8 +23,18 @@ import {
   type Role,
   type User,
 } from '../../services/types'
-import { btnDangerCls, btnPrimaryCls, btnSecondaryCls } from '../documents/docUi'
+import {
+  btnDangerCls,
+  btnSecondaryCls,
+  btnSoftPrimaryCls,
+} from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
+
+/**
+ * Shared action width across Settings (Учётки + API).
+ * Sized for the longest label «Проверить и отправить»; h-9 from btnBaseCls.
+ */
+const settingsActionBtnCls = 'min-w-[13rem] shrink-0'
 
 type SecurityTab = 'accounts' | 'integrations'
 
@@ -226,7 +237,7 @@ export default function SecurityPage() {
             onClick={() => setTab(t.id)}
             className={`-mb-px border-b-2 px-2.5 py-1.5 text-sm font-medium ${
               tab === t.id
-                ? 'border-blue-600 text-blue-700'
+                ? 'border-sky-300 text-sky-800'
                 : 'border-transparent text-gray-500 hover:text-gray-800'
             }`}
           >
@@ -248,7 +259,11 @@ export default function SecurityPage() {
         <div className="grid gap-3 lg:grid-cols-2">
           <Panel className="!p-3 sm:!p-3">
             <div className="mb-2 flex items-center justify-end">
-              <button type="button" onClick={startCreate} className={btnPrimaryCls}>
+              <button
+                type="button"
+                onClick={startCreate}
+                className={`${btnSoftPrimaryCls} ${settingsActionBtnCls}`}
+              >
                 Добавить
               </button>
             </div>
@@ -263,7 +278,7 @@ export default function SecurityPage() {
                       onClick={() => selectAccount(u)}
                       className={`min-w-0 flex-1 rounded-md px-2 py-1.5 text-left transition-colors ${
                         selected
-                          ? 'bg-blue-50 ring-1 ring-blue-200'
+                          ? 'bg-sky-100 ring-1 ring-sky-200'
                           : 'hover:bg-gray-50'
                       }`}
                     >
@@ -279,7 +294,7 @@ export default function SecurityPage() {
                     </button>
                     <button
                       type="button"
-                      className={`shrink-0 ${btnDangerCls}`}
+                      className={`${btnDangerCls} ${settingsActionBtnCls}`}
                       onClick={(e) => {
                         e.stopPropagation()
                         void onDelete(u.id)
@@ -397,10 +412,18 @@ export default function SecurityPage() {
                 </label>
 
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
-                  <button type="submit" disabled={busy} className={btnPrimaryCls}>
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className={`${btnSoftPrimaryCls} ${settingsActionBtnCls}`}
+                  >
                     {busy ? '…' : pane === 'edit' ? 'Сохранить' : 'Создать'}
                   </button>
-                  <button type="button" onClick={clearPane} className={btnSecondaryCls}>
+                  <button
+                    type="button"
+                    onClick={clearPane}
+                    className={`${btnSecondaryCls} ${settingsActionBtnCls}`}
+                  >
                     Отмена
                   </button>
                 </div>
@@ -458,12 +481,12 @@ function DeadlineNotifyPanel() {
         владельца (телефоны в учётках). TG — через Feedback API + бот; без Docker/ngrok/токена
         останется email (Web3Forms).
       </p>
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           disabled={busy}
           onClick={() => void run(false)}
-          className={`${btnPrimaryCls} w-full sm:w-auto`}
+          className={`${btnSoftPrimaryCls} ${settingsActionBtnCls}`}
         >
           {busy ? '…' : 'Проверить и отправить'}
         </button>
@@ -471,7 +494,7 @@ function DeadlineNotifyPanel() {
           type="button"
           disabled={busy}
           onClick={() => void run(true)}
-          className={`${btnSecondaryCls} w-full sm:w-auto`}
+          className={`${btnSecondaryCls} ${settingsActionBtnCls}`}
         >
           Принудительно
         </button>
@@ -503,7 +526,11 @@ function ErrorLogPanel() {
         fallback отчёта в локальное хранилище. Без Sentry.
       </p>
       <div className="mb-2 flex flex-wrap gap-2">
-        <button type="button" onClick={reload} className={btnSecondaryCls}>
+        <button
+          type="button"
+          onClick={reload}
+          className={`${btnSecondaryCls} ${settingsActionBtnCls}`}
+        >
           Обновить
         </button>
         <button
@@ -512,7 +539,7 @@ function ErrorLogPanel() {
             clearErrorLog()
             reload()
           }}
-          className={btnSecondaryCls}
+          className={`${btnSecondaryCls} ${settingsActionBtnCls}`}
         >
           Очистить
         </button>
@@ -524,7 +551,7 @@ function ErrorLogPanel() {
           {entries
             .map((e) => {
               const bits = [
-                e.at,
+                formatDateTimeRuSec(e.at),
                 e.kind,
                 e.message,
                 e.status != null ? `status=${e.status}` : '',
@@ -586,7 +613,7 @@ function FeedbackApiSettings() {
           />
         </label>
         <div className="flex items-center gap-2 sm:col-span-2">
-          <button type="submit" className={btnPrimaryCls}>
+          <button type="submit" className={`${btnSoftPrimaryCls} ${settingsActionBtnCls}`}>
             Сохранить API
           </button>
           {saved && <span className="text-xs text-emerald-700">{saved}</span>}
@@ -653,7 +680,7 @@ function FeedbackEmailSettings() {
           />
         </label>
         <div className="flex items-center gap-2 sm:col-span-2">
-          <button type="submit" className={btnPrimaryCls}>
+          <button type="submit" className={`${btnSoftPrimaryCls} ${settingsActionBtnCls}`}>
             Сохранить email
           </button>
           {saved && <span className="text-xs text-emerald-700">{saved}</span>}

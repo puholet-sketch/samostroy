@@ -1,5 +1,40 @@
 [
   {
+    "id": "2026-11-30-ae",
+    "at": "2026-11-30T19:45:00+03:00",
+    "title": "Настройки · soft pastel и даты в журнале ошибок",
+    "items": [
+      {
+        "section": "Настройки · Учётки",
+        "text": "Активный таб и «Добавить»: soft sky (btnSoftPrimaryCls / border-sky-300); выбранная УЗ — sky-100; «Добавить»/«Удалить» — общая ширина min-w-[13rem] и h-9"
+      },
+      {
+        "section": "Настройки · API / уведомления",
+        "text": "Primary → btnSoftPrimaryCls; «Принудительно»/журнал — btnSecondaryCls; все action-кнопки вкладки (вкл. Сохранить API/email) — тот же min-w-[13rem]"
+      },
+      {
+        "section": "Настройки · журнал ошибок",
+        "text": "Отображение at как DD.MM.YYYY HH:mm:ss в локальной TZ (formatDateTimeRuSec); ISO в localStorage без изменений"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-11-30 · settings soft primary + error log dates"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-11-30-ae",
+        "href": "/updates/2026-11-30-ae",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-11-30-ad",
     "at": "2026-11-30T19:40:00+03:00",
     "title": "Паспорт · прикрепление сканов (файлы на API)",

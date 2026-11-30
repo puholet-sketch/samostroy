@@ -2,14 +2,14 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Passport scans attach · 2026-11-30-ad",
-  "next": "Deploy Pages + Lenovo API rebuild for client-scans",
+  "goal": "Settings soft primary + equal widths + error log dates · 2026-11-30-ae",
+  "next": "Confirm CDN for 2026-11-30-ae",
   "blockers": [],
   "hot_files": [
-    "src/components/clients/ClientCardPage.tsx",
-    "src/lib/clientScans.ts",
-    "bots/feedback-bot/server.mjs",
+    "src/components/security/SecurityPage.tsx",
+    "src/lib/userDisplay.ts",
     "data/changelog.json",
-    "src/lib/buildStamp.ts"
+    "src/lib/buildStamp.ts",
+    "data/releases/2026-11-30-ae.md"
   ]
 }
