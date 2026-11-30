@@ -471,13 +471,6 @@ export default function RepairWizardPage() {
 
       {step === 2 && (
         <div className="space-y-3">
-          <CalculatorPanel
-            embedded
-            compact
-            onChange={() => {
-              /* sync via calcTransfer; bump versions refresh hint */
-            }}
-          />
           <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
             <p className="text-sm text-gray-600">
               Текущий расчёт в буфере:{' '}
@@ -503,7 +496,7 @@ export default function RepairWizardPage() {
             </div>
             {versions.length === 0 ? (
               <p className="text-sm text-amber-700">
-                Версий ещё нет — заполните объёмы выше и сохраните версию.
+                Версий ещё нет — заполните объёмы ниже и сохраните версию.
               </p>
             ) : (
               <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
@@ -533,6 +526,13 @@ export default function RepairWizardPage() {
               </ul>
             )}
           </div>
+          <CalculatorPanel
+            embedded
+            compact
+            onChange={() => {
+              /* sync via calcTransfer; bump versions refresh hint */
+            }}
+          />
         </div>
       )}
 
