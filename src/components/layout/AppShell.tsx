@@ -262,12 +262,12 @@ function AppShellInner() {
               {headerMeta && (
                 <div className="hidden min-w-0 max-w-[45%] truncate md:block">{headerMeta}</div>
               )}
+              {headerActions && (
+                <div className="flex max-w-[55%] shrink-0 flex-wrap items-center justify-start gap-1.5 sm:max-w-none">
+                  {headerActions}
+                </div>
+              )}
             </div>
-            {headerActions && (
-              <div className="flex max-w-[55%] shrink-0 flex-wrap items-center justify-end gap-1.5 sm:max-w-none">
-                {headerActions}
-              </div>
-            )}
           </div>
           {headerMeta && (
             <div className="border-t border-gray-100 px-4 pb-2 pt-1 md:hidden sm:px-6">

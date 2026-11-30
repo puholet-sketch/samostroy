@@ -85,7 +85,7 @@ function Section({
 }) {
   return (
     <section className="space-y-2">
-      <div className="flex min-h-9 flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-1">
+      <div className="flex min-h-9 flex-wrap items-center justify-start gap-2 border-b border-gray-100 pb-1">
         <h3 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{title}</h3>
         {action}
       </div>
@@ -297,7 +297,7 @@ export default function ClientCardPage() {
   const headerActions = useMemo(() => {
     if (!client) return null
     return (
-      <div className="flex flex-wrap items-center justify-end gap-1.5">
+      <div className="flex flex-wrap items-center justify-start gap-1.5">
         <span
           className={`${
             client.fizurlico === 'ur' ? btnSoftAmberCls : btnSoftPrimaryCls
@@ -819,7 +819,7 @@ export default function ClientCardPage() {
                         : ''
                     }`}
                   >
-                    <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
+                    <div className="mb-2 flex min-h-9 flex-wrap items-center justify-start gap-2">
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                         Объект {idx + 1}
                         {o.inWork ? (
