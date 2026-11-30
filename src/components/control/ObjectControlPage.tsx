@@ -408,7 +408,8 @@ function ObjectCalendarSlide({
         </div>
         <div className="flex w-full min-w-0 flex-col gap-1.5 sm:w-auto sm:shrink-0 sm:flex-row sm:flex-wrap sm:items-center">
           <span className="text-xs text-gray-500">
-            Без отчёта: <strong className="tabular-nums text-rose-600">{miss}</strong>
+            Без отчёта:{' '}
+            <strong className="tabular-nums font-semibold text-rose-400">{miss}</strong>
           </span>
           <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
             <button
@@ -499,7 +500,7 @@ export default function ObjectControlPage() {
         Неделя сб–пт:{' '}
         <strong className="text-emerald-700">{weekKpi.filled}</strong>
         {' / '}
-        <strong className="text-rose-600">{weekKpi.missing}</strong>
+        <strong className="text-rose-400">{weekKpi.missing}</strong>
         <span className="hidden text-gray-400 sm:inline">
           {' '}
           · {weekKpi.objects} об.
@@ -880,11 +881,9 @@ export default function ObjectControlPage() {
                         key={o.id}
                         type="button"
                         onClick={() => setObjectId(o.id)}
-                        className={`min-w-0 max-w-[min(100%,20rem)] shrink-0 rounded-md border px-2.5 py-1.5 text-left text-[11px] font-medium leading-snug line-clamp-2 whitespace-normal ${
-                          active
-                            ? 'border-blue-400 bg-blue-50 text-blue-900 ring-1 ring-blue-200'
-                            : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-                        }`}
+                        className={`${
+                          active ? btnSoftPrimaryCls : btnSecondaryCls
+                        } max-w-[min(100%,20rem)] shrink-0 truncate text-left`}
                         title={label}
                       >
                         {label}
@@ -947,7 +946,7 @@ export default function ObjectControlPage() {
                       onClick={() => setObjectId(o.id)}
                       className={`h-2.5 rounded-full transition-all ${
                         o.id === objectId
-                          ? 'w-5 bg-blue-500'
+                          ? 'w-5 bg-sky-400'
                           : 'w-2.5 bg-gray-300 hover:bg-gray-400'
                       }`}
                     />
