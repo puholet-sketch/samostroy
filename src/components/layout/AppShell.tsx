@@ -240,9 +240,13 @@ function AppShellInner() {
       )}
 
       <div className="lg:pl-64">
-        {/* Одна линия border-b на уровне сайдбара (h-14) */}
-        <header className="sticky top-0 z-20 border-b border-gray-200 bg-white">
-          <div className="flex min-h-14 w-full items-center gap-2 px-4 py-2 sm:h-14 sm:gap-3 sm:px-6 sm:py-0 lg:px-8">
+        {/*
+          Desktop cross: sidebar brand + this row both use border-box h-14 with border-b
+          *inside* the 56px box. Outer header border-b sat 1px lower → stair-step.
+          <lg: hairline on the outer header so title+meta share one bottom edge.
+        */}
+        <header className="sticky top-0 z-20 bg-white max-lg:border-b max-lg:border-gray-200">
+          <div className="flex min-h-14 w-full items-center gap-2 px-4 py-2 sm:h-14 sm:gap-3 sm:px-6 sm:py-0 lg:h-14 lg:border-b lg:border-gray-200 lg:px-8">
             <button
               type="button"
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-600 lg:hidden"
