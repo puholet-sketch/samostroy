@@ -476,6 +476,7 @@ export default function ObjectControlPage() {
   const [periodFrom, setPeriodFrom] = useState(periodDefaults.from)
   const [periodTo, setPeriodTo] = useState(periodDefaults.to)
   const swipeRef = useRef<{ x: number; y: number } | null>(null)
+  const clientSwipeRef = useRef<{ x: number; y: number } | null>(null)
 
   const bump = () => setTick((t) => t + 1)
 
@@ -508,6 +509,12 @@ export default function ObjectControlPage() {
   }
 
   const client = clients.find((c) => c.id === clientId) ?? null
+
+  const clientSlideIndex = useMemo(() => {
+    const i = inWorkClients.findIndex((c) => c.id === clientId)
+    return i >= 0 ? i : 0
+  }, [inWorkClients, clientId])
+
   const inWorkObjects: ClientObject[] = useMemo(
     () => (client?.objects ?? []).filter((o) => o.inWork),
     [client],
@@ -580,6 +587,13 @@ export default function ObjectControlPage() {
     setObjectId(firstInWork?.id ?? '')
   }
 
+  function goClientSlide(delta: number) {
+    if (inWorkClients.length === 0) return
+    const next =
+      (clientSlideIndex + delta + inWorkClients.length) % inWorkClients.length
+    pickClient(inWorkClients[next])
+  }
+
   function goSlide(delta: number) {
     if (inWorkObjects.length === 0) return
     const next = (slideIndex + delta + inWorkObjects.length) % inWorkObjects.length
@@ -635,6 +649,23 @@ export default function ObjectControlPage() {
     const dy = t.clientY - start.y
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return
     goSlide(dx < 0 ? 1 : -1)
+  }
+
+  function onClientCarouselTouchStart(e: React.TouchEvent) {
+    const t = e.changedTouches[0]
+    if (!t) return
+    clientSwipeRef.current = { x: t.clientX, y: t.clientY }
+  }
+
+  function onClientCarouselTouchEnd(e: React.TouchEvent) {
+    const start = clientSwipeRef.current
+    clientSwipeRef.current = null
+    const t = e.changedTouches[0]
+    if (!start || !t || inWorkClients.length < 2) return
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return
+    goClientSlide(dx < 0 ? 1 : -1)
   }
 
   useEffect(() => {
@@ -755,6 +786,11 @@ export default function ObjectControlPage() {
         <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-1">
           <p className={panelLabelCls}>
             Клиент · в работе
+            {inWorkClients.length > 0 && client ? (
+              <span className="ml-1 font-normal tabular-nums text-gray-400">
+                · {clientSlideIndex + 1}/{inWorkClients.length}
+              </span>
+            ) : null}
             {isForeman ? (
               <span className="ml-1 font-normal text-gray-400">· ваши объекты</span>
             ) : null}
@@ -762,31 +798,81 @@ export default function ObjectControlPage() {
         </div>
 
         {client ? (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="min-w-0 truncate text-sm font-semibold text-gray-900">
-              {client.name || 'Без имени'}
-            </p>
-            {client.mobile ? (
-              <>
-                <span className="hidden text-gray-300 sm:inline" aria-hidden>
-                  ·
-                </span>
-                <PhoneActions
-                  phone={client.mobile}
-                  showNumber
-                  size="sm"
-                  active={client.messengers}
-                  className="min-w-0"
-                />
-              </>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => setClientPickerOpen(true)}
-              className={`ml-auto shrink-0 ${btnSecondaryCls}`}
+          <div className="space-y-1.5">
+            <div
+              className={`relative touch-pan-y ${
+                inWorkClients.length > 1 ? 'px-8 sm:px-9' : ''
+              }`}
+              onTouchStart={onClientCarouselTouchStart}
+              onTouchEnd={onClientCarouselTouchEnd}
             >
-              Изменить
-            </button>
+              {inWorkClients.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Предыдущий клиент"
+                    onClick={() => goClientSlide(-1)}
+                    className="absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white"
+                  >
+                    <RiArrowLeftSLine className="h-5 w-5 text-gray-700" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Следующий клиент"
+                    onClick={() => goClientSlide(1)}
+                    className="absolute right-0 top-1/2 z-10 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white"
+                  >
+                    <RiArrowRightSLine className="h-5 w-5 text-gray-700" />
+                  </button>
+                </>
+              ) : null}
+
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="min-w-0 truncate text-sm font-semibold text-gray-900">
+                  {client.name || 'Без имени'}
+                </p>
+                {client.mobile ? (
+                  <>
+                    <span className="hidden text-gray-300 sm:inline" aria-hidden>
+                      ·
+                    </span>
+                    <PhoneActions
+                      phone={client.mobile}
+                      showNumber
+                      size="sm"
+                      active={client.messengers}
+                      className="min-w-0"
+                    />
+                  </>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setClientPickerOpen(true)}
+                  className={`ml-auto shrink-0 ${btnSecondaryCls}`}
+                >
+                  Изменить
+                </button>
+              </div>
+            </div>
+
+            {inWorkClients.length > 1 ? (
+              <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                {inWorkClients.map((c) => (
+                  <button
+                    key={`client-dot-${c.id}`}
+                    type="button"
+                    aria-label={c.name || 'Клиент'}
+                    aria-current={c.id === clientId ? 'true' : undefined}
+                    onClick={() => pickClient(c)}
+                    className={`h-2.5 rounded-full transition-all ${
+                      c.id === clientId
+                        ? 'w-5 bg-sky-400'
+                        : 'w-2.5 bg-gray-300 hover:bg-gray-400'
+                    }`}
+                  />
+                ))}
+              </div>
+            ) : null}
           </div>
         ) : (
           <button

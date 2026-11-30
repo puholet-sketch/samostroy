@@ -263,7 +263,7 @@ function AppShellInner() {
                 <div className="hidden min-w-0 max-w-[45%] truncate md:block">{headerMeta}</div>
               )}
               {headerActions && (
-                <div className="flex max-w-[55%] shrink-0 flex-wrap items-center justify-start gap-1.5 sm:max-w-none">
+                <div className="ml-auto flex max-w-[55%] shrink-0 flex-wrap items-center justify-end gap-1.5 sm:max-w-none">
                   {headerActions}
                 </div>
               )}
