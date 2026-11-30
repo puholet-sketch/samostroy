@@ -303,61 +303,51 @@ function ControlClientPickerModal({
   )
 }
 
-function ObjectCalendarSlide({
-  client,
-  object,
-  viewYear,
-  reportDate,
-  onReportDate,
-  tick,
-  onBump,
-}: {
-  client: ClientCard
-  object: ClientObject
-  viewYear: number
-  reportDate: string
-  onReportDate: (date: string) => void
-  tick: number
-  onBump: () => void
-}) {
-  const navigate = useNavigate()
-  const [copied, setCopied] = useState(false)
+/** Link + report hydration for the focused object (header actions + calendar). */
+function useObjectControlReports(
+  client: ClientCard | null,
+  object: ClientObject | null,
+  tick: number,
+  onBump: () => void,
+) {
+  const link: ControlLink | null = useMemo(() => {
+    if (!client || !object) return null
+    return getOrCreateControlLink({
+      clientId: client.id,
+      objectId: object.id,
+      objectTitle: object.title || object.address,
+      objectAddress: object.address,
+    })
+  }, [client, object])
 
-  const link: ControlLink = useMemo(
-    () =>
-      getOrCreateControlLink({
-        clientId: client.id,
-        objectId: object.id,
-        objectTitle: object.title || object.address,
-        objectAddress: object.address,
-      }),
-    [client.id, object.id, object.title, object.address],
-  )
+  const token = link?.token ?? ''
 
   useEffect(() => {
+    if (!token) return
     let cancelled = false
     ;(async () => {
       onBump()
-      await hydrateReportsForToken(link.token)
+      await hydrateReportsForToken(token)
       if (!cancelled) onBump()
     })()
     return () => {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- bump is setState; token drives reload
-  }, [link.token])
+  }, [token])
 
   useEffect(() => {
+    if (!token) return
     const refresh = () => {
       onBump()
-      void hydrateReportsForToken(link.token).then(onBump)
+      void hydrateReportsForToken(token).then(onBump)
     }
     const onVis = () => {
       if (document.visibilityState === 'visible') refresh()
     }
     const onReports = (ev: Event) => {
       const detail = (ev as CustomEvent<{ token?: string }>).detail
-      if (!detail?.token || detail.token === link.token) onBump()
+      if (!detail?.token || detail.token === token) onBump()
     }
     window.addEventListener('focus', refresh)
     window.addEventListener('pageshow', refresh)
@@ -370,66 +360,38 @@ function ObjectCalendarSlide({
       window.removeEventListener(REPORTS_CHANGED_EVENT, onReports)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [link.token])
+  }, [token])
 
   const reported = useMemo(() => {
     void tick
-    return datesWithReports(link.token)
-  }, [link.token, tick])
+    if (!token) return new Set<string>()
+    return datesWithReports(token)
+  }, [token, tick])
 
-  const miss = useMemo(() => countMissInYear(viewYear, reported), [viewYear, reported])
+  return { link, reported }
+}
+
+function ObjectCalendarSlide({
+  objectId,
+  linkToken,
+  reported,
+  viewYear,
+  reportDate,
+  onReportDate,
+}: {
+  objectId: string
+  linkToken: string
+  reported: Set<string>
+  viewYear: number
+  reportDate: string
+  onReportDate: (date: string) => void
+}) {
+  const navigate = useNavigate()
   const calendarMonths = useMemo(() => monthsForViewYear(viewYear), [viewYear])
   const large = calendarMonths.length <= 2
 
-  const shareUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}/report/${link.token}`
-      : ''
-
-  async function copyLink() {
-    if (!shareUrl) return
-    await navigator.clipboard.writeText(shareUrl)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1500)
-  }
-
   return (
     <div className="overflow-visible">
-      <div className="mb-2 flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5 border-t border-gray-100 pt-2">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900">
-            {object.address || object.title || 'Объект'}
-          </p>
-          <p className="truncate text-[11px] text-gray-500">
-            {object.contractNumber ? `дог. ${object.contractNumber}` : 'без договора'}
-            {' · '}
-            <span className="text-emerald-700">в работе</span>
-          </p>
-        </div>
-        <div className="flex w-full min-w-0 flex-col gap-1.5 sm:w-auto sm:shrink-0 sm:flex-row sm:flex-wrap sm:items-center">
-          <span className="text-xs text-gray-500">
-            Без отчёта:{' '}
-            <strong className="tabular-nums font-semibold text-rose-400">{miss}</strong>
-          </span>
-          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
-            <button
-              type="button"
-              onClick={() => void copyLink()}
-              className={`${btnSoftPrimaryCls} w-full sm:w-auto`}
-              title="Скопировать ссылку формы для прораба"
-            >
-              {copied ? 'Скопировано' : 'Ссылка прорабу'}
-            </button>
-            <Link
-              to={controlReportPath(link.token, reportDate)}
-              className={`${btnSecondaryCls} w-full sm:w-auto`}
-            >
-              Форма →
-            </Link>
-          </div>
-        </div>
-      </div>
-
       <div
         className={
           large
@@ -439,7 +401,7 @@ function ObjectCalendarSlide({
       >
         {calendarMonths.map(({ year, month }) => (
           <MiniMonth
-            key={`${object.id}-${year}-${month}`}
+            key={`${objectId}-${year}-${month}`}
             year={year}
             month={month}
             reported={reported}
@@ -447,7 +409,7 @@ function ObjectCalendarSlide({
             size={large ? 'lg' : 'sm'}
             onPick={(date, future) => {
               onReportDate(date)
-              if (!future) navigate(controlReportPath(link.token, date))
+              if (!future) navigate(controlReportPath(linkToken, date))
             }}
           />
         ))}
@@ -539,6 +501,31 @@ export default function ObjectControlPage() {
   }, [inWorkObjects, objectId])
 
   const focusedObject = inWorkObjects[slideIndex] ?? null
+  const { link: focusedLink, reported: focusedReported } = useObjectControlReports(
+    client,
+    focusedObject,
+    tick,
+    bump,
+  )
+  const missCount = useMemo(
+    () => (focusedLink ? countMissInYear(viewYear, focusedReported) : 0),
+    [focusedLink, viewYear, focusedReported],
+  )
+  const [copiedLink, setCopiedLink] = useState(false)
+  const focusedAddress =
+    focusedObject?.address || focusedObject?.title || (focusedObject ? 'Объект' : '')
+
+  useEffect(() => {
+    setCopiedLink(false)
+  }, [focusedObject?.id])
+
+  async function copyForemanLink() {
+    if (!focusedLink || typeof window === 'undefined') return
+    const shareUrl = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}/report/${focusedLink.token}`
+    await navigator.clipboard.writeText(shareUrl)
+    setCopiedLink(true)
+    window.setTimeout(() => setCopiedLink(false), 1500)
+  }
 
   useEffect(() => {
     if (clientId && objectId) saveControlSelection({ clientId, objectId })
@@ -809,17 +796,48 @@ export default function ObjectControlPage() {
 
       {client && (
         <div className={`${panelCls} space-y-2`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className={panelLabelCls}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <p className={`min-w-0 max-w-full truncate ${panelLabelCls}`}>
               Объект
               {inWorkObjects.length > 0 ? (
                 <span className="ml-1 font-normal tabular-nums text-gray-400">
                   · {slideIndex + 1}/{inWorkObjects.length}
                 </span>
               ) : null}
+              {focusedAddress ? (
+                <span className="ml-1 font-semibold text-gray-800" title={focusedAddress}>
+                  · {focusedAddress}
+                </span>
+              ) : null}
             </p>
-            {inWorkObjects.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
+
+            {inWorkObjects.length > 0 && focusedLink ? (
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5 sm:justify-end">
+                <span className="text-xs text-gray-500">
+                  Без отчёта:{' '}
+                  <strong className="tabular-nums font-semibold text-rose-400">{missCount}</strong>
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void copyForemanLink()}
+                    className={btnSoftPrimaryCls}
+                    title="Скопировать ссылку формы для прораба"
+                  >
+                    {copiedLink ? 'Скопировано' : 'Ссылка прорабу'}
+                  </button>
+                  <Link
+                    to={controlReportPath(focusedLink.token, reportDate)}
+                    className={btnSecondaryCls}
+                  >
+                    Форма →
+                  </Link>
+                </div>
+              </div>
+            ) : null}
+
+            {inWorkObjects.length > 0 ? (
+              <div className="ml-auto flex flex-wrap items-center gap-2">
                 <div className="flex items-center gap-0.5">
                   <button
                     type="button"
@@ -854,7 +872,7 @@ export default function ObjectControlPage() {
                   </span>
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
 
           {inWorkObjects.length === 0 ? (
@@ -919,16 +937,15 @@ export default function ObjectControlPage() {
                   </>
                 ) : null}
 
-                {focusedObject ? (
+                {focusedObject && focusedLink ? (
                   <ObjectCalendarSlide
                     key={focusedObject.id}
-                    client={client}
-                    object={focusedObject}
+                    objectId={focusedObject.id}
+                    linkToken={focusedLink.token}
+                    reported={focusedReported}
                     viewYear={viewYear}
                     reportDate={reportDate}
                     onReportDate={setReportDate}
-                    tick={tick}
-                    onBump={bump}
                   />
                 ) : null}
               </div>
