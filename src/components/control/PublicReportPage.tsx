@@ -20,12 +20,27 @@ import {
   type ReportMediaMeta,
 } from '../../lib/objectReports'
 import { BrandLogo } from '../common/BrandLogo'
+import { Field, inputCls } from '../documents/docUi'
 
 /** Суммарный лимит вложений на один отчёт */
 const MAX_REPORT_MEDIA_BYTES = 5 * 1024 * 1024
 
-const inputCls =
-  'block w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+function Panel({
+  title,
+  children,
+  className = '',
+}: {
+  title: string
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div className={`rounded-lg border border-gray-200 bg-gray-50/80 p-3 ${className}`}>
+      <h3 className="mb-2 text-xs font-semibold text-gray-600">{title}</h3>
+      {children}
+    </div>
+  )
+}
 
 function clampDateToToday(iso: string): string {
   const today = todayIso()
@@ -277,87 +292,107 @@ export default function PublicReportPage() {
   }
 
   const hasMedia = media.length > 0
+  const subtitle = sent
+    ? 'Отчёт прораба · Принят · можно дополнить'
+    : 'Отчёт прораба · новый'
+  const msgOk = msg.includes('сохран') || msg.includes('Принят')
 
-  const formBody = (
-    <>
-        {sent && (
-          <p className="mb-2 text-xs text-emerald-700">Принят · можно дополнить и отправить снова</p>
+  const card = (
+    <form
+      onSubmit={onSubmit}
+      className="flex max-h-[min(92vh,900px)] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
+    >
+      <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold leading-snug text-gray-900" title={address}>
+            {address}
+          </h2>
+          <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>
+        </div>
+        {embedded && (
+          <Link
+            to="/control"
+            className="shrink-0 rounded-md border border-gray-300 px-2.5 py-1 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            Закрыть
+          </Link>
         )}
+      </div>
 
-        <form onSubmit={onSubmit} className="space-y-2.5">
-          <p className="rounded-md border border-emerald-100 bg-emerald-50 px-2 py-1.5 text-[11px] leading-snug text-emerald-900">
-            Форма для <strong>прораба</strong> по этому объекту. Строители отчёт не заполняют.
-          </p>
+      <div className="space-y-3 overflow-y-auto px-4 py-3">
+        <p className="rounded-md border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs leading-snug text-emerald-900">
+          Форма для <strong>прораба</strong> по этому объекту. Строители отчёт не заполняют.
+        </p>
 
-          {/* ФИО + адрес */}
-          <div className="space-y-1">
-            <input
-              className={inputCls}
-              required
-              value={workerName}
-              onChange={(e) => setWorkerName(e.target.value)}
-              placeholder="ФИО прораба"
-              autoComplete="name"
-            />
-            <p className="truncate text-xs font-medium text-gray-700" title={address}>
-              Объект: {address}
-            </p>
-          </div>
-
-          {/* Дата + скрепка в одну строку */}
-          <div className="flex items-center gap-2">
-            <input
-              type="date"
-              max={today}
-              className="w-[9.5rem] shrink-0 rounded border border-gray-300 bg-white px-1.5 py-1 text-xs tabular-nums text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              value={date}
-              onChange={(e) => {
-                const v = e.target.value
-                if (!v) return
-                setSearchParams({ date: clampDateToToday(v) }, { replace: true })
-              }}
-              aria-label="Дата отчёта"
-            />
-
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*,video/*"
-              multiple
-              capture="environment"
-              className="sr-only"
-              onChange={(e) => void onFiles(e)}
-            />
-            <button
-              type="button"
-              title={
-                hasMedia
-                  ? `Вложений: ${media.length} · ${formatBytes(mediaTotalBytes)} / ${formatBytes(MAX_REPORT_MEDIA_BYTES)}`
-                  : `Прикрепить фото / видео (до ${formatBytes(MAX_REPORT_MEDIA_BYTES)} суммарно)`
-              }
-              aria-label={hasMedia ? `Вложений: ${media.length}` : 'Прикрепить фото или видео'}
-              onClick={() => fileRef.current?.click()}
-              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${
-                hasMedia
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-600'
-                  : 'border-rose-300 bg-rose-50 text-rose-600'
-              }`}
-            >
-              <RiAttachment2 className="h-5 w-5" />
-            </button>
-            {hasMedia && (
-              <span className="text-xs tabular-nums text-emerald-700">
-                {media.length} · {formatBytes(mediaTotalBytes)}
+        <Panel title="Основные">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="ФИО прораба" className="sm:col-span-2">
+              <input
+                className={inputCls}
+                required
+                value={workerName}
+                onChange={(e) => setWorkerName(e.target.value)}
+                placeholder="Иванов Иван Иванович"
+                autoComplete="name"
+              />
+            </Field>
+            <Field label="Дата отчёта">
+              <input
+                type="date"
+                max={today}
+                className={inputCls}
+                value={date}
+                onChange={(e) => {
+                  const v = e.target.value
+                  if (!v) return
+                  setSearchParams({ date: clampDateToToday(v) }, { replace: true })
+                }}
+              />
+            </Field>
+            <div className="min-w-0">
+              <span className="mb-0.5 block text-[11px] font-medium leading-tight text-gray-500">
+                Вложения
               </span>
-            )}
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*,video/*"
+                  multiple
+                  capture="environment"
+                  className="sr-only"
+                  onChange={(e) => void onFiles(e)}
+                />
+                <button
+                  type="button"
+                  title={
+                    hasMedia
+                      ? `Вложений: ${media.length} · ${formatBytes(mediaTotalBytes)} / ${formatBytes(MAX_REPORT_MEDIA_BYTES)}`
+                      : `Прикрепить фото / видео (до ${formatBytes(MAX_REPORT_MEDIA_BYTES)} суммарно)`
+                  }
+                  aria-label={hasMedia ? `Вложений: ${media.length}` : 'Прикрепить фото или видео'}
+                  onClick={() => fileRef.current?.click()}
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium ${
+                    hasMedia
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  <RiAttachment2 className="h-4 w-4 shrink-0" />
+                  {hasMedia
+                    ? `${media.length} · ${formatBytes(mediaTotalBytes)}`
+                    : 'Фото / видео'}
+                </button>
+              </div>
+            </div>
           </div>
 
           {hasMedia && (
-            <ul className="flex flex-wrap gap-1.5">
+            <ul className="mt-3 flex flex-wrap gap-1.5">
               {media.map((m) => (
                 <li
                   key={m.id}
-                  className="relative h-12 w-12 overflow-hidden rounded border border-gray-200 bg-gray-100"
+                  className="relative h-14 w-14 overflow-hidden rounded-md border border-gray-200 bg-gray-100"
                 >
                   {m.kind === 'image' && previews[m.id] ? (
                     <img src={previews[m.id]} alt="" className="h-full w-full object-cover" />
@@ -380,106 +415,118 @@ export default function PublicReportPage() {
               ))}
             </ul>
           )}
+        </Panel>
 
-          <div>
-            <label className="mb-0.5 block text-[11px] font-medium text-gray-500">
-              Что сделали сегодня (результат работ)
-            </label>
-            <textarea
-              className={inputCls}
-              rows={3}
-              required
-              value={workDone}
-              onChange={(e) => setWorkDone(e.target.value)}
-              placeholder="Напр.: поклейка обоев в гостиной; возведены перегородки в санузле; залита стяжка на кухне"
-            />
-            <p className="mt-0.5 text-[10px] leading-snug text-gray-400">
-              Пишите результат («поклейка стен»), а не сопутствующее («мешал бетон», «сверлил»).
-            </p>
-          </div>
-
-          <div>
-            <label className="mb-0.5 block text-[11px] font-medium text-gray-500">
-              Проблемы / вопросы
-            </label>
-            <textarea
-              className={inputCls}
-              rows={2}
-              value={problems}
-              onChange={(e) => setProblems(e.target.value)}
-              placeholder="Напр.: нет материала на затирку; вопрос по розеткам на кухне; ждём поставку двери"
-            />
-          </div>
-
-          <details className="rounded-md border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] text-gray-600">
-            <summary className="cursor-pointer select-none font-medium text-gray-700">
-              Как заполнять отчёт
-            </summary>
-            <ul className="mt-1.5 list-disc space-y-1 pl-4 leading-snug">
-              <li>
-                <strong>Работы:</strong> итог за день — «поклейка стен», «возведены перегородки»,
-                «уложена плитка в санузле».
-              </li>
-              <li>
-                <strong>Не писать:</strong> помехи и процесс без результата («мешал бетон»,
-                «ждал доставку» — это в проблемы).
-              </li>
-              <li>
-                <strong>Фото/видео:</strong> кнопка со скрепкой · до 5 МБ суммарно · лучше
-                результат работ и проблемные места.
-              </li>
-              <li>
-                <strong>Проблемы:</strong> чего не хватает, вопросы к офису, риски срыва срока.
-              </li>
-            </ul>
-          </details>
-
-          {msg && (
-            <p
-              className={`text-xs ${
-                msg.includes('сохран') || msg.includes('Принят') ? 'text-emerald-700' : 'text-red-600'
-              }`}
+        <Panel title="Работы за день">
+          <div className="space-y-3">
+            <Field
+              label="Что сделали сегодня (результат работ)"
+              hint="Пишите результат («поклейка стен»), а не сопутствующее («мешал бетон», «сверлил»)."
             >
-              {msg}
-            </p>
-          )}
+              <textarea
+                className={inputCls}
+                rows={3}
+                required
+                value={workDone}
+                onChange={(e) => setWorkDone(e.target.value)}
+                placeholder="Напр.: поклейка обоев в гостиной; возведены перегородки в санузле; залита стяжка на кухне"
+              />
+            </Field>
+            <Field label="Проблемы / вопросы">
+              <textarea
+                className={inputCls}
+                rows={2}
+                value={problems}
+                onChange={(e) => setProblems(e.target.value)}
+                placeholder="Напр.: нет материала на затирку; вопрос по розеткам на кухне; ждём поставку двери"
+              />
+            </Field>
+          </div>
+        </Panel>
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="inline-flex w-full items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+        <details className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-[11px] text-gray-600">
+          <summary className="cursor-pointer select-none text-xs font-semibold text-gray-600">
+            Как заполнять отчёт
+          </summary>
+          <ul className="mt-2 list-disc space-y-1 pl-4 leading-snug">
+            <li>
+              <strong>Работы:</strong> итог за день — «поклейка стен», «возведены перегородки»,
+              «уложена плитка в санузле».
+            </li>
+            <li>
+              <strong>Не писать:</strong> помехи и процесс без результата («мешал бетон»,
+              «ждал доставку» — это в проблемы).
+            </li>
+            <li>
+              <strong>Фото/видео:</strong> до 5 МБ суммарно · лучше результат работ и проблемные
+              места.
+            </li>
+            <li>
+              <strong>Проблемы:</strong> чего не хватает, вопросы к офису, риски срыва срока.
+            </li>
+          </ul>
+        </details>
+
+        {msg && (
+          <p
+            className={`rounded-md border px-3 py-2 text-xs ${
+              msgOk
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-red-200 bg-red-50 text-red-800'
+            }`}
           >
-            {busy ? '…' : sent ? 'Обновить' : 'Отправить'}
-          </button>
-        </form>
-    </>
+            {msg}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2 border-t border-gray-100 px-4 py-3">
+        <button
+          type="submit"
+          disabled={busy}
+          className="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40 sm:flex-none sm:min-w-[8rem]"
+        >
+          {busy ? '…' : sent ? 'Обновить' : 'Отправить'}
+        </button>
+        {embedded && (
+          <Link
+            to="/control"
+            className="inline-flex h-10 flex-1 items-center justify-center rounded-md border border-gray-300 px-3 text-sm font-semibold text-gray-800 hover:bg-gray-50 sm:flex-none"
+          >
+            К контролю
+          </Link>
+        )}
+      </div>
+    </form>
   )
 
   if (embedded) {
     return (
-      <div className="mx-auto max-w-lg space-y-3">
+      <div className="mx-auto max-w-xl space-y-3 px-1 pb-6 sm:px-0">
         <Link
           to="/control"
           className="inline-flex text-xs font-medium text-blue-700 hover:underline"
         >
           ← К контролю объекта
         </Link>
-        {formBody}
+        {card}
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex h-12 max-w-lg items-center gap-3 px-3 sm:px-4">
+    <div className="min-h-screen bg-gray-100/90">
+      <header className="border-b border-gray-200/80 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex h-12 max-w-xl items-center gap-3 px-4">
           <BrandLogo to={null} size="sm" />
           <span className="h-4 w-px shrink-0 bg-gray-200" aria-hidden />
-          <h1 className="truncate text-sm font-semibold text-gray-900">Отчёт по объекту</h1>
+          <span className="truncate text-sm text-gray-500">Ежедневный отчёт</span>
         </div>
       </header>
 
-      <main className="mx-auto max-w-lg px-3 py-3 sm:px-4">{formBody}</main>
+      <main className="mx-auto flex max-w-xl justify-center px-3 py-4 sm:px-4 sm:py-8">
+        {card}
+      </main>
     </div>
   )
 }
