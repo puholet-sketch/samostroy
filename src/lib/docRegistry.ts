@@ -114,7 +114,18 @@ export function listIssuedDocs(filter?: {
     const n = Date.parse(raw)
     return Number.isFinite(n) ? n : 0
   }
-  return list.sort((a, b) => ts(b) - ts(a))
+  /** Same date/№: contracts before smeta/tz so package issue ≠ «только Смета». */
+  const kindRank = (k: IssuedDocKind) => {
+    if (k === 'design' || k === 'repair' || k === 'furniture') return 0
+    if (k === 'act') return 1
+    if (k === 'smeta') return 2
+    return 3
+  }
+  return list.sort((a, b) => {
+    const d = ts(b) - ts(a)
+    if (d !== 0) return d
+    return kindRank(a.kind) - kindRank(b.kind)
+  })
 }
 
 export function getIssuedDoc(id: string): IssuedDoc | undefined {

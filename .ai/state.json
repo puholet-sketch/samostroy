@@ -2,13 +2,14 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Deploy 2026-11-30-ay Objects chrome button align",
-  "next": "Hard-refresh client card Objects; confirm +/Удалить same width & column",
+  "goal": "Deploy 2026-11-30-az repair registry-first package",
+  "next": "Hard-refresh docs hub after CDN; issue repair and confirm 3 rows + Acts",
   "blockers": [],
   "hot_files": [
-    "src/components/clients/ClientCardPage.tsx",
+    "src/components/documents/RepairWizardPage.tsx",
+    "src/lib/docRegistry.ts",
     "data/changelog.json",
     "src/lib/buildStamp.ts",
-    "data/releases/2026-11-30-ay.md"
+    "data/releases/2026-11-30-az.md"
   ]
 }

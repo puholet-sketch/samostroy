@@ -18,7 +18,6 @@ import {
   listIssuedDocs,
   markDocIssued,
   upsertIssuedDoc,
-  updateIssuedDoc,
 } from '../../lib/docRegistry'
 import {
   generateRemontDoc,
@@ -248,60 +247,14 @@ export default function RepairWizardPage() {
       const area = picker.selectedObject.areaM2 || 0
       const objectTitle = picker.selectedObject.title || ''
 
-      await generateRemontDoc(picker.client, {
-        number,
-        date,
-        city,
-        objectAddress: addr,
-        areaM2: area,
-        totalSum: ver.total,
-        workDays,
-        executorName: CONTRACTOR.name,
-        discountPct: ver.discountPct,
-        baseTotal: ver.baseTotal,
-        smetaLines: ver.lines.map((l) => ({
-          name: l.name,
-          unit: l.unit,
-          qty: l.qty,
-          price: l.price,
-          section: l.section,
-        })),
-      })
-      await generateSmetaDoc(picker.client, {
-        number,
-        date,
-        city,
-        objectAddress: addr,
-        objectTitle,
-        areaM2: area,
-        workDays,
-        discountPct: ver.discountPct,
-        rolledUp: false,
-        lines: ver.lines.map((l) => ({
-          name: l.name,
-          unit: l.unit,
-          qty: l.qty,
-          price: l.price,
-          section: l.section || 'Прочее',
-        })),
-        executorName: CONTRACTOR.name,
-      })
-      await generateTzStubDoc(picker.client, {
-        number,
-        date,
-        city,
-        objectAddress: addr,
-        contractNumber: number,
-        executorName: CONTRACTOR.name,
-      })
-
+      // Реестр сначала: Acts видят kind=repair даже при сбое PDF.
       const doc = upsertIssuedDoc({
         id: editDocId || undefined,
         kind: 'repair',
         contractNumber: number,
         clientId: picker.client.id,
         objectId: picker.selectedObject.id,
-        title: `Ремонт · смета «${ver.label}»`,
+        title: `Договор ремонта · «${ver.label}»`,
         status: 'agreed',
         calcVersionId: ver.id,
         plannedStartDate: plannedStart,
@@ -375,20 +328,79 @@ export default function RepairWizardPage() {
         }),
       )
 
-      markDocIssued(doc.id)
-      markDocIssued(tz.id)
-      markDocIssued(smeta.id)
-
       setContractId(doc.id)
       setEditDocId(doc.id)
       setContractNumber(number)
       setLockedNumber(number)
+
+      let pdfOk = true
+      try {
+        await generateRemontDoc(picker.client, {
+          number,
+          date,
+          city,
+          objectAddress: addr,
+          areaM2: area,
+          totalSum: ver.total,
+          workDays,
+          executorName: CONTRACTOR.name,
+          discountPct: ver.discountPct,
+          baseTotal: ver.baseTotal,
+          smetaLines: ver.lines.map((l) => ({
+            name: l.name,
+            unit: l.unit,
+            qty: l.qty,
+            price: l.price,
+            section: l.section,
+          })),
+        })
+        await generateSmetaDoc(picker.client, {
+          number,
+          date,
+          city,
+          objectAddress: addr,
+          objectTitle,
+          areaM2: area,
+          workDays,
+          discountPct: ver.discountPct,
+          rolledUp: false,
+          lines: ver.lines.map((l) => ({
+            name: l.name,
+            unit: l.unit,
+            qty: l.qty,
+            price: l.price,
+            section: l.section || 'Прочее',
+          })),
+          executorName: CONTRACTOR.name,
+        })
+        await generateTzStubDoc(picker.client, {
+          number,
+          date,
+          city,
+          objectAddress: addr,
+          contractNumber: number,
+          executorName: CONTRACTOR.name,
+        })
+        markDocIssued(doc.id)
+        markDocIssued(tz.id)
+        markDocIssued(smeta.id)
+      } catch (pdfErr) {
+        pdfOk = false
+        setMsg(
+          `В реестре № ${number}: Договор ремонта + Смета + ТЗ. PDF не скачались: ${
+            pdfErr instanceof Error ? pdfErr.message : 'ошибка'
+          }`,
+        )
+      }
+
       setStep(4)
-      setMsg(
-        editing
-          ? `Договор № ${number}: обновлён (тот же номер), пакет скачан`
-          : `Договор № ${number}: договор, смета и ТЗ-заглушка скачаны`,
-      )
+      if (pdfOk) {
+        setMsg(
+          editing
+            ? `№ ${number}: в реестре обновлены Договор ремонта, Смета и ТЗ; PDF скачаны`
+            : `№ ${number}: в реестре 3 строки — Договор ремонта, Смета, ТЗ; PDF скачаны`,
+        )
+      }
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Ошибка')
     } finally {
@@ -446,7 +458,7 @@ export default function RepairWizardPage() {
                 ? 'Формируем…'
                 : editing
                   ? 'Сохранить и скачать PDF'
-                  : 'Согласовать договор + скачать PDF'}
+                  : 'Выпустить договор + скачать PDF'}
             </button>
           )}
           {msg && <span className="col-span-2 text-sm text-gray-600 sm:col-auto">{msg}</span>}
@@ -575,8 +587,8 @@ export default function RepairWizardPage() {
             </p>
             <p className="mt-1 text-xs text-gray-500">
               {editing
-                ? `Будут обновлены PDF: договор, смета, ТЗ. Номер № ${lockedNumber} сохранится.`
-                : 'Будут скачаны: договор ремонта, смета, ТЗ-заглушка. Номер — из сквозного счётчика.'}
+                ? `Обновятся 3 строки реестра (Договор ремонта, Смета, ТЗ) и PDF. № ${lockedNumber} сохранится.`
+                : 'В реестр попадут 3 строки с одним №: Договор ремонта (для актов), Смета и ТЗ; затем скачаются PDF.'}
             </p>
           </div>
         </div>
@@ -585,25 +597,29 @@ export default function RepairWizardPage() {
       {step === 4 && (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
           <p className="font-semibold">
-            Договор ремонта № {contractNumber} {editing ? 'обновлён' : 'согласован'}
+            Договор ремонта № {contractNumber} {editing ? 'обновлён' : 'в реестре (согласованный)'}
           </p>
-          <p className="mt-1">
-            Пакет скачан. Можно выписывать акты.{' '}
-            {contractId && (
-              <button
-                type="button"
-                className="text-blue-700 underline"
-                onClick={() =>
-                  updateIssuedDoc(contractId, { plannedStartDate: plannedStart })
-                }
-              >
-                Дата старта сохранена
-              </button>
-            )}
+          <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm">
+            <li>
+              <strong>Договор ремонта</strong> — его берут акты
+            </li>
+            <li>
+              <strong>Смета</strong> и <strong>ТЗ</strong> — те же № {contractNumber} (не путать с
+              фильтром «Сметы»)
+            </li>
+          </ul>
+          <p className="mt-2 text-xs text-emerald-900/80">
+            {msg || 'Пакет обработан.'} Можно выписывать акты.
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <Link to="/documents/acts" className="font-medium text-blue-700 hover:underline">
               Перейти к актам →
+            </Link>
+            <Link
+              to="/documents?kind=repair"
+              className="font-medium text-blue-700 hover:underline"
+            >
+              Реестр · Ремонт →
             </Link>
             <Link to="/documents" className="font-medium text-blue-700 hover:underline">
               ← Хаб
