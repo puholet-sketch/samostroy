@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { RiArrowLeftSLine, RiArrowRightSLine } from '@remixicon/react'
+import { RiArrowLeftSLine, RiArrowRightSLine, RiQuestionLine } from '@remixicon/react'
 import {
   CHANNEL_OPTIONS,
   loadClients,
@@ -87,6 +87,23 @@ function monthsForViewYear(viewYear: number): { year: number; month: number }[] 
   return [prev, { year: cy, month: cm }]
 }
 
+/**
+ * Прораб видит клиентов, где `client.prorab` совпадает с именем или логином
+ * текущего пользователя (подстрока, без регистра). Пустой prorab — не свой.
+ */
+function clientMatchesForeman(
+  client: ClientCard,
+  user: { name?: string; login?: string } | null | undefined,
+): boolean {
+  const prorab = (client.prorab || '').trim().toLowerCase()
+  if (!prorab || !user) return false
+  const name = (user.name || '').trim().toLowerCase()
+  const login = (user.login || '').trim().toLowerCase()
+  const hit = (needle: string) =>
+    Boolean(needle) && (prorab === needle || prorab.includes(needle) || needle.includes(prorab))
+  return hit(name) || hit(login)
+}
+
 const WEEKDAYS = ['п', 'в', 'с', 'ч', 'п', 'с', 'в']
 
 function MiniMonth({
@@ -113,7 +130,7 @@ function MiniMonth({
     <div className="min-w-0">
       <p
         className={`text-center font-semibold capitalize leading-none text-gray-700 ${
-          large ? 'mb-1 text-xs sm:text-sm' : 'mb-0.5 text-[10px]'
+          large ? 'mb-1.5 text-sm sm:text-base' : 'mb-0.5 text-[10px]'
         }`}
       >
         {monthShort(month)}
@@ -152,7 +169,7 @@ function MiniMonth({
               onClick={() => onPick(d.date, d.future)}
               className={`flex w-full items-center justify-center font-semibold tabular-nums leading-none ${
                 large
-                  ? 'h-8 rounded text-xs sm:h-9 sm:text-sm'
+                  ? 'h-9 rounded text-sm sm:h-10 sm:text-base'
                   : 'h-4 rounded-[2px] text-[9px]'
               } ${cls}`}
             >
@@ -168,31 +185,22 @@ function MiniMonth({
 const inputCls =
   'block w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
 
-function ObjectCalendarCard({
+function ObjectCalendarSlide({
   client,
   object,
-  focused,
-  onFocus,
   viewYear,
   reportDate,
   onReportDate,
   tick,
   onBump,
-  packFrom,
-  packTo,
 }: {
   client: ClientCard
   object: ClientObject
-  focused: boolean
-  onFocus: () => void
   viewYear: number
   reportDate: string
   onReportDate: (date: string) => void
   tick: number
   onBump: () => void
-  /** Период С/По с панели Контроля — не подменять «сегодняшней» неделей. */
-  packFrom?: string
-  packTo?: string
 }) {
   const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
@@ -267,41 +275,12 @@ function ObjectCalendarCard({
     window.setTimeout(() => setCopied(false), 1500)
   }
 
-  function openWeeklyPack() {
-    // Период с Контроля (С/По); иначе текущая неделя сб→пт.
-    let from = packFrom || fullWeekSatFri().from
-    let to = packTo || fullWeekSatFri().to
-    if (from > to) {
-      const t = from
-      from = to
-      to = t
-    }
-    // Пакет на клиента: все inWork-адреса; objectId — якорь URL / fallback.
-    const qs = new URLSearchParams({
-      clientId: client.id,
-      objectId: object.id,
-      from,
-      to,
-    })
-    navigate(`/control/weekly-pack?${qs.toString()}`)
-  }
-
   return (
-    <div
-      onClick={onFocus}
-      className={`rounded-lg border bg-white p-2 shadow-sm sm:p-2.5 ${
-        focused
-          ? 'border-emerald-400 ring-1 ring-emerald-200'
-          : 'border-gray-200 hover:border-gray-300'
-      }`}
-    >
-      <div className="mb-1.5 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+    <div className="rounded-lg border border-emerald-300 bg-white p-2.5 shadow-sm ring-1 ring-emerald-100 sm:p-3">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900">
+          <p className="truncate text-sm font-semibold text-gray-900 sm:text-base">
             {object.address || object.title || 'Объект'}
-            {focused ? (
-              <span className="ml-1.5 text-[10px] font-medium text-emerald-700">на экране</span>
-            ) : null}
           </p>
           <p className="truncate text-[11px] text-gray-500">
             {object.contractNumber ? `дог. ${object.contractNumber}` : 'без договора'}
@@ -309,44 +288,31 @@ function ObjectCalendarCard({
             <span className="text-emerald-700">в работе</span>
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openWeeklyPack}
-          className="shrink-0 rounded-md border border-indigo-300 bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-900 hover:bg-indigo-100"
-          title="История ремонта"
-        >
-          <span className="sm:hidden">История</span>
-          <span className="hidden sm:inline">История ремонта</span>
-        </button>
-      </div>
-
-      <div className="mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
-        <span className="shrink-0 text-gray-500">
-          Без отчёта: <strong className="tabular-nums text-rose-600">{miss}</strong>
-        </span>
-        <span className="hidden text-gray-300 sm:inline">·</span>
-        <span className="min-w-0 flex-1 truncate text-gray-500" title={shareUrl}>
-          Прорабу: {shareUrl}
-        </span>
-        <button
-          type="button"
-          onClick={() => void copyLink()}
-          className="shrink-0 font-semibold text-blue-700 hover:underline"
-        >
-          {copied ? 'Скопировано' : 'Копировать'}
-        </button>
-        <Link
-          to={controlReportPath(link.token, reportDate)}
-          className="shrink-0 font-medium text-blue-700 hover:underline"
-        >
-          Форма →
-        </Link>
+        <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs">
+          <span className="text-gray-500">
+            Без отчёта: <strong className="tabular-nums text-rose-600">{miss}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => void copyLink()}
+            className="rounded-md border border-blue-200 bg-blue-50 px-2 py-1 font-semibold text-blue-800 hover:bg-blue-100"
+            title="Скопировать ссылку формы для прораба"
+          >
+            {copied ? 'Скопировано' : 'Ссылка прорабу'}
+          </button>
+          <Link
+            to={controlReportPath(link.token, reportDate)}
+            className="rounded-md border border-gray-200 bg-white px-2 py-1 font-medium text-blue-700 hover:bg-gray-50"
+          >
+            Форма →
+          </Link>
+        </div>
       </div>
 
       <div
         className={
           large
-            ? 'grid w-full grid-cols-2 gap-3 sm:gap-4'
+            ? 'grid w-full grid-cols-2 gap-3 sm:gap-5'
             : 'grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
         }
       >
@@ -378,6 +344,7 @@ export default function ObjectControlPage() {
   const [qName, setQName] = useState('')
   const [qPhone, setQPhone] = useState('')
   const [qChannel, setQChannel] = useState('')
+  const [helpOpen, setHelpOpen] = useState(false)
   const saved = loadControlSelection()
   const [clientId, setClientId] = useState(saved?.clientId ?? '')
   const [objectId, setObjectId] = useState(saved?.objectId ?? '')
@@ -387,6 +354,7 @@ export default function ObjectControlPage() {
   const periodDefaults = loadControlPeriod() ?? currentWeekSatFri()
   const [periodFrom, setPeriodFrom] = useState(periodDefaults.from)
   const [periodTo, setPeriodTo] = useState(periodDefaults.to)
+  const swipeRef = useRef<{ x: number; y: number } | null>(null)
 
   const bump = () => setTick((t) => t + 1)
 
@@ -424,11 +392,14 @@ export default function ObjectControlPage() {
   )
   usePageHeaderMeta(headerMeta)
 
-  /** Клиенты с ≥1 объектом «в работе» (ремонт в процессе). */
-  const inWorkClients = useMemo(
-    () => clients.filter((c) => (c.objects ?? []).some((o) => o.inWork)),
-    [clients],
-  )
+  /** Клиенты с ≥1 объектом «в работе»; у прораба — только свои по `prorab`. */
+  const inWorkClients = useMemo(() => {
+    const base = clients.filter((c) => (c.objects ?? []).some((o) => o.inWork))
+    if (!isForeman) return base
+    return base.filter((c) => clientMatchesForeman(c, user))
+  }, [clients, isForeman, user])
+
+  const hasClientFilter = Boolean(qName.trim() || qPhone.trim() || qChannel.trim())
 
   const filteredClients = useMemo(
     () =>
@@ -438,11 +409,28 @@ export default function ObjectControlPage() {
     [inWorkClients, qName, qPhone, qChannel],
   )
 
+  function clientFilterEmptyMessage(): string {
+    if (inWorkClients.length === 0) {
+      return isForeman
+        ? 'Нет объектов, закреплённых за вами (поле «Прораб» у клиента)'
+        : 'Нет клиентов с объектами «в работе»'
+    }
+    if (hasClientFilter) return 'Ничего не найдено'
+    return 'Никого не найдено по фильтру'
+  }
+
   const client = clients.find((c) => c.id === clientId) ?? null
   const inWorkObjects: ClientObject[] = useMemo(
     () => (client?.objects ?? []).filter((o) => o.inWork),
     [client],
   )
+
+  const slideIndex = useMemo(() => {
+    const i = inWorkObjects.findIndex((o) => o.id === objectId)
+    return i >= 0 ? i : 0
+  }, [inWorkObjects, objectId])
+
+  const focusedObject = inWorkObjects[slideIndex] ?? null
 
   useEffect(() => {
     if (clientId && objectId) saveControlSelection({ clientId, objectId })
@@ -459,6 +447,15 @@ export default function ObjectControlPage() {
     }
   }, [client?.id, inWorkObjects, objectId])
 
+  /** Если сохранённый клиент пропал из области видимости прораба — сбросить. */
+  useEffect(() => {
+    if (!clientId) return
+    if (!inWorkClients.some((c) => c.id === clientId)) {
+      setClientId('')
+      setObjectId('')
+    }
+  }, [clientId, inWorkClients])
+
   function goYear(delta: number) {
     setViewYear((y) => {
       const next = y + delta
@@ -473,6 +470,12 @@ export default function ObjectControlPage() {
     setObjectId(firstInWork?.id ?? '')
   }
 
+  function goSlide(delta: number) {
+    if (inWorkObjects.length === 0) return
+    const next = (slideIndex + delta + inWorkObjects.length) % inWorkObjects.length
+    setObjectId(inWorkObjects[next].id)
+  }
+
   function openPeriodReport() {
     let from = periodFrom
     let to = periodTo
@@ -481,14 +484,12 @@ export default function ObjectControlPage() {
       from = to
       to = t
     }
-    // Все объекты «в работе» у клиентов с inWork — не выбранный на экране.
     const qs = new URLSearchParams({ from, to, onlyInWork: '1' })
     navigate(`/control/period-report?${qs.toString()}`)
   }
 
   function openWeeklyPack() {
-    if (!clientId) return
-    // Берём выбранный период С/По (как у «Сводки»), а не currentWeekSatFri()/сегодня.
+    if (!clientId || !focusedObject) return
     let from = periodFrom
     let to = periodTo
     if (!from || !to) {
@@ -500,9 +501,30 @@ export default function ObjectControlPage() {
       from = to
       to = t
     }
-    const qs = new URLSearchParams({ clientId, from, to })
-    if (objectId) qs.set('objectId', objectId)
+    const qs = new URLSearchParams({
+      clientId,
+      objectId: focusedObject.id,
+      from,
+      to,
+    })
     navigate(`/control/weekly-pack?${qs.toString()}`)
+  }
+
+  function onCarouselTouchStart(e: React.TouchEvent) {
+    const t = e.changedTouches[0]
+    if (!t) return
+    swipeRef.current = { x: t.clientX, y: t.clientY }
+  }
+
+  function onCarouselTouchEnd(e: React.TouchEvent) {
+    const start = swipeRef.current
+    swipeRef.current = null
+    const t = e.changedTouches[0]
+    if (!start || !t || inWorkObjects.length < 2) return
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return
+    goSlide(dx < 0 ? 1 : -1)
   }
 
   useEffect(() => {
@@ -518,12 +540,25 @@ export default function ObjectControlPage() {
   const canGoForward = viewYear < currentYear
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 pb-20 sm:pb-2">
       {!isForeman && (
-        <div className="rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm">
-          <p className="mb-1 text-xs font-medium text-gray-500">
-            Сводный отчёт по всем объектам «в работе»
-          </p>
+        <div className="sticky top-0 z-20 -mx-1 rounded-lg border border-gray-200 bg-white/95 p-2.5 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/90 sm:static sm:mx-0 sm:backdrop-blur-none">
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-gray-500">Сводный · период</p>
+            <button
+              type="button"
+              aria-label="Справка по периоду"
+              aria-expanded={helpOpen}
+              onClick={() => setHelpOpen((v) => !v)}
+              className={`inline-flex h-7 w-7 items-center justify-center rounded-full border text-sm font-semibold ${
+                helpOpen
+                  ? 'border-indigo-300 bg-indigo-50 text-indigo-800'
+                  : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              <RiQuestionLine className="h-4 w-4" />
+            </button>
+          </div>
           <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-end">
             <label className="min-w-0 sm:w-[9.5rem]">
               <span className="mb-0.5 block text-[10px] text-gray-500">С</span>
@@ -568,44 +603,47 @@ export default function ObjectControlPage() {
                 type="button"
                 onClick={openPeriodReport}
                 disabled={!periodFrom || !periodTo}
-                className="inline-flex h-[34px] w-full items-center justify-center rounded-md bg-emerald-600 px-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                className="inline-flex h-[38px] w-full items-center justify-center rounded-md bg-emerald-600 px-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:h-[34px] sm:w-auto"
               >
-                Сводный отчёт
+                Сводный
               </button>
               <button
                 type="button"
                 onClick={openWeeklyPack}
-                disabled={!clientId}
-                className="inline-flex h-[34px] w-full items-center justify-center rounded-md border border-indigo-300 bg-indigo-50 px-3 text-sm font-medium text-indigo-900 shadow-sm hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-                title={!clientId ? 'Сначала выберите клиента' : 'История ремонта'}
+                disabled={!clientId || !focusedObject}
+                className="inline-flex h-[38px] w-full items-center justify-center rounded-md border border-indigo-300 bg-indigo-50 px-3 text-sm font-medium text-indigo-900 shadow-sm hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 sm:h-[34px] sm:w-auto"
+                title={
+                  !focusedObject
+                    ? 'Выберите клиента и объект'
+                    : `История ремонта · ${focusedObject.address || focusedObject.title}`
+                }
               >
-                <span className="sm:hidden">История</span>
-                <span className="hidden sm:inline">История ремонта</span>
+                История
               </button>
             </div>
           </div>
-          <p className="mt-1 text-[11px] text-gray-500">
-            Период сохраняется на устройстве. Сводный и «История ремонта» — С→По выше; «← нед.» /
-            «нед. →» — сб→пт (октябрь доступен сдвигами). Календарь: прошлый + текущий месяц.
-          </p>
+          {helpOpen ? (
+            <p className="mt-1.5 text-[11px] leading-snug text-gray-500">
+              Период сохраняется на устройстве. Сводный — все объекты «в работе»; История — только
+              текущий слайд. «← нед.» / «нед. →» — сб→пт. Календарь: прошлый + текущий месяц.
+            </p>
+          ) : null}
         </div>
       )}
 
       <div className="rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm">
         <div className="mb-1 flex flex-wrap items-baseline justify-between gap-1">
-          <p className="text-xs font-medium text-gray-500">1. Клиент · в работе</p>
+          <p className="text-xs font-medium text-gray-500">
+            1. Клиент · в работе
+            {isForeman ? (
+              <span className="ml-1 font-normal text-gray-400">· ваши объекты</span>
+            ) : null}
+          </p>
           <p className="text-[11px] tabular-nums text-gray-400">
             {filteredClients.length} / {inWorkClients.length}
           </p>
         </div>
-        <form
-          className="grid grid-cols-1 gap-1.5 sm:flex sm:flex-wrap sm:items-center"
-          onSubmit={(e) => {
-            e.preventDefault()
-            setQName((v) => v.trim())
-            setQPhone((v) => v.trim())
-          }}
-        >
+        <div className="grid grid-cols-1 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
           <input
             className={`${inputCls} h-[34px] sm:w-44`}
             placeholder="ФИО"
@@ -621,34 +659,22 @@ export default function ObjectControlPage() {
             onChange={(e) => setQPhone(e.target.value)}
             autoComplete="off"
           />
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 sm:contents">
-            <select
-              className={`${inputCls} h-[34px] sm:min-w-0 sm:max-w-xs sm:flex-1`}
-              value={qChannel}
-              onChange={(e) => setQChannel(e.target.value)}
-            >
-              <option value="">Канал</option>
-              {CHANNEL_OPTIONS.map((ch) => (
-                <option key={ch} value={ch}>
-                  {ch}
-                </option>
-              ))}
-            </select>
-            <button
-              type="submit"
-              className="inline-flex h-[34px] min-w-[5.5rem] items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
-            >
-              Найти
-            </button>
-          </div>
-        </form>
+          <select
+            className={`${inputCls} h-[34px] sm:min-w-0 sm:max-w-xs sm:flex-1`}
+            value={qChannel}
+            onChange={(e) => setQChannel(e.target.value)}
+          >
+            <option value="">Канал</option>
+            {CHANNEL_OPTIONS.map((ch) => (
+              <option key={ch} value={ch}>
+                {ch}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="mt-1.5 max-h-52 overflow-y-auto rounded-md border border-gray-200">
           {filteredClients.length === 0 ? (
-            <p className="px-2 py-2 text-xs text-gray-500">
-              {inWorkClients.length === 0
-                ? 'Нет клиентов с объектами «в работе»'
-                : 'Никого не найдено по фильтру'}
-            </p>
+            <p className="px-2 py-2 text-xs text-gray-500">{clientFilterEmptyMessage()}</p>
           ) : (
             <ul className="divide-y divide-gray-100">
               {filteredClients.map((c) => {
@@ -689,9 +715,11 @@ export default function ObjectControlPage() {
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
             <p className="text-xs font-medium text-gray-500">
-              2. Объекты в работе
+              2. Объект
               {inWorkObjects.length > 0 ? (
-                <span className="ml-1 font-normal text-gray-400">· {inWorkObjects.length}</span>
+                <span className="ml-1 font-normal tabular-nums text-gray-400">
+                  · {slideIndex + 1}/{inWorkObjects.length}
+                </span>
               ) : null}
             </p>
             {inWorkObjects.length > 0 && (
@@ -701,7 +729,7 @@ export default function ObjectControlPage() {
                     type="button"
                     aria-label="Предыдущий год"
                     onClick={() => goYear(-1)}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                   >
                     <RiArrowLeftSLine className="h-4 w-4" />
                   </button>
@@ -713,7 +741,7 @@ export default function ObjectControlPage() {
                     aria-label="Следующий год"
                     disabled={!canGoForward}
                     onClick={() => goYear(1)}
-                    className="inline-flex h-6 w-6 items-center justify-center rounded border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <RiArrowRightSLine className="h-4 w-4" />
                   </button>
@@ -732,6 +760,7 @@ export default function ObjectControlPage() {
               </div>
             )}
           </div>
+
           {inWorkObjects.length === 0 ? (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-sm text-amber-800">
               У клиента нет объектов со статусом «в работе».
@@ -743,25 +772,115 @@ export default function ObjectControlPage() {
               </Link>
             </div>
           ) : (
-            inWorkObjects.map((o) => (
-              <ObjectCalendarCard
-                key={o.id}
-                client={client}
-                object={o}
-                focused={o.id === objectId}
-                onFocus={() => setObjectId(o.id)}
-                viewYear={viewYear}
-                reportDate={reportDate}
-                onReportDate={setReportDate}
-                tick={tick}
-                onBump={bump}
-                packFrom={periodFrom}
-                packTo={periodTo}
-              />
-            ))
+            <>
+              {inWorkObjects.length > 1 ? (
+                <div className="flex gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {inWorkObjects.map((o, i) => {
+                    const active = o.id === objectId
+                    return (
+                      <button
+                        key={o.id}
+                        type="button"
+                        onClick={() => setObjectId(o.id)}
+                        className={`shrink-0 max-w-[12rem] truncate rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                          active
+                            ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
+                            : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                        }`}
+                        title={o.address || o.title}
+                      >
+                        {i + 1}. {o.address || o.title || 'Объект'}
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : null}
+
+              <div
+                className="relative touch-pan-y"
+                onTouchStart={onCarouselTouchStart}
+                onTouchEnd={onCarouselTouchEnd}
+              >
+                {inWorkObjects.length > 1 ? (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Предыдущий объект"
+                      onClick={() => goSlide(-1)}
+                      className="absolute left-0 top-1/2 z-10 -translate-x-1 -translate-y-1/2 rounded-full border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white sm:-translate-x-2"
+                    >
+                      <RiArrowLeftSLine className="h-5 w-5 text-gray-700" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Следующий объект"
+                      onClick={() => goSlide(1)}
+                      className="absolute right-0 top-1/2 z-10 translate-x-1 -translate-y-1/2 rounded-full border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white sm:translate-x-2"
+                    >
+                      <RiArrowRightSLine className="h-5 w-5 text-gray-700" />
+                    </button>
+                  </>
+                ) : null}
+
+                {focusedObject ? (
+                  <ObjectCalendarSlide
+                    key={focusedObject.id}
+                    client={client}
+                    object={focusedObject}
+                    viewYear={viewYear}
+                    reportDate={reportDate}
+                    onReportDate={setReportDate}
+                    tick={tick}
+                    onBump={bump}
+                  />
+                ) : null}
+              </div>
+
+              {inWorkObjects.length > 1 ? (
+                <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                  {inWorkObjects.map((o) => (
+                    <button
+                      key={`dot-${o.id}`}
+                      type="button"
+                      aria-label={o.address || o.title || 'Объект'}
+                      aria-current={o.id === objectId ? 'true' : undefined}
+                      onClick={() => setObjectId(o.id)}
+                      className={`h-2.5 rounded-full transition-all ${
+                        o.id === objectId
+                          ? 'w-5 bg-emerald-500'
+                          : 'w-2.5 bg-gray-300 hover:bg-gray-400'
+                      }`}
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </>
           )}
         </div>
       )}
+
+      {/* Phone sticky actions — дубль ключевых кнопок у нижней кромки */}
+      {!isForeman && focusedObject ? (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 p-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur sm:hidden">
+          <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={openPeriodReport}
+              disabled={!periodFrom || !periodTo}
+              className="inline-flex h-11 items-center justify-center rounded-md bg-emerald-600 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              Сводный
+            </button>
+            <button
+              type="button"
+              onClick={openWeeklyPack}
+              className="inline-flex h-11 items-center justify-center rounded-md border border-indigo-300 bg-indigo-50 text-sm font-semibold text-indigo-900"
+            >
+              История
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

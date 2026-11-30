@@ -80,12 +80,13 @@ function pickPackObjects(
   all: ClientObject[],
   preferredObjectId?: string,
 ): ClientObject[] {
-  const inWork = all.filter((o) => o.inWork)
-  if (inWork.length > 0) return inWork
+  /** При objectId — пакет только по этому объекту (История с Контроля). */
   if (preferredObjectId) {
     const one = all.find((o) => o.id === preferredObjectId)
     if (one) return [one]
   }
+  const inWork = all.filter((o) => o.inWork)
+  if (inWork.length > 0) return inWork
   return all.slice(0, 1).filter(Boolean)
 }
 
@@ -129,8 +130,8 @@ async function buildObjectSection(
 }
 
 /**
- * Пакет за неделю сб→пт по клиенту: все объекты «в работе».
- * `objectId` — только fallback, если у клиента нет inWork (старые ссылки).
+ * Пакет за неделю сб→пт.
+ * С `objectId` — один объект; без него — все «в работе» у клиента (legacy).
  */
 export async function buildWeeklyPack(opts: {
   clientId: string

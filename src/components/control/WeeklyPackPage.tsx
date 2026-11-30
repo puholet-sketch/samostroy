@@ -155,6 +155,13 @@ function DayMediaNav({ day }: { day: WeeklyPackDay }) {
   )
 }
 
+/** День с фото и/или текстом «Сделано»/«Проблемы» — пустые дни в обычном режиме не показываем (как комикс). */
+function dayHasPhotosOrDescription(day: WeeklyPackDay): boolean {
+  const hasPhoto = day.media.some((m) => m.kind === 'image')
+  const hasDescription = Boolean(day.shortWork.trim()) || Boolean(day.shortProblems.trim())
+  return hasPhoto || hasDescription
+}
+
 function DaySection({ day }: { day: WeeklyPackDay }) {
   return (
     <section className={`day${!day.report ? ' miss' : ''}`}>
@@ -186,6 +193,29 @@ function DaySection({ day }: { day: WeeklyPackDay }) {
         <p className="text-sm text-gray-400">Прораб не сдал дневной отчёт</p>
       )}
     </section>
+  )
+}
+
+function NormalDaysList({ section }: { section: WeeklyPackObjectSection }) {
+  const days = useMemo(
+    () => section.days.filter(dayHasPhotosOrDescription),
+    [section],
+  )
+
+  if (days.length === 0) {
+    return (
+      <p className="text-sm text-gray-500">
+        Нет дней с фото или описаниями за период.
+      </p>
+    )
+  }
+
+  return (
+    <>
+      {days.map((day) => (
+        <DaySection key={`${section.objectId}:${day.date}`} day={day} />
+      ))}
+    </>
   )
 }
 
@@ -312,9 +342,7 @@ function ObjectBlock({
       {packStyle === 'comic' ? (
         <ComicStrip section={section} />
       ) : (
-        section.days.map((day) => (
-          <DaySection key={`${section.objectId}:${day.date}`} day={day} />
-        ))
+        <NormalDaysList section={section} />
       )}
     </div>
   )
@@ -340,15 +368,19 @@ export default function WeeklyPackPage() {
   }, [packStyle])
 
   useEffect(() => {
-    if (packStyle !== 'comic') return
     const href =
-      'https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&family=Russo+One&display=swap'
-    const existing = document.querySelector<HTMLLinkElement>('link[data-weekly-pack-comic-fonts="1"]')
+      packStyle === 'comic'
+        ? 'https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&family=Russo+One&display=swap'
+        : 'https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap'
+    const key = packStyle === 'comic' ? 'comic' : 'paper'
+    const existing = document.querySelector<HTMLLinkElement>(
+      `link[data-weekly-pack-fonts="${key}"]`,
+    )
     if (existing) return
     const link = document.createElement('link')
     link.rel = 'stylesheet'
     link.href = href
-    link.dataset.weeklyPackComicFonts = '1'
+    link.dataset.weeklyPackFonts = key
     document.head.appendChild(link)
   }, [packStyle])
 
@@ -446,7 +478,10 @@ export default function WeeklyPackPage() {
     })
   }
 
-  const rootClass = packStyle === 'comic' ? 'weekly-pack weekly-pack--comic' : 'weekly-pack'
+  const rootClass =
+    packStyle === 'comic'
+      ? 'weekly-pack weekly-pack--comic'
+      : 'weekly-pack weekly-pack--paper'
 
   return (
     <div className={rootClass}>
@@ -461,6 +496,67 @@ export default function WeeklyPackPage() {
           background: #fff;
           min-height: 100vh;
           padding: 1rem 1.25rem 2.5rem;
+        }
+        /* Бумажный вид только для Истории ремонта (не CRM целиком) */
+        .weekly-pack--paper {
+          --ink: #1f1a14;
+          --text: #3a3228;
+          --muted: #6b5e4e;
+          --line: #d9cfc0;
+          --paper: #f3efe6;
+          --paper-edge: #e8e0d2;
+          font-family: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+          color: var(--text);
+          background-color: var(--paper);
+          background-image:
+            linear-gradient(180deg, rgba(255, 252, 245, 0.9), rgba(243, 239, 230, 0.95)),
+            repeating-linear-gradient(
+              0deg,
+              transparent,
+              transparent 27px,
+              rgba(90, 70, 40, 0.04) 28px
+            );
+          box-shadow: inset 0 0 0 1px rgba(90, 70, 40, 0.08);
+        }
+        .weekly-pack--paper h1.pack-title-normal {
+          font-family: Literata, "Source Serif 4", Georgia, serif;
+          font-size: clamp(1.35rem, 3vw, 1.75rem);
+          font-weight: 700;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+          border-bottom: 2px solid var(--ink);
+          padding-bottom: 0.35rem;
+          margin-bottom: 0.5rem;
+        }
+        .weekly-pack--paper .meta {
+          background: rgba(255, 252, 245, 0.75);
+          border: 1px solid var(--line);
+          border-radius: 2px;
+          padding: 0.45rem 0.65rem;
+        }
+        .weekly-pack--paper .day {
+          background: #fffdf8;
+          border-color: var(--line);
+          box-shadow: 1px 1px 0 rgba(90, 70, 40, 0.06);
+        }
+        .weekly-pack--paper .day.miss {
+          background: #f5f0e6;
+        }
+        .weekly-pack--paper .day-head strong {
+          font-family: Literata, Georgia, serif;
+          letter-spacing: 0.06em;
+        }
+        .weekly-pack--paper .day-media-frame {
+          background: var(--paper-edge);
+          border-color: #cfc4b2;
+        }
+        .weekly-pack--paper .toolbar .style-toggle {
+          border-color: #cfc4b2;
+          background: #fffdf8;
+        }
+        .weekly-pack--paper .toolbar .style-toggle button.is-active {
+          background: #2c2418;
+          color: #f3efe6;
         }
         .weekly-pack .toolbar {
           display: flex;
@@ -882,6 +978,15 @@ export default function WeeklyPackPage() {
           .weekly-pack .day-media-img {
             max-height: 14rem;
           }
+          .weekly-pack--paper {
+            background: #f3efe6 !important;
+            background-image: none !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+          .weekly-pack--paper .day {
+            box-shadow: none;
+          }
           .weekly-pack--comic {
             background: #f7efe0 !important;
             background-image: none !important;
@@ -976,6 +1081,12 @@ export default function WeeklyPackPage() {
       {pack && (
         <p className="meta">
           Клиент: <strong>{pack.clientName || '—'}</strong>
+          {sole ? (
+            <>
+              {' · '}
+              Объект: <strong>{sole.objectAddress || sole.objectTitle}</strong>
+            </>
+          ) : null}
           {' · '}
           Период сб→пт (день отчёта — пятница {formatRuDate(pack.reportDay)})
           {multi ? (
@@ -989,7 +1100,7 @@ export default function WeeklyPackPage() {
           {pack.objects.reduce((s, o) => s + o.days.length, 0)}
           {' · '}
           Медиа: {pack.mediaTotal}
-          {packStyle === 'comic' ? ' · режим: комикс' : null}
+          {packStyle === 'comic' ? ' · режим: комикс' : ' · бумажный вид'}
         </p>
       )}
 
