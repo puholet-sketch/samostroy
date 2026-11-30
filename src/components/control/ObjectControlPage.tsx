@@ -931,7 +931,7 @@ export default function ObjectControlPage() {
           <div className="space-y-1.5">
             <div
               className={`relative touch-pan-y ${
-                inWorkClients.length > 1 ? 'px-8 sm:px-9' : ''
+                inWorkClients.length > 1 ? 'pl-11 pr-8 sm:pl-12 sm:pr-9' : ''
               }`}
               onTouchStart={onClientCarouselTouchStart}
               onTouchEnd={onClientCarouselTouchEnd}
@@ -1033,25 +1033,86 @@ export default function ObjectControlPage() {
 
       {client && (
         <div className={`${panelCls} space-y-2`}>
-          <div className="space-y-1.5">
-            <p
-              className={`min-w-0 max-w-full truncate ${panelLabelCls}`}
-              title={
-                focusedContractMeta
-                  ? `Объект · ${focusedContractMeta}`
-                  : 'Объект'
-              }
-            >
-              Объект
-              {focusedContractMeta ? (
-                <span className="ml-1 font-normal text-gray-500">
-                  · {focusedContractMeta}
-                </span>
-              ) : null}
-            </p>
+          <p
+            className={`min-w-0 max-w-full truncate ${panelLabelCls}`}
+            title={
+              focusedContractMeta
+                ? `Объект · ${focusedContractMeta}`
+                : 'Объект'
+            }
+          >
+            Объект
+            {focusedContractMeta ? (
+              <span className="ml-1 font-normal text-gray-500">
+                · {focusedContractMeta}
+              </span>
+            ) : null}
+          </p>
+
+          {/* Ряд над календарём: левая колонка = слайдер, правая = тулбар (как sm:grid-cols-2 у месяцев) */}
+          <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 sm:items-center">
+            <div className="flex min-h-9 w-full min-w-0 items-center gap-1.5">
+              {inWorkObjects.length === 0 ? (
+                <div
+                  className={`${btnSecondaryCls} max-w-full min-w-0 flex-1 cursor-default truncate border-dashed text-left text-gray-400`}
+                  title="Нет объектов ремонта «в работе»"
+                >
+                  Нет объектов ремонта «в работе»
+                  <Link
+                    to={`/clients/${client.id}/main`}
+                    className="ml-1 font-medium text-sky-700 hover:underline"
+                  >
+                    карточка →
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  {inWorkObjects.length > 1 ? (
+                    <button
+                      type="button"
+                      aria-label="Предыдущий объект"
+                      onClick={() => goSlide(-1)}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                    >
+                      <RiArrowLeftSLine className="h-5 w-5" />
+                    </button>
+                  ) : null}
+                  {(() => {
+                    const label = focusedObject
+                      ? objectDisplayLabel(focusedObject)
+                      : objectDisplayLabel(inWorkObjects[0])
+                    return (
+                      <div
+                        className={`${btnSoftPrimaryCls} min-w-0 overflow-hidden ${
+                          inWorkObjects.length > 1 ? 'flex-1' : 'max-w-full'
+                        } cursor-default justify-start gap-1.5 text-left`}
+                        title={label}
+                      >
+                        <span className="min-w-0 truncate">{label}</span>
+                        {inWorkObjects.length > 1 ? (
+                          <span className="shrink-0 tabular-nums text-sky-700/80">
+                            {slideIndex + 1}/{inWorkObjects.length}
+                          </span>
+                        ) : null}
+                      </div>
+                    )
+                  })()}
+                  {inWorkObjects.length > 1 ? (
+                    <button
+                      type="button"
+                      aria-label="Следующий объект"
+                      onClick={() => goSlide(1)}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                    >
+                      <RiArrowRightSLine className="h-5 w-5" />
+                    </button>
+                  ) : null}
+                </>
+              )}
+            </div>
 
             {inWorkObjects.length > 0 ? (
-              <div className="flex flex-wrap items-center justify-start gap-x-2 gap-y-1.5">
+              <div className="flex min-w-0 flex-wrap items-center justify-start gap-x-2 gap-y-1.5">
                 {focusedLink ? (
                   <>
                     <button
@@ -1111,67 +1172,6 @@ export default function ObjectControlPage() {
                 </div>
               </div>
             ) : null}
-          </div>
-
-          {/* Слайдер объекта: ширина = колонка календаря; стрелки внутри, не снаружи сетки */}
-          <div className="flex min-h-9 w-full items-center gap-1.5">
-            {inWorkObjects.length === 0 ? (
-              <div
-                className={`${btnSecondaryCls} max-w-full min-w-0 flex-1 cursor-default truncate border-dashed text-left text-gray-400`}
-                title="Нет объектов ремонта «в работе»"
-              >
-                Нет объектов ремонта «в работе»
-                <Link
-                  to={`/clients/${client.id}/main`}
-                  className="ml-1 font-medium text-sky-700 hover:underline"
-                >
-                  карточка →
-                </Link>
-              </div>
-            ) : (
-              <>
-                {inWorkObjects.length > 1 ? (
-                  <button
-                    type="button"
-                    aria-label="Предыдущий объект"
-                    onClick={() => goSlide(-1)}
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
-                  >
-                    <RiArrowLeftSLine className="h-5 w-5" />
-                  </button>
-                ) : null}
-                {(() => {
-                  const label = focusedObject
-                    ? objectDisplayLabel(focusedObject)
-                    : objectDisplayLabel(inWorkObjects[0])
-                  return (
-                    <div
-                      className={`${btnSoftPrimaryCls} min-w-0 overflow-hidden ${
-                        inWorkObjects.length > 1 ? 'flex-1' : 'max-w-full'
-                      } cursor-default justify-start gap-1.5 text-left`}
-                      title={label}
-                    >
-                      <span className="min-w-0 truncate">{label}</span>
-                      {inWorkObjects.length > 1 ? (
-                        <span className="shrink-0 tabular-nums text-sky-700/80">
-                          {slideIndex + 1}/{inWorkObjects.length}
-                        </span>
-                      ) : null}
-                    </div>
-                  )
-                })()}
-                {inWorkObjects.length > 1 ? (
-                  <button
-                    type="button"
-                    aria-label="Следующий объект"
-                    onClick={() => goSlide(1)}
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
-                  >
-                    <RiArrowRightSLine className="h-5 w-5" />
-                  </button>
-                ) : null}
-              </>
-            )}
           </div>
 
           {inWorkObjects.length > 0 ? (

@@ -2,14 +2,13 @@
   "v": 4,
   "updated": "2026-12-01",
   "status": "active",
-  "goal": "Wizard chrome panel + left footer + Итого under Сумма + version row grid deploy bu",
+  "goal": "Control: two-col header + client carousel gap — deploy bw",
   "next": "Commit + push master + GITHUB_PAGES build + gh-pages + CDN",
   "blockers": [],
   "hot_files": [
-    "src/components/documents/docUi.tsx",
-    "src/components/documents/RepairWizardPage.tsx",
+    "src/components/control/ObjectControlPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-01-bu.md",
+    "data/releases/2026-12-01-bw.md",
     "src/lib/buildStamp.ts"
   ]
 }
