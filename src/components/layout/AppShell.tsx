@@ -5,7 +5,9 @@ import {
   RiBuilding2Fill,
   RiCloseLine,
   RiFileTextFill,
+  RiGroupFill,
   RiIdCardFill,
+  RiMapPinFill,
   RiMenuLine,
   RiBankCardFill,
   RiFolderFill,
@@ -44,6 +46,8 @@ const SECTION_ICONS: Record<string, NavIcon> = {
   main: { Icon: RiUserFill, ink: 'text-blue-600' },
   passport: { Icon: RiIdCardFill, ink: 'text-indigo-600' },
   legal: { Icon: RiBankCardFill, ink: 'text-amber-600' },
+  objects: { Icon: RiMapPinFill, ink: 'text-emerald-600' },
+  team: { Icon: RiGroupFill, ink: 'text-violet-600' },
   docs: { Icon: RiFolderFill, ink: 'text-teal-600' },
 }
 
