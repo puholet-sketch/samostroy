@@ -252,7 +252,14 @@ export default function SmetaWizardPage() {
             <div className="hidden sm:block sm:min-w-0 sm:flex-1" />
           )}
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
-            {step > 1 && step < 4 && (
+            {step === 1 ? (
+              <Link
+                to="/documents"
+                className={`${btnSecondaryCls} w-full sm:w-auto`}
+              >
+                Назад
+              </Link>
+            ) : (
               <button
                 type="button"
                 className={`${btnSecondaryCls} w-full sm:w-auto`}
@@ -265,7 +272,7 @@ export default function SmetaWizardPage() {
               <button
                 type="button"
                 disabled={!address.trim()}
-                className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+                className={`${btnPrimaryCls} w-full sm:w-auto`}
                 onClick={() => setStep(2)}
               >
                 Далее: смета
@@ -275,7 +282,7 @@ export default function SmetaWizardPage() {
               <button
                 type="button"
                 disabled={!agreed && !(activeVersion?.agreed)}
-                className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+                className={`${btnPrimaryCls} w-full sm:w-auto`}
                 onClick={() => setStep(3)}
               >
                 Далее: выпуск
@@ -285,7 +292,7 @@ export default function SmetaWizardPage() {
               <button
                 type="button"
                 disabled={busy}
-                className={`${btnSuccessSolidCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+                className={`${btnSuccessSolidCls} w-full sm:w-auto`}
                 onClick={() => void issueSmeta()}
               >
                 {busy
@@ -298,7 +305,7 @@ export default function SmetaWizardPage() {
             {step === 4 && (
               <button
                 type="button"
-                className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+                className={`${btnPrimaryCls} w-full sm:w-auto`}
                 onClick={transferToRepair}
               >
                 Перенести в договор

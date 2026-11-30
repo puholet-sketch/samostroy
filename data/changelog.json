@@ -1,7 +1,42 @@
 [
   {
-    "id": "2026-11-30-ba",
+    "id": "2026-11-30-bb",
     "at": "2026-11-30T21:40:00+03:00",
+    "title": "API: localtunnel + bypass interstitial",
+    "items": [
+      {
+        "section": "Контроль · отчёт прораба",
+        "text": "Публичный API снова доступен: Pages → https://fifty-jeans-mix.loca.lt (/health 200, POST object-reports 201)"
+      },
+      {
+        "section": "Инфраструктура",
+        "text": "LHR с IP провайдера не выдаёт hostname; временный localtunnel с ASUS; GITHUB_TOKEN на Lenovo для publish api-config"
+      },
+      {
+        "section": "API / CRM",
+        "text": "Заголовок bypass-tunnel-reminder + CORS — без браузерного 511 interstitial localtunnel"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-11-30 · localtunnel API + bypass header"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-11-30-bb",
+        "href": "/updates/2026-11-30-bb",
+        "kind": "app"
+      },
+      {
+        "label": "Сервер Lenovo",
+        "href": "docs/modules/lenovo-server.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
+    "id": "2026-11-30-ba",
+    "at": "2026-11-30T21:38:00+03:00",
     "title": "Мастер сметы · «Итого» в sticky-футере",
     "items": [
       {
