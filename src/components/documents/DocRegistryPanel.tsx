@@ -49,7 +49,7 @@ const REGISTRY_TABLE_VIEWPORT =
   'min-h-[13.5rem] max-h-[13.5rem] overflow-auto'
 
 /** Full contracts registry: filters + table. Row → modal card. */
-export default function DocRegistryPanel({ title = 'Реестр договоров' }: { title?: string }) {
+export default function DocRegistryPanel() {
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const kindParam = params.get('kind') || ''
@@ -156,10 +156,6 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-gray-800">{title}</h2>
-      </div>
-
       <div className="flex flex-wrap gap-1.5">
         {KINDS.map((k) => (
           <button

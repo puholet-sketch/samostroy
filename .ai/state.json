@@ -2,13 +2,14 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "AppShell border cross · 2026-11-30-aa",
+  "goal": "Docs hub drop registry title · 2026-11-30-ab",
   "next": "Confirm CDN stamp after deploy",
   "blockers": [],
   "hot_files": [
-    "src/components/layout/AppShell.tsx",
+    "src/components/documents/DocRegistryPanel.tsx",
+    "src/components/documents/DocumentsHub.tsx",
     "data/changelog.json",
     "src/lib/buildStamp.ts",
-    "data/releases/2026-11-30-aa.md"
+    "data/releases/2026-11-30-ab.md"
   ]
 }

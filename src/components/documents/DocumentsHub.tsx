@@ -36,7 +36,7 @@ export default function DocumentsHub() {
 
   return (
     <div className="space-y-4">
-      <DocRegistryPanel title="Реестр договоров" />
+      <DocRegistryPanel />
 
       <div className="grid gap-3 sm:grid-cols-2">
         {TILES.map((t) => (
