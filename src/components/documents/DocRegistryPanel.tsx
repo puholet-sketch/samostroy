@@ -17,7 +17,6 @@ import {
 import DocCardModal from './DocCardModal'
 import {
   Field,
-  filterChipCls,
   inputCls,
   registryActionLinkCls,
   registryActionMutedCls,
@@ -31,11 +30,13 @@ import {
   registryTheadCls,
 } from './docUi'
 
-/** ClientCard section tabs — soft sky active, transparent inactive inside bordered bar. */
+/** ClientCard-style tabs — soft sky active; flex-1 so the strip spans full width. */
 function kindTabCls(active: boolean): string {
+  const base =
+    'inline-flex h-9 min-w-0 flex-1 items-center justify-center rounded-md px-2.5 text-sm font-medium transition-colors'
   return active
-    ? filterChipCls(true)
-    : 'inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-transparent px-2.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900'
+    ? `${base} border border-sky-200 bg-sky-100 text-sky-800`
+    : `${base} border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900`
 }
 
 /** Filter chips — ТЗ / Мебель hidden (docs still appear under «Все»). */
@@ -165,20 +166,18 @@ export default function DocRegistryPanel() {
 
   return (
     <section className="space-y-3">
-      {/* Kind filters — own ClientCard-style tab strip (not merged into search panel) */}
-      <div className="-mx-1 overflow-x-auto px-1">
-        <div className="inline-flex w-max max-w-full flex-wrap gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5">
-          {KINDS.map((k) => (
-            <button
-              key={k.id || 'all'}
-              type="button"
-              onClick={() => setKind(k.id)}
-              className={kindTabCls(kind === k.id)}
-            >
-              {k.label}
-            </button>
-          ))}
-        </div>
+      {/* Kind filters — full-width ClientCard-style tab strip */}
+      <div className="flex w-full gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5">
+        {KINDS.map((k) => (
+          <button
+            key={k.id || 'all'}
+            type="button"
+            onClick={() => setKind(k.id)}
+            className={kindTabCls(kind === k.id)}
+          >
+            {k.label}
+          </button>
+        ))}
       </div>
 
       <div className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm">

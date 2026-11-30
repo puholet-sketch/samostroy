@@ -2,14 +2,13 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Deploy registry kind tab strip (ClientCard style)",
-  "next": "Done: 2026-11-30-be live (index-PZWyTDOs.js); hard-refresh repair step 2 to verify diverge gate",
+  "goal": "Full-width registry kind tab strip",
+  "next": "Done: 2026-11-30-bh deployed (verify CDN)",
   "blockers": [],
   "hot_files": [
     "src/components/documents/DocRegistryPanel.tsx",
     "data/changelog.json",
-    "data/releases/2026-11-30-bg.md",
-    "src/lib/buildStamp.ts",
-    "src/components/documents/DocumentsHub.tsx"
+    "data/releases/2026-11-30-bh.md",
+    "src/lib/buildStamp.ts"
   ]
 }
