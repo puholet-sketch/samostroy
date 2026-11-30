@@ -31,15 +31,17 @@ import {
   registryTheadCls,
 } from './docUi'
 
-/** Filter chips — ТЗ hidden (docs of kind tz still appear under «Все»). */
+/** Filter chips — ТЗ / Мебель hidden (docs still appear under «Все»). */
 const KINDS: { id: '' | IssuedDocKind; label: string }[] = [
   { id: '', label: 'Все' },
   { id: 'design', label: 'Дизайн' },
   { id: 'repair', label: 'Ремонт' },
   { id: 'act', label: 'Акты' },
   { id: 'smeta', label: 'Сметы' },
-  { id: 'furniture', label: 'Мебель' },
 ]
+
+/** Obsolete deep-link kinds whose chips were removed. */
+const HIDDEN_KIND_PARAMS = new Set(['tz', 'furniture'])
 
 const DOCS_STORAGE_KEY = 'samostroy:issued_docs_v1'
 const CLIENTS_STORAGE_KEY = 'samostroy:client_cards_v4'
@@ -53,8 +55,8 @@ export default function DocRegistryPanel() {
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const kindParam = params.get('kind') || ''
-  /** Drop obsolete ?kind=tz deep-link onto «Все» (chip removed). */
-  const kind = (kindParam === 'tz' ? '' : kindParam) as '' | IssuedDocKind
+  /** Drop obsolete ?kind=tz|furniture deep-links onto «Все» (chips removed). */
+  const kind = (HIDDEN_KIND_PARAMS.has(kindParam) ? '' : kindParam) as '' | IssuedDocKind
   const [q, setQ] = useState(params.get('q') || '')
   const [clientId, setClientId] = useState(params.get('clientId') || '')
   const [objectId, setObjectId] = useState(params.get('objectId') || '')
@@ -106,11 +108,11 @@ export default function DocRegistryPanel() {
   }, [refresh, location.key])
 
   useEffect(() => {
-    if (kindParam !== 'tz') return
+    if (!HIDDEN_KIND_PARAMS.has(kindParam)) return
     const next = new URLSearchParams(params)
     next.delete('kind')
     setParams(next, { replace: true })
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only rewrite when kind=tz lands
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only rewrite when hidden kind lands
   }, [kindParam, setParams])
 
   const docs = useMemo(
