@@ -42,7 +42,7 @@ export default function DocumentsHub() {
   }, [])
 
   return (
-    <div className="-mx-1 space-y-4 pb-6">
+    <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         {TILES.map((t) =>
           t.soon ? (
