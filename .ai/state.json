@@ -2,14 +2,13 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Отчёт прораба: выровненные h-9 контролы · 2026-11-30-k",
-  "next": "Проверить на Pages форму отчёта: дата = вложения, Закрыть = футер",
+  "goal": "Клиенты: компактный список · 2026-11-30-m",
+  "next": "Проверить на Pages список клиентов: ФИО в одну строку, без Тег/Тип/Менеджер/иконок",
   "blockers": [],
   "hot_files": [
-    "src/components/control/PublicReportPage.tsx",
-    "src/components/documents/docUi.tsx",
+    "src/components/clients/ClientsListPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-11-30-k.md",
+    "data/releases/2026-11-30-m.md",
     "src/lib/buildStamp.ts"
   ]
 }

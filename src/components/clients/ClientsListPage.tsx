@@ -11,10 +11,10 @@ import {
   sortClientsRecentFirst,
   type ClientCard,
 } from '../../lib/clients'
+import { telHref } from '../../lib/phoneActions'
 import {
   registryActionLinkCls,
   registryActionMutedCls,
-  registryBadgeCls,
   registryLinkCls,
   registryRowCls,
   registryTableCls,
@@ -23,7 +23,6 @@ import {
   registryThCls,
   registryTheadCls,
 } from '../documents/docUi'
-import { PhoneActions } from '../ui/PhoneActions'
 
 /** Fallback if no data row is mounted yet (py-2 + ~20px line ≈ 41). */
 const ROW_H_FALLBACK = 41
@@ -220,31 +219,29 @@ export default function ClientsListPage() {
               className={`sticky top-0 z-10 shadow-[0_1px_0_0_rgba(229,231,235,1)] ${registryTheadCls}`}
             >
               <tr>
-                <th className={registryThCls}>ФИО / Организация</th>
+                <th className={`min-w-[14rem] whitespace-nowrap ${registryThCls}`}>
+                  ФИО / Организация
+                </th>
                 <th className={`whitespace-nowrap ${registryThCls}`}>Телефон</th>
                 <th className={`whitespace-nowrap ${registryThCls}`}>Канал</th>
                 <th className={`hidden whitespace-nowrap md:table-cell ${registryThCls}`}>
                   Город
                 </th>
-                <th className={`hidden whitespace-nowrap lg:table-cell ${registryThCls}`}>
-                  Менеджер
-                </th>
-                <th className={`whitespace-nowrap ${registryThCls}`}>Тег</th>
                 <th className={`whitespace-nowrap ${registryThCls}`}>В работе</th>
-                <th className={`whitespace-nowrap ${registryThCls}`}>Тип</th>
                 <th className={registryThCls}>Действия</th>
               </tr>
             </thead>
             <tbody className={`${registryTbodyCls} bg-white`}>
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={9} className={`${registryTdCls} py-6 text-center text-gray-500`}>
+                  <td colSpan={6} className={`${registryTdCls} py-6 text-center text-gray-500`}>
                     Ничего не найдено
                   </td>
                 </tr>
               )}
               {pageRows.map((c) => {
                 const inWorkCount = (c.objects ?? []).filter((o) => o.inWork).length
+                const phoneTel = telHref(c.mobile)
                 return (
                   <tr
                     key={c.id}
@@ -252,22 +249,33 @@ export default function ClientsListPage() {
                     className={registryRowCls}
                     onClick={() => navigate(`/clients/${c.id}/main`)}
                   >
-                    <td className={`${registryTdCls} font-medium text-gray-900`}>
+                    <td
+                      className={`min-w-[14rem] whitespace-nowrap font-medium text-gray-900 ${registryTdCls}`}
+                    >
                       <Link
                         to={`/clients/${c.id}/main`}
-                        className={registryLinkCls}
+                        className={`whitespace-nowrap ${registryLinkCls}`}
                         onClick={(e) => e.stopPropagation()}
                       >
                         {c.name || 'Без имени'}
                       </Link>
                     </td>
-                    <td className={`whitespace-nowrap ${registryTdCls}`}>
-                      <PhoneActions
-                        phone={c.mobile}
-                        stopPropagation
-                        size="sm"
-                        active={c.messengers}
-                      />
+                    <td className={`whitespace-nowrap tabular-nums ${registryTdCls}`}>
+                      {c.mobile.trim() ? (
+                        phoneTel ? (
+                          <a
+                            href={phoneTel}
+                            className={registryLinkCls}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {c.mobile}
+                          </a>
+                        ) : (
+                          <span className="text-gray-800">{c.mobile}</span>
+                        )
+                      ) : (
+                        <span className="text-gray-400">—</span>
+                      )}
                     </td>
                     <td className={`whitespace-nowrap text-gray-600 ${registryTdCls}`}>
                       {c.channel || '—'}
@@ -277,14 +285,6 @@ export default function ClientsListPage() {
                     >
                       {c.city || '—'}
                     </td>
-                    <td
-                      className={`hidden whitespace-nowrap text-gray-600 lg:table-cell ${registryTdCls}`}
-                    >
-                      {c.manager || '—'}
-                    </td>
-                    <td className={`whitespace-nowrap ${registryTdCls}`}>
-                      <span className={registryBadgeCls}>{c.tag || '—'}</span>
-                    </td>
                     <td className={`whitespace-nowrap ${registryTdCls}`}>
                       {inWorkCount > 0 ? (
                         <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] text-emerald-800">
@@ -293,11 +293,6 @@ export default function ClientsListPage() {
                       ) : (
                         <span className="text-[11px] text-gray-400">—</span>
                       )}
-                    </td>
-                    <td className={`whitespace-nowrap ${registryTdCls}`}>
-                      <span className={registryBadgeCls}>
-                        {c.fizurlico === 'ur' ? 'Юр' : 'Физ'}
-                      </span>
                     </td>
                     <td
                       className={registryTdCls}
