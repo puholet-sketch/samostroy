@@ -157,11 +157,11 @@ function MiniMonth({
               ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
               : 'border border-rose-200 bg-rose-50 text-rose-800'
           }
-          if (d.today) cls += large ? ' ring-2 ring-blue-500' : ' ring-1 ring-blue-500'
+          if (d.today) cls += large ? ' ring-2 ring-rose-300' : ' ring-1 ring-rose-300'
           if (d.date === reportDate) {
             cls += large
-              ? ' outline outline-2 outline-indigo-500'
-              : ' outline outline-1 outline-indigo-500'
+              ? ' outline outline-2 outline-rose-400'
+              : ' outline outline-1 outline-rose-400'
           }
           return (
             <button
