@@ -1,5 +1,40 @@
 [
   {
+    "id": "2026-12-01-bx",
+    "at": "2026-12-01T01:00:00+03:00",
+    "title": "Договоры · Word + непустой PDF",
+    "items": [
+      {
+        "section": "Документы",
+        "text": "При выпуске снова скачивается заполненный Word (.docx) вместе с PDF — текст договора не теряется, если raster PDF пустой"
+      },
+      {
+        "section": "Документы",
+        "text": "PDF: постраничный захват docx-preview (без off-screen left:-12000px / z-index:-1) — устраняет пустые белые страницы"
+      },
+      {
+        "section": "Документы",
+        "text": "Шаблоны эталона по-прежнему в docs/templates (ryba_dogovor_design/remont, akt); генерация — generateDocs → Packer"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-12-01 · Contracts Word+PDF non-empty"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-12-01-bx",
+        "href": "/updates/2026-12-01-bx",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-12-01-bw",
     "at": "2026-12-01T00:50:00+03:00",
     "title": "Контроль · тулбар над вторым месяцем, отступ ФИО от стрелки",

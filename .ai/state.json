@@ -2,13 +2,14 @@
   "v": 4,
   "updated": "2026-12-01",
   "status": "active",
-  "goal": "Control: two-col header + client carousel gap — deploy bw",
+  "goal": "Fix empty contracts Word+PDF — deploy bx",
   "next": "Commit + push master + GITHUB_PAGES build + gh-pages + CDN",
   "blockers": [],
   "hot_files": [
-    "src/components/control/ObjectControlPage.tsx",
+    "src/lib/docPdf.ts",
+    "src/lib/generateDocs.ts",
     "data/changelog.json",
-    "data/releases/2026-12-01-bw.md",
+    "data/releases/2026-12-01-bx.md",
     "src/lib/buildStamp.ts"
   ]
 }

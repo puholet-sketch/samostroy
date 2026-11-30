@@ -371,15 +371,18 @@ function docShell(children: FileChild[], headerHint: string): Document {
 async function downloadDoc(doc: Document, filename: string) {
   const blob = await Packer.toBlob(doc)
   let downloadPdfFromDocxBlob: (typeof import('./docPdf'))['downloadPdfFromDocxBlob']
+  let downloadDocxBlob: (typeof import('./docPdf'))['downloadDocxBlob']
   try {
-    ;({ downloadPdfFromDocxBlob } = await import('./docPdf'))
+    ;({ downloadPdfFromDocxBlob, downloadDocxBlob } = await import('./docPdf'))
   } catch {
     throw new Error(
       'Не удалось загрузить модуль PDF (устаревшая сборка). Обновите страницу Ctrl+F5 и повторите выпуск.',
     )
   }
-  const pdfName = filename.replace(/\.docx$/i, '.pdf')
-  await downloadPdfFromDocxBlob(blob, pdfName)
+  const base = filename.replace(/\.(pdf|docx)$/i, '')
+  // Word first — filled contract even if PDF rasterization fails in the browser.
+  downloadDocxBlob(blob, `${base}.docx`)
+  await downloadPdfFromDocxBlob(blob, `${base}.pdf`)
 }
 
 export type RemontSmetaLine = {
