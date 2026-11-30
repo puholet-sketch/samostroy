@@ -3,12 +3,11 @@
   "updated": "2026-11-30",
   "status": "active",
   "goal": "ClientCard chrome + readonly contract#s · 2026-11-30-aj",
-  "next": "Confirm CDN stamp after gh-pages deploy",
+  "next": "Idle — CDN has 2026-11-30-aj",
   "blockers": [],
   "hot_files": [
     "src/components/clients/ClientCardPage.tsx",
     "data/changelog.json",
-    "src/lib/buildStamp.ts",
-    "data/releases/2026-11-30-aj.md"
+    "src/lib/buildStamp.ts"
   ]
 }
