@@ -54,6 +54,10 @@ export default function SmetaWizardPage() {
   const [editDocId, setEditDocId] = useState(docIdParam || sessionIdRef.current)
   const [lockedNumber, setLockedNumber] = useState('')
   const [issuedNumber, setIssuedNumber] = useState('')
+  const [calcTotal, setCalcTotal] = useState(() => {
+    const t = loadCalcTransfer()
+    return { total: t.total, discountPct: t.discountPct }
+  })
 
   const calcObjectId = editDocId
 
@@ -232,60 +236,76 @@ export default function SmetaWizardPage() {
         />
       }
       footer={
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          {step > 1 && step < 4 && (
-            <button
-              type="button"
-              className={`${btnSecondaryCls} w-full sm:w-auto`}
-              onClick={() => setStep((s) => s - 1)}
-            >
-              Назад
-            </button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          {step === 2 ? (
+            <div className="min-w-0 text-sm text-gray-600">
+              <span className="text-xs text-gray-500">
+                {calcTotal.discountPct > 0
+                  ? `Итого (−${calcTotal.discountPct}%)`
+                  : 'Итого по смете'}
+              </span>{' '}
+              <span className="font-medium tabular-nums text-gray-800">
+                {formatMoney(calcTotal.total)} ₽
+              </span>
+            </div>
+          ) : (
+            <div className="hidden sm:block sm:min-w-0 sm:flex-1" />
           )}
-          {step === 1 && (
-            <button
-              type="button"
-              disabled={!address.trim()}
-              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
-              onClick={() => setStep(2)}
-            >
-              Далее: смета
-            </button>
-          )}
-          {step === 2 && (
-            <button
-              type="button"
-              disabled={!agreed && !(activeVersion?.agreed)}
-              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
-              onClick={() => setStep(3)}
-            >
-              Далее: выпуск
-            </button>
-          )}
-          {step === 3 && (
-            <button
-              type="button"
-              disabled={busy}
-              className={`${btnSuccessSolidCls} col-span-2 w-full sm:col-auto sm:w-auto`}
-              onClick={() => void issueSmeta()}
-            >
-              {busy
-                ? 'Формируем…'
-                : editing
-                  ? 'Сохранить и скачать PDF'
-                  : 'Выпустить смету + скачать PDF'}
-            </button>
-          )}
-          {step === 4 && (
-            <button
-              type="button"
-              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
-              onClick={transferToRepair}
-            >
-              Перенести в договор
-            </button>
-          )}
-          {msg && <span className="col-span-2 text-sm text-gray-600 sm:col-auto">{msg}</span>}
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
+            {step > 1 && step < 4 && (
+              <button
+                type="button"
+                className={`${btnSecondaryCls} w-full sm:w-auto`}
+                onClick={() => setStep((s) => s - 1)}
+              >
+                Назад
+              </button>
+            )}
+            {step === 1 && (
+              <button
+                type="button"
+                disabled={!address.trim()}
+                className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+                onClick={() => setStep(2)}
+              >
+                Далее: смета
+              </button>
+            )}
+            {step === 2 && (
+              <button
+                type="button"
+                disabled={!agreed && !(activeVersion?.agreed)}
+                className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+                onClick={() => setStep(3)}
+              >
+                Далее: выпуск
+              </button>
+            )}
+            {step === 3 && (
+              <button
+                type="button"
+                disabled={busy}
+                className={`${btnSuccessSolidCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+                onClick={() => void issueSmeta()}
+              >
+                {busy
+                  ? 'Формируем…'
+                  : editing
+                    ? 'Сохранить и скачать PDF'
+                    : 'Выпустить смету + скачать PDF'}
+              </button>
+            )}
+            {step === 4 && (
+              <button
+                type="button"
+                className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+                onClick={transferToRepair}
+              >
+                Перенести в договор
+              </button>
+            )}
+            {msg && <span className="col-span-2 text-sm text-gray-600 sm:col-auto">{msg}</span>}
+          </div>
         </div>
       }
     >
@@ -354,8 +374,8 @@ export default function SmetaWizardPage() {
           <CalculatorPanel
             embedded
             compact
-            onChange={() => {
-              /* sync via calcTransfer */
+            onChange={(snap) => {
+              setCalcTotal({ total: snap.total, discountPct: snap.discountPct })
             }}
           />
           <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">

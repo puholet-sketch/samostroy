@@ -1,2 +1,2 @@
 /** Visible in Updates + feedback metadata; bump on every Pages deploy. */
-export const BUILD_STAMP = '2026-11-30 · repair registry-first package UX'
+export const BUILD_STAMP = '2026-11-30 · wizard calc Итого in sticky footer'

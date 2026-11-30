@@ -514,19 +514,8 @@ export default function CalculatorPanel({
         </div>
       </div>
 
-      {embedded ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm">
-          <div>
-            <p className="text-xs text-gray-500">
-              {discountPct > 0 ? `Итого (−${discountPct}%)` : 'Итого по смете'}
-            </p>
-            <p className="text-base font-semibold text-gray-900">{money(total)} ₽</p>
-          </div>
-          <p className="text-xs text-gray-500">
-            Заполнено: {filledCount} из {items.length}
-          </p>
-        </div>
-      ) : (
+      {/* Embedded: Итого в WizardShell footer (Repair / Смета). */}
+      {!embedded && (
         <div
           data-sticky-footer
           className="fixed bottom-0 left-0 right-0 z-30 border-t border-gray-200 bg-white/95 backdrop-blur lg:left-64"
