@@ -2,9 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { RiArrowLeftSLine, RiArrowRightSLine, RiQuestionLine } from '@remixicon/react'
 import {
-  CHANNEL_OPTIONS,
   loadClients,
-  matchClientFilters,
+  matchClientSearch,
   type ClientCard,
   type ClientObject,
 } from '../../lib/clients'
@@ -169,7 +168,7 @@ function MiniMonth({
               onClick={() => onPick(d.date, d.future)}
               className={`flex w-full items-center justify-center font-semibold tabular-nums leading-none ${
                 large
-                  ? 'h-9 rounded text-sm sm:h-10 sm:text-base'
+                  ? 'h-8 rounded text-sm sm:h-9 sm:text-base'
                   : 'h-4 rounded-[2px] text-[9px]'
               } ${cls}`}
             >
@@ -184,6 +183,116 @@ function MiniMonth({
 
 const inputCls =
   'block w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+
+function ControlClientPickerModal({
+  clients,
+  selectedId,
+  emptyMessage,
+  onPick,
+  onClose,
+}: {
+  clients: ClientCard[]
+  selectedId: string
+  emptyMessage: string
+  onPick: (c: ClientCard) => void
+  onClose: () => void
+}) {
+  const [q, setQ] = useState('')
+  const filtered = useMemo(
+    () => clients.filter((c) => matchClientSearch(c, q)),
+    [clients, q],
+  )
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  function select(c: ClientCard) {
+    onPick(c)
+    onClose()
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="control-client-search-title"
+      onClick={onClose}
+    >
+      <div
+        className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-xl bg-white shadow-xl sm:rounded-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-3">
+          <h2 id="control-client-search-title" className="text-base font-semibold text-gray-900">
+            Выбор клиента
+          </h2>
+          <button
+            type="button"
+            className="shrink-0 rounded-md border border-gray-300 px-2.5 py-1 text-sm text-gray-700 hover:bg-gray-50"
+            onClick={onClose}
+          >
+            Закрыть
+          </button>
+        </div>
+        <div className="space-y-2 px-4 py-3">
+          <input
+            className={inputCls}
+            placeholder="ФИО или телефон…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            autoFocus
+            autoComplete="off"
+          />
+          <p className="text-[11px] tabular-nums text-gray-400">
+            {filtered.length} / {clients.length}
+          </p>
+        </div>
+        <ul className="min-h-0 flex-1 overflow-y-auto border-t border-gray-100 divide-y divide-gray-100">
+          {filtered.length === 0 ? (
+            <li className="px-4 py-6 text-center text-sm text-gray-500">{emptyMessage}</li>
+          ) : (
+            filtered.map((c) => {
+              const workCount = (c.objects ?? []).filter((o) => o.inWork).length
+              const selected = selectedId === c.id
+              return (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    onClick={() => select(c)}
+                    className={`flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm hover:bg-blue-50/70 ${
+                      selected ? 'bg-emerald-50' : ''
+                    }`}
+                  >
+                    <span
+                      className={`min-w-0 flex-1 truncate font-medium ${
+                        selected ? 'text-emerald-900' : 'text-gray-900'
+                      }`}
+                    >
+                      {c.name || 'Без имени'}
+                      {selected ? (
+                        <span className="ml-2 text-[11px] font-normal text-emerald-700">текущий</span>
+                      ) : null}
+                    </span>
+                    <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-emerald-800">
+                      {workCount} об.
+                    </span>
+                    <PhoneActions phone={c.mobile} showNumber size="sm" />
+                  </button>
+                </li>
+              )
+            })
+          )}
+        </ul>
+      </div>
+    </div>
+  )
+}
 
 function ObjectCalendarSlide({
   client,
@@ -276,7 +385,7 @@ function ObjectCalendarSlide({
   }
 
   return (
-    <div className="rounded-lg border border-emerald-300 bg-white p-2.5 shadow-sm ring-1 ring-emerald-100 sm:p-3">
+    <div className="overflow-visible rounded-lg border border-emerald-300 bg-white p-2.5 shadow-sm ring-1 ring-emerald-100 sm:p-3">
       <div className="mb-2 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-gray-900 sm:text-base">
@@ -341,9 +450,7 @@ export default function ObjectControlPage() {
   const isForeman = user?.role === 'foreman'
   const currentYear = new Date().getFullYear()
   const [clients] = useState<ClientCard[]>(() => loadClients())
-  const [qName, setQName] = useState('')
-  const [qPhone, setQPhone] = useState('')
-  const [qChannel, setQChannel] = useState('')
+  const [clientPickerOpen, setClientPickerOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const saved = loadControlSelection()
   const [clientId, setClientId] = useState(saved?.clientId ?? '')
@@ -399,24 +506,13 @@ export default function ObjectControlPage() {
     return base.filter((c) => clientMatchesForeman(c, user))
   }, [clients, isForeman, user])
 
-  const hasClientFilter = Boolean(qName.trim() || qPhone.trim() || qChannel.trim())
-
-  const filteredClients = useMemo(
-    () =>
-      inWorkClients.filter((c) =>
-        matchClientFilters(c, { name: qName, phone: qPhone, channel: qChannel }),
-      ),
-    [inWorkClients, qName, qPhone, qChannel],
-  )
-
-  function clientFilterEmptyMessage(): string {
+  function clientPickerEmptyMessage(): string {
     if (inWorkClients.length === 0) {
       return isForeman
         ? 'Нет объектов, закреплённых за вами (поле «Прораб» у клиента)'
         : 'Нет клиентов с объектами «в работе»'
     }
-    if (hasClientFilter) return 'Ничего не найдено'
-    return 'Никого не найдено по фильтру'
+    return 'Ничего не найдено'
   }
 
   const client = clients.find((c) => c.id === clientId) ?? null
@@ -538,19 +634,20 @@ export default function ObjectControlPage() {
   }, [])
 
   const canGoForward = viewYear < currentYear
+  const showPhoneSticky = !isForeman && Boolean(focusedObject)
 
   return (
-    <div className="space-y-2 pb-20 sm:pb-2">
+    <div className={`space-y-3 ${showPhoneSticky ? 'pb-28 sm:pb-2' : 'pb-2'}`}>
       {!isForeman && (
-        <div className="sticky top-0 z-20 -mx-1 rounded-lg border border-gray-200 bg-white/95 p-2.5 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/90 sm:static sm:mx-0 sm:backdrop-blur-none">
-          <div className="mb-1 flex items-center justify-between gap-2">
+        <div className="rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm">
+          <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-gray-500">Сводный · период</p>
             <button
               type="button"
               aria-label="Справка по периоду"
               aria-expanded={helpOpen}
               onClick={() => setHelpOpen((v) => !v)}
-              className={`inline-flex h-7 w-7 items-center justify-center rounded-full border text-sm font-semibold ${
+              className={`inline-flex h-7 w-7 items-center justify-center rounded-md border text-sm font-semibold ${
                 helpOpen
                   ? 'border-indigo-300 bg-indigo-50 text-indigo-800'
                   : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'
@@ -559,32 +656,40 @@ export default function ObjectControlPage() {
               <RiQuestionLine className="h-4 w-4" />
             </button>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-end">
-            <label className="min-w-0 sm:w-[9.5rem]">
-              <span className="mb-0.5 block text-[10px] text-gray-500">С</span>
-              <input
-                type="date"
-                className={`${inputCls} h-[34px] tabular-nums`}
-                value={periodFrom}
-                max={todayIso()}
-                onChange={(e) => setPeriodFrom(e.target.value)}
-              />
-            </label>
-            <label className="min-w-0 sm:w-[9.5rem]">
-              <span className="mb-0.5 block text-[10px] text-gray-500">По</span>
-              <input
-                type="date"
-                className={`${inputCls} h-[34px] tabular-nums`}
-                value={periodTo}
-                max={todayIso()}
-                onChange={(e) => setPeriodTo(e.target.value)}
-              />
-            </label>
-            <div className="col-span-2 grid grid-cols-2 gap-1.5 sm:contents">
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="flex min-w-0 flex-1 items-stretch overflow-hidden rounded-md border border-gray-300 bg-white shadow-sm focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 sm:max-w-md">
+              <label className="flex min-w-0 flex-1 flex-col gap-0.5 border-r border-gray-200 px-2.5 py-1.5">
+                <span className="text-[10px] font-medium uppercase tracking-wide text-gray-500">
+                  С
+                </span>
+                <input
+                  type="date"
+                  className="w-full min-w-0 border-0 bg-transparent p-0 text-sm tabular-nums text-gray-900 outline-none"
+                  value={periodFrom}
+                  max={todayIso()}
+                  onChange={(e) => setPeriodFrom(e.target.value)}
+                />
+              </label>
+              <label className="flex min-w-0 flex-1 flex-col gap-0.5 px-2.5 py-1.5">
+                <span className="text-[10px] font-medium uppercase tracking-wide text-gray-500">
+                  По
+                </span>
+                <input
+                  type="date"
+                  className="w-full min-w-0 border-0 bg-transparent p-0 text-sm tabular-nums text-gray-900 outline-none"
+                  value={periodTo}
+                  max={todayIso()}
+                  onChange={(e) => setPeriodTo(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => shiftPeriodWeek(-1)}
-                className="inline-flex h-[34px] items-center justify-center rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50 sm:w-auto"
+                className="inline-flex h-9 items-center justify-center rounded-md border border-gray-300 bg-white px-2.5 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
                 title="Предыдущая неделя сб→пт"
               >
                 ← нед.
@@ -592,18 +697,16 @@ export default function ObjectControlPage() {
               <button
                 type="button"
                 onClick={() => shiftPeriodWeek(1)}
-                className="inline-flex h-[34px] items-center justify-center rounded-md border border-gray-300 bg-white px-2 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50 sm:w-auto"
+                className="inline-flex h-9 items-center justify-center rounded-md border border-gray-300 bg-white px-2.5 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
                 title="Следующая неделя сб→пт"
               >
                 нед. →
               </button>
-            </div>
-            <div className="col-span-2 grid grid-cols-2 gap-1.5 sm:contents">
               <button
                 type="button"
                 onClick={openPeriodReport}
                 disabled={!periodFrom || !periodTo}
-                className="inline-flex h-[38px] w-full items-center justify-center rounded-md bg-emerald-600 px-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:h-[34px] sm:w-auto"
+                className="inline-flex h-9 items-center justify-center rounded-md bg-emerald-600 px-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Сводный
               </button>
@@ -611,7 +714,7 @@ export default function ObjectControlPage() {
                 type="button"
                 onClick={openWeeklyPack}
                 disabled={!clientId || !focusedObject}
-                className="inline-flex h-[38px] w-full items-center justify-center rounded-md border border-indigo-300 bg-indigo-50 px-3 text-sm font-medium text-indigo-900 shadow-sm hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 sm:h-[34px] sm:w-auto"
+                className="inline-flex h-9 items-center justify-center rounded-md border border-indigo-300 bg-indigo-50 px-3 text-sm font-medium text-indigo-900 shadow-sm hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
                 title={
                   !focusedObject
                     ? 'Выберите клиента и объект'
@@ -622,8 +725,9 @@ export default function ObjectControlPage() {
               </button>
             </div>
           </div>
+
           {helpOpen ? (
-            <p className="mt-1.5 text-[11px] leading-snug text-gray-500">
+            <p className="mt-2 text-[11px] leading-snug text-gray-500">
               Период сохраняется на устройстве. Сводный — все объекты «в работе»; История — только
               текущий слайд. «← нед.» / «нед. →» — сб→пт. Календарь: прошлый + текущий месяц.
             </p>
@@ -632,84 +736,55 @@ export default function ObjectControlPage() {
       )}
 
       <div className="rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm">
-        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-1">
+        <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-1">
           <p className="text-xs font-medium text-gray-500">
             1. Клиент · в работе
             {isForeman ? (
               <span className="ml-1 font-normal text-gray-400">· ваши объекты</span>
             ) : null}
           </p>
-          <p className="text-[11px] tabular-nums text-gray-400">
-            {filteredClients.length} / {inWorkClients.length}
-          </p>
         </div>
-        <div className="grid grid-cols-1 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
-          <input
-            className={`${inputCls} h-[34px] sm:w-44`}
-            placeholder="ФИО"
-            value={qName}
-            onChange={(e) => setQName(e.target.value)}
-            autoComplete="off"
-          />
-          <input
-            className={`${inputCls} h-[34px] tabular-nums sm:w-40`}
-            placeholder="Телефон"
-            inputMode="tel"
-            value={qPhone}
-            onChange={(e) => setQPhone(e.target.value)}
-            autoComplete="off"
-          />
-          <select
-            className={`${inputCls} h-[34px] sm:min-w-0 sm:max-w-xs sm:flex-1`}
-            value={qChannel}
-            onChange={(e) => setQChannel(e.target.value)}
+
+        {client ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-gray-900">
+                {client.name || 'Без имени'}
+              </p>
+              {client.mobile ? (
+                <div className="mt-0.5">
+                  <PhoneActions phone={client.mobile} showNumber size="sm" />
+                </div>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={() => setClientPickerOpen(true)}
+              className="inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
+            >
+              Изменить
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setClientPickerOpen(true)}
+            className="inline-flex h-10 w-full items-center justify-center rounded-md border border-dashed border-emerald-300 bg-emerald-50/60 px-3 text-sm font-semibold text-emerald-900 hover:bg-emerald-50 sm:w-auto sm:min-w-[12rem]"
           >
-            <option value="">Канал</option>
-            {CHANNEL_OPTIONS.map((ch) => (
-              <option key={ch} value={ch}>
-                {ch}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="mt-1.5 max-h-52 overflow-y-auto rounded-md border border-gray-200">
-          {filteredClients.length === 0 ? (
-            <p className="px-2 py-2 text-xs text-gray-500">{clientFilterEmptyMessage()}</p>
-          ) : (
-            <ul className="divide-y divide-gray-100">
-              {filteredClients.map((c) => {
-                const workCount = (c.objects ?? []).filter((o) => o.inWork).length
-                const selected = clientId === c.id
-                return (
-                  <li key={c.id}>
-                    <button
-                      type="button"
-                      onClick={() => pickClient(c)}
-                      className={`flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm ${
-                        selected
-                          ? 'bg-emerald-50 ring-1 ring-inset ring-emerald-200'
-                          : 'hover:bg-blue-50/60'
-                      }`}
-                    >
-                      <span
-                        className={`min-w-0 flex-1 truncate font-medium ${
-                          selected ? 'text-emerald-900' : 'text-gray-900'
-                        }`}
-                      >
-                        {c.name || 'Без имени'}
-                      </span>
-                      <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-emerald-800">
-                        {workCount} об.
-                      </span>
-                      <PhoneActions phone={c.mobile} showNumber size="sm" />
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </div>
+            Выбрать клиента
+          </button>
+        )}
       </div>
+
+      {clientPickerOpen ? (
+        <ControlClientPickerModal
+          clients={inWorkClients}
+          selectedId={clientId}
+          emptyMessage={clientPickerEmptyMessage()}
+          onPick={pickClient}
+          onClose={() => setClientPickerOpen(false)}
+        />
+      ) : null}
 
       {client && (
         <div className="space-y-2">
@@ -782,7 +857,7 @@ export default function ObjectControlPage() {
                         key={o.id}
                         type="button"
                         onClick={() => setObjectId(o.id)}
-                        className={`shrink-0 max-w-[12rem] truncate rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                        className={`shrink-0 max-w-[12rem] truncate rounded-md border px-2.5 py-1.5 text-[11px] font-medium ${
                           active
                             ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
                             : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
@@ -807,7 +882,7 @@ export default function ObjectControlPage() {
                       type="button"
                       aria-label="Предыдущий объект"
                       onClick={() => goSlide(-1)}
-                      className="absolute left-0 top-1/2 z-10 -translate-x-1 -translate-y-1/2 rounded-full border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white sm:-translate-x-2"
+                      className="absolute left-0 top-1/2 z-10 -translate-x-1 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white sm:-translate-x-2"
                     >
                       <RiArrowLeftSLine className="h-5 w-5 text-gray-700" />
                     </button>
@@ -815,7 +890,7 @@ export default function ObjectControlPage() {
                       type="button"
                       aria-label="Следующий объект"
                       onClick={() => goSlide(1)}
-                      className="absolute right-0 top-1/2 z-10 translate-x-1 -translate-y-1/2 rounded-full border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white sm:translate-x-2"
+                      className="absolute right-0 top-1/2 z-10 translate-x-1 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white sm:translate-x-2"
                     >
                       <RiArrowRightSLine className="h-5 w-5 text-gray-700" />
                     </button>
@@ -860,7 +935,7 @@ export default function ObjectControlPage() {
       )}
 
       {/* Phone sticky actions — дубль ключевых кнопок у нижней кромки */}
-      {!isForeman && focusedObject ? (
+      {showPhoneSticky ? (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 p-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur sm:hidden">
           <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
             <button

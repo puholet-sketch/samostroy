@@ -2,14 +2,13 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Контроль: карусель объектов + бумажная История + деплой",
-  "next": "Проверить на Pages: карусель, живой поиск, История по objectId, foreman scope",
+  "goal": "Контроль UX: модалка клиента + календарь + деплой 2026-11-30-b",
+  "next": "Проверить на Pages: модалка клиента, date-range, полный календарь, прямоугольные чипы",
   "blockers": [],
   "hot_files": [
     "src/components/control/ObjectControlPage.tsx",
-    "src/components/control/WeeklyPackPage.tsx",
-    "src/lib/weeklyPack.ts",
     "data/changelog.json",
+    "data/releases/2026-11-30-b.md",
     "src/lib/buildStamp.ts"
   ]
 }
