@@ -2,14 +2,13 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Control chips height + Petrov + object count",
-  "next": "Done: 2026-11-30-bq on CDN (verify)",
+  "goal": "Client card header delete gutter + deploy bs",
+  "next": "Commit/push/deploy 2026-11-30-bs",
   "blockers": [],
   "hot_files": [
-    "src/components/control/ObjectControlPage.tsx",
-    "src/lib/clients.ts",
+    "src/components/clients/ClientCardPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-11-30-bq.md",
+    "data/releases/2026-11-30-bs.md",
     "src/lib/buildStamp.ts"
   ]
 }

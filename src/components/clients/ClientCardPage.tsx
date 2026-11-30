@@ -72,6 +72,8 @@ function Field({
 /** Hairline section — denser DocCardModal language, no nested gray cards */
 /** Shared footprint for card chrome: Физлицо / Удалить / + Объект / row Удалить. */
 const cardChromeBtnCls = 'w-[7.5rem] shrink-0'
+/** Match shellCls right pad so header «Удалить» shares a vertical with object-panel deletes. */
+const headerActionsGutterCls = 'pr-3'
 
 function Section({
   title,
@@ -299,7 +301,7 @@ export default function ClientCardPage() {
   const headerActions = useMemo(() => {
     if (!client) return null
     return (
-      <div className="flex flex-wrap items-center justify-end gap-1.5">
+      <div className={`flex flex-wrap items-center justify-end gap-1.5 ${headerActionsGutterCls}`}>
         <span
           className={`${
             client.fizurlico === 'ur' ? btnSoftAmberCls : btnSoftPrimaryCls
