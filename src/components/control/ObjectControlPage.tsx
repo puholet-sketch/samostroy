@@ -476,7 +476,6 @@ export default function ObjectControlPage() {
   const [periodFrom, setPeriodFrom] = useState(periodDefaults.from)
   const [periodTo, setPeriodTo] = useState(periodDefaults.to)
   const swipeRef = useRef<{ x: number; y: number } | null>(null)
-  const clientSwipeRef = useRef<{ x: number; y: number } | null>(null)
 
   const bump = () => setTick((t) => t + 1)
 
