@@ -37,16 +37,16 @@ export default function DocumentsHub() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {TILES.map((t) => (
           <Link
             key={t.to}
             to={t.to}
-            className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition hover:border-blue-300 hover:shadow"
+            className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition hover:border-blue-300 hover:shadow"
           >
-            <h2 className="text-base font-semibold text-gray-900">{t.title}</h2>
-            <p className="mt-1 text-sm text-gray-500">{t.desc}</p>
-            <span className={`${btnSoftPrimaryCls} mt-3`}>
+            <h2 className="text-sm font-semibold leading-snug text-gray-900">{t.title}</h2>
+            <p className="mt-1 text-xs leading-snug text-gray-500">{t.desc}</p>
+            <span className={`${btnSoftPrimaryCls} mt-2`}>
               Начать →
             </span>
           </Link>
