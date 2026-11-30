@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import {
   agreeCalcVersion,
   applyVersionToTransfer,
+  deleteCalcVersion,
   getCalcVersion,
   listCalcVersions,
   saveCalcVersionFromTransfer,
@@ -25,12 +26,15 @@ import {
   generateTzStubDoc,
 } from '../../lib/generateDocs'
 import { formatMoney } from '../../lib/moneyRu'
-import CalculatorPanel from '../calculator/CalculatorPanel'
+import CalculatorPanel, {
+  hydrateCalculatorFromLines,
+} from '../calculator/CalculatorPanel'
 import {
   ClientObjectPicker,
   Field,
   WizardShell,
   WizardSteps,
+  btnDangerCls,
   btnPrimaryCls,
   btnSecondaryCls,
   btnSuccessCls,
@@ -70,6 +74,7 @@ export default function RepairWizardPage() {
     const t = loadCalcTransfer()
     return { total: t.total, discountPct: t.discountPct }
   })
+  const [calcEpoch, setCalcEpoch] = useState(0)
 
   useEffect(() => {
     document.title = 'Договор ремонта — СамоСтрой'
@@ -225,6 +230,40 @@ export default function RepairWizardPage() {
     refreshVersions()
     setVersionId(v.id)
     setMsg('Смета согласована')
+  }
+
+
+  function editVersion(v: CalcVersion) {
+    applyVersionToTransfer(v)
+    hydrateCalculatorFromLines(v.lines, v.discountPct)
+    setVersionId(v.id)
+    setCalcTotal({ total: v.total, discountPct: v.discountPct })
+    setCalcEpoch((n) => n + 1)
+    setMsg(`В буфер загружена «${v.label}» — правьте объёмы ниже`)
+  }
+
+  function removeVersion(v: CalcVersion) {
+    const wasAgreed = v.agreed
+    if (
+      !window.confirm(
+        wasAgreed
+          ? `Удалить согласованную версию «${v.label}»? «Далее» станет недоступна, пока не согласуете другую.`
+          : `Удалить версию «${v.label}»?`,
+      )
+    ) {
+      return
+    }
+    if (!deleteCalcVersion(v.id)) {
+      setMsg('Не удалось удалить версию')
+      return
+    }
+    if (versionId === v.id) setVersionId('')
+    refreshVersions()
+    setMsg(
+      wasAgreed
+        ? `Удалена согласованная «${v.label}» — согласуйте другую версию`
+        : `Удалена «${v.label}»`,
+    )
   }
 
   async function issueContract() {
@@ -537,32 +576,52 @@ export default function RepairWizardPage() {
             ) : (
               <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
                 {versions.map((v) => (
-                  <li key={v.id}>
-                    <label className="flex cursor-pointer items-center gap-2 px-2 py-2 text-sm hover:bg-gray-50">
+                  <li
+                    key={v.id}
+                    className="flex flex-wrap items-center gap-2 px-2 py-2 text-sm hover:bg-gray-50"
+                  >
+                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
                       <input
                         type="radio"
                         name="ver"
                         checked={versionId === v.id || (!versionId && v.agreed)}
                         onChange={() => setVersionId(v.id)}
                       />
-                      <span className="min-w-0 flex-1 truncate font-medium">{v.label}</span>
-                      <span className="text-gray-600">{formatMoney(v.total)} ₽</span>
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-[11px] ${
-                          v.agreed
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-gray-100 text-gray-600'
-                        }`}
-                      >
-                        {versionStatusLabel(v)}
-                      </span>
+                      <span className="min-w-0 truncate font-medium">{v.label}</span>
                     </label>
+                    <button
+                      type="button"
+                      className={`shrink-0 ${btnSecondaryCls}`}
+                      onClick={() => editVersion(v)}
+                    >
+                      Изменить
+                    </button>
+                    <button
+                      type="button"
+                      className={`shrink-0 ${btnDangerCls}`}
+                      onClick={() => removeVersion(v)}
+                    >
+                      Удалить
+                    </button>
+                    <span className="shrink-0 tabular-nums text-gray-600">
+                      {formatMoney(v.total)} ₽
+                    </span>
+                    <span
+                      className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] ${
+                        v.agreed
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {versionStatusLabel(v)}
+                    </span>
                   </li>
                 ))}
               </ul>
             )}
           </div>
           <CalculatorPanel
+            key={calcEpoch}
             embedded
             compact
             onChange={(snap) => {

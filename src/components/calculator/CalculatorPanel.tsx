@@ -105,6 +105,41 @@ function loadDiscount(): number {
   return loadCalcTransfer().discountPct || 0
 }
 
+/**
+ * Подставить строки версии в qty/discount калькулятора (localStorage).
+ * После вызова remount CalculatorPanel через key, иначе UI со старым state.
+ */
+export function hydrateCalculatorFromLines(
+  lines: CalcSmetaLine[],
+  discountPct = 0,
+): void {
+  const qty: QtyMap = {}
+  const used = new Set<number>()
+  for (const line of lines) {
+    if (!line.name || !(Number(line.qty) > 0)) continue
+    let matchIdx = -1
+    if (line.section) {
+      matchIdx = items.findIndex(
+        (it, idx) =>
+          !used.has(idx) && it.name === line.name && it.section === line.section,
+      )
+    }
+    if (matchIdx < 0) {
+      matchIdx = items.findIndex(
+        (it, idx) => !used.has(idx) && it.name === line.name,
+      )
+    }
+    if (matchIdx < 0) continue
+    used.add(matchIdx)
+    qty[itemKey(items[matchIdx], matchIdx)] = Number(line.qty) || 0
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(qty))
+  localStorage.setItem(
+    DISCOUNT_KEY,
+    String(Math.max(0, Math.min(100, Number(discountPct) || 0))),
+  )
+}
+
 function money(n: number) {
   return n.toLocaleString('ru-RU', { maximumFractionDigits: 2 })
 }
