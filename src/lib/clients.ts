@@ -173,30 +173,41 @@ function likelyInWork(c: ClientCard): boolean {
   return false
 }
 
+function clientFallbackContract(c: ClientCard): string {
+  return (c.dogovor_otdelka || c.dogovor_design || '').trim()
+}
+
 function ensureObjects(c: ClientCard): ClientObject[] {
+  const fallbackContract = clientFallbackContract(c)
   if (Array.isArray(c.objects) && c.objects.length > 0) {
-    return c.objects.map((o) => ({
-      id: o.id || `obj-${Math.random().toString(36).slice(2, 8)}`,
-      address: o.address || '',
-      title: o.title || o.address || 'Объект',
-      contractNumber: o.contractNumber || '',
-      areaM2: Number(o.areaM2) || 0,
-      startDate: o.startDate || '',
-      inWork: Boolean(o.inWork),
-    }))
+    return c.objects.map((o, i) => {
+      const contractNumber = (o.contractNumber || (i === 0 ? fallbackContract : '') || '').trim()
+      // Договор на объекте (или унаследованный с карточки) → показываем в Контроле
+      const inWork = Boolean(o.inWork) || Boolean(contractNumber)
+      return {
+        id: o.id || `obj-${Math.random().toString(36).slice(2, 8)}`,
+        address: o.address || '',
+        title: o.title || o.address || 'Объект',
+        contractNumber,
+        areaM2: Number(o.areaM2) || 0,
+        startDate: o.startDate || '',
+        inWork,
+      }
+    })
   }
-  // миграция: objects_note / address → один объект
+  // миграция: objects_note / address / договор карточки → один объект
   const addr = (c.objects_note || c.address || '').trim()
-  if (!addr) return []
+  if (!addr && !fallbackContract) return []
+  const titleBase = addr || `Договор ${fallbackContract}`
   return [
     {
       id: `obj-${c.id}-1`,
       address: addr,
-      title: addr.length > 40 ? `${addr.slice(0, 40)}…` : addr,
-      contractNumber: c.dogovor_otdelka || c.dogovor_design || '',
+      title: titleBase.length > 40 ? `${titleBase.slice(0, 40)}…` : titleBase,
+      contractNumber: fallbackContract,
       areaM2: 0,
       startDate: '',
-      inWork: likelyInWork(c),
+      inWork: likelyInWork(c) || Boolean(fallbackContract),
     },
   ]
 }
@@ -346,17 +357,23 @@ function readStoredClients(): ClientCard[] | null {
         continue
       }
       const normalized = ensureDemoInWork(normalizeList(list))
-      const prevInWork = list.some((c) => (c.objects ?? []).some((o) => o.inWork))
-      const nextInWork = normalized.some((c) => c.objects.some((o) => o.inWork))
-      // миграция ключа или восстановление демо inWork — перезаписать
-      if (key !== STORAGE_KEY || (!prevInWork && nextInWork)) {
+      const countInWork = (rows: ClientCard[]) =>
+        rows.reduce((n, c) => n + (c.objects ?? []).filter((o) => o.inWork).length, 0)
+      const prevInWork = countInWork(list)
+      const nextInWork = countInWork(normalized)
+      // миграция ключа / восстановление inWork / объекты из address|договора — перезаписать
+      if (key !== STORAGE_KEY || nextInWork > prevInWork) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized))
       } else if (key === STORAGE_KEY) {
-        // objects[] могли появиться из address — тоже зафиксировать
         const hadEmptyObjects = list.some(
           (c) => !Array.isArray(c.objects) || c.objects.length === 0,
         )
-        if (hadEmptyObjects) localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized))
+        const gainedObjects = normalized.some(
+          (c, i) => (c.objects?.length ?? 0) > ((list[i]?.objects ?? []).length || 0),
+        )
+        if (hadEmptyObjects || gainedObjects) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized))
+        }
       }
       return normalized
     }

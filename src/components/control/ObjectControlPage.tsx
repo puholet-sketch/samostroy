@@ -856,6 +856,8 @@ export default function ObjectControlPage() {
             {inWorkClients.length > 0 && client ? (
               <span className="ml-1 font-normal tabular-nums text-gray-400">
                 · {clientSlideIndex + 1}/{inWorkClients.length}
+                {' · '}
+                объекты: {inWorkObjects.length}
               </span>
             ) : null}
             {isForeman ? (
@@ -1040,40 +1042,44 @@ export default function ObjectControlPage() {
             ) : null}
           </div>
 
-          {inWorkObjects.length === 0 ? (
-            <div className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-sm text-amber-800">
-              У клиента нет объектов со статусом «в работе».
-              <Link
-                to={`/clients/${client.id}/main`}
-                className="ml-1 font-medium text-blue-700 hover:underline"
+          {/* Ряд чипов: всегда min-h-9, чтобы календарь не прыгал при 0/1/N объектах */}
+          <div className="flex min-h-9 gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {inWorkObjects.length === 0 ? (
+              <div
+                className={`${btnSecondaryCls} max-w-[min(100%,20rem)] shrink-0 cursor-default truncate border-dashed text-left text-gray-400`}
+                title="Нет объектов «в работе»"
               >
-                Открыть карточку →
-              </Link>
-            </div>
-          ) : (
-            <>
-              {inWorkObjects.length > 1 ? (
-                <div className="flex gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {inWorkObjects.map((o) => {
-                    const active = o.id === objectId
-                    const label = objectDisplayLabel(o)
-                    return (
-                      <button
-                        key={o.id}
-                        type="button"
-                        onClick={() => setObjectId(o.id)}
-                        className={`${
-                          active ? btnSoftPrimaryCls : btnSecondaryCls
-                        } max-w-[min(100%,20rem)] shrink-0 truncate text-left`}
-                        title={label}
-                      >
-                        {label}
-                      </button>
-                    )
-                  })}
-                </div>
-              ) : null}
+                Нет объектов «в работе»
+                <Link
+                  to={`/clients/${client.id}/main`}
+                  className="ml-1 font-medium text-sky-700 hover:underline"
+                >
+                  карточка →
+                </Link>
+              </div>
+            ) : (
+              inWorkObjects.map((o) => {
+                const active = o.id === objectId
+                const label = objectDisplayLabel(o)
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => setObjectId(o.id)}
+                    className={`${
+                      active ? btnSoftPrimaryCls : btnSecondaryCls
+                    } max-w-[min(100%,20rem)] shrink-0 truncate text-left`}
+                    title={label}
+                  >
+                    {label}
+                  </button>
+                )
+              })
+            )}
+          </div>
 
+          {inWorkObjects.length > 0 ? (
+            <>
               <div
                 className={`relative touch-pan-y ${
                   inWorkObjects.length > 1 ? 'px-8 sm:px-9' : ''
@@ -1135,6 +1141,10 @@ export default function ObjectControlPage() {
                 </div>
               ) : null}
             </>
+          ) : (
+            <div className="rounded-md border border-dashed border-gray-200 bg-gray-50/80 px-2.5 py-6 text-center text-sm text-gray-500">
+              Выберите или добавьте объект в карточке клиента — слот календаря сохранён.
+            </div>
           )}
         </div>
       )}
