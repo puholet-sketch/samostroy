@@ -23,13 +23,13 @@ import CalculatorPanel from '../calculator/CalculatorPanel'
 import {
   Field,
   WizardShell,
+  WizardSteps,
   btnPrimaryCls,
   btnSecondaryCls,
   btnSuccessCls,
   btnSuccessSolidCls,
   inputCls,
   todayIso,
-  wizardStepCls,
 } from './docUi'
 import { SoftDatePicker } from '../ui/SoftDatePicker'
 
@@ -225,7 +225,12 @@ export default function SmetaWizardPage() {
 
   return (
     <WizardShell
-      title={editing ? `Смета № ${lockedNumber}` : 'Смета без договора'}
+      steps={
+        <WizardSteps
+          labels={['Адрес', 'Смета', 'Выпуск', 'Готово']}
+          active={step}
+        />
+      }
       footer={
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           {step > 1 && step < 4 && (
@@ -291,13 +296,6 @@ export default function SmetaWizardPage() {
         </p>
       )}
 
-      <ol className="flex flex-wrap gap-2 text-sm font-medium">
-        {['Адрес', 'Смета', 'Выпуск', 'Готово'].map((label, i) => (
-          <li key={label} className={wizardStepCls(step === i + 1)}>
-            {i + 1}. {label}
-          </li>
-        ))}
-      </ol>
 
       {step === 1 && (
         <div className="grid gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:grid-cols-2">

@@ -8,7 +8,7 @@ export default function FurnitureStubPage() {
   }, [])
 
   return (
-    <WizardShell title="Договор мебелировки">
+    <WizardShell>
       <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 p-6 text-center">
         <p className="text-lg font-semibold text-amber-950">Скоро</p>
         <p className="mt-2 text-sm text-amber-900/80">

@@ -264,9 +264,6 @@ export default function ActsWizardPage() {
 
   return (
     <WizardShell
-      title={
-        editing ? `Акт · этап ${lockedStage}` : 'Акты выполненных работ'
-      }
       footer={
         <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <button

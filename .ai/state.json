@@ -2,13 +2,13 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Deploy 2026-11-30-as Object Control header contract+status",
-  "next": "Hard refresh Control; confirm header shows contract meta not address",
+  "goal": "Deploy 2026-11-30-at wizard hub on stepper row",
+  "next": "Commit + GITHUB_PAGES build + gh-pages; hard-refresh a wizard",
   "blockers": [],
   "hot_files": [
-    "src/components/control/ObjectControlPage.tsx",
+    "src/components/documents/docUi.tsx",
     "data/changelog.json",
     "src/lib/buildStamp.ts",
-    "data/releases/2026-11-30-as.md"
+    "data/releases/2026-11-30-at.md"
   ]
 }

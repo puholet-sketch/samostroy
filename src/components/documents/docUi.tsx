@@ -302,14 +302,34 @@ export function ClientObjectPicker({
   )
 }
 
+/** Step chips for document wizards — sit on the same row as «← Хаб». */
+export function WizardSteps({
+  labels,
+  active,
+}: {
+  labels: readonly string[]
+  active: number
+}) {
+  return (
+    <ol className="flex min-w-0 flex-wrap gap-2 text-sm font-medium">
+      {labels.map((label, i) => (
+        <li key={label} className={wizardStepCls(active === i + 1)}>
+          {i + 1}. {label}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export function WizardShell({
-  title,
   backTo = '/documents',
+  steps,
   children,
   footer,
 }: {
-  title: string
   backTo?: string
+  /** Step chips immediately after «← Хаб» (same row). Title lives in AppShell. */
+  steps?: React.ReactNode
   children: React.ReactNode
   footer?: React.ReactNode
 }) {
@@ -322,7 +342,7 @@ export function WizardShell({
         >
           ← Хаб
         </Link>
-        <h1 className="min-w-0 text-base font-semibold text-gray-900 sm:text-lg">{title}</h1>
+        {steps}
       </div>
       {children}
       {footer && (

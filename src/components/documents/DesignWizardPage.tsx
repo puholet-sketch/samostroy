@@ -20,6 +20,7 @@ import {
   ClientObjectPicker,
   Field,
   WizardShell,
+  WizardSteps,
   btnPrimaryCls,
   btnSoftPrimaryCls,
   btnSecondaryCls,
@@ -27,7 +28,6 @@ import {
   inputCls,
   todayIso,
   useClientObjectPicker,
-  wizardStepCls,
 } from './docUi'
 import { SoftDatePicker } from '../ui/SoftDatePicker'
 
@@ -233,7 +233,12 @@ export default function DesignWizardPage() {
 
   return (
     <WizardShell
-      title={editing ? `Договор дизайна № ${lockedNumber}` : 'Договор дизайна'}
+      steps={
+        <WizardSteps
+          labels={['Клиент и объект', 'Тариф', 'Выпуск', 'Готово']}
+          active={step}
+        />
+      }
       footer={
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           {step > 1 && step < 4 && (
@@ -296,14 +301,6 @@ export default function DesignWizardPage() {
           <strong>{lockedNumber}</strong> (новый номер не выделяется).
         </p>
       )}
-
-      <ol className="flex flex-wrap gap-2 text-sm font-medium">
-        {['Клиент и объект', 'Тариф', 'Выпуск', 'Готово'].map((label, i) => (
-          <li key={label} className={wizardStepCls(step === i + 1)}>
-            {i + 1}. {label}
-          </li>
-        ))}
-      </ol>
 
       {step === 1 && <ClientObjectPicker picker={picker} />}
 

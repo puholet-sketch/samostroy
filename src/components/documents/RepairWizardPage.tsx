@@ -31,6 +31,7 @@ import {
   ClientObjectPicker,
   Field,
   WizardShell,
+  WizardSteps,
   btnPrimaryCls,
   btnSecondaryCls,
   btnSuccessCls,
@@ -38,7 +39,6 @@ import {
   inputCls,
   todayIso,
   useClientObjectPicker,
-  wizardStepCls,
 } from './docUi'
 import { SoftDatePicker } from '../ui/SoftDatePicker'
 
@@ -398,7 +398,12 @@ export default function RepairWizardPage() {
 
   return (
     <WizardShell
-      title={editing ? `Договор ремонта № ${lockedNumber}` : 'Договор ремонта'}
+      steps={
+        <WizardSteps
+          labels={['Клиент и объект', 'Смета', 'Выпуск', 'Готово']}
+          active={step}
+        />
+      }
       footer={
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           {step > 1 && step < 4 && (
@@ -461,14 +466,6 @@ export default function RepairWizardPage() {
           для выбранного объекта (расчёт уже в буфере калькулятора).
         </p>
       )}
-
-      <ol className="flex flex-wrap gap-2 text-sm font-medium">
-        {['Клиент и объект', 'Смета', 'Выпуск', 'Готово'].map((label, i) => (
-          <li key={label} className={wizardStepCls(step === i + 1)}>
-            {i + 1}. {label}
-          </li>
-        ))}
-      </ol>
 
       {step === 1 && <ClientObjectPicker picker={picker} />}
 
