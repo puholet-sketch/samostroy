@@ -28,6 +28,7 @@ import {
   useClientObjectPicker,
   wizardStepCls,
 } from './docUi'
+import { SoftDatePicker } from '../ui/SoftDatePicker'
 
 function isDesignTariffId(v: string | null): v is DesignTariffId {
   return v === 'standard' || v === 'full' || v === 'max'
@@ -355,11 +356,11 @@ export default function DesignWizardPage() {
       {step === 3 && (
         <div className="grid gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:grid-cols-2">
           <Field label="Дата договора">
-            <input
-              type="date"
+            <SoftDatePicker
               className={inputCls}
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              aria-label="Дата договора"
+              onChange={setDate}
             />
           </Field>
           <Field label="Город">

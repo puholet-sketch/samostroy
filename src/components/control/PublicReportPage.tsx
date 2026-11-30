@@ -27,6 +27,7 @@ import {
   inputCls,
   inputControlCls,
 } from '../documents/docUi'
+import { SoftDatePicker } from '../ui/SoftDatePicker'
 
 /** Суммарный лимит вложений на один отчёт */
 const MAX_REPORT_MEDIA_BYTES = 5 * 1024 * 1024
@@ -343,13 +344,12 @@ export default function PublicReportPage() {
               />
             </Field>
             <Field label="Дата отчёта">
-              <input
-                type="date"
+              <SoftDatePicker
                 max={today}
                 className={inputControlCls}
                 value={date}
-                onChange={(e) => {
-                  const v = e.target.value
+                aria-label="Дата отчёта"
+                onChange={(v) => {
                   if (!v) return
                   setSearchParams({ date: clampDateToToday(v) }, { replace: true })
                 }}

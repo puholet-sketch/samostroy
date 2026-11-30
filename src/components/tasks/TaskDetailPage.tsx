@@ -16,6 +16,7 @@ import { deleteMediaBlobs } from '../../lib/mediaStore'
 import IssueTypeBadge from './IssueTypeBadge'
 import TaskCreateModal, { type TaskCreatePayload } from './TaskCreateModal'
 import TaskAttachmentsPanel from './TaskAttachmentsPanel'
+import { SoftDatePicker } from '../ui/SoftDatePicker'
 
 const STATUS_LABEL: Record<TaskStatus, string> = {
   todo: 'К выполнению',
@@ -302,12 +303,12 @@ export default function TaskDetailPage() {
 
       <MetaField label="Срок">
         {writable ? (
-          <input
-            type="date"
-            className="input"
+          <SoftDatePicker
             value={task.dueDate ?? ''}
             disabled={saving}
-            onChange={(e) => void onFieldChange('dueDate', e.target.value || null)}
+            aria-label="Срок"
+            allowClear
+            onChange={(v) => void onFieldChange('dueDate', v || null)}
           />
         ) : (
           <p className="text-sm text-gray-800">{formatDateRu(task.dueDate)}</p>

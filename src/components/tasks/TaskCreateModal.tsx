@@ -3,6 +3,7 @@ import type { IssueType, Task, TaskPriority, TaskStatus, User } from '../../serv
 import type { RenovationObject } from '../../services/types'
 import { isAssignableUser } from '../../lib/userDisplay'
 import { ISSUE_TYPE_LABEL } from '../../lib/issues'
+import { SoftDatePicker } from '../ui/SoftDatePicker'
 
 const STATUS_LABEL: Record<TaskStatus, string> = {
   todo: 'К выполнению',
@@ -288,11 +289,11 @@ export default function TaskCreateModal({
           </div>
           <div>
             <label className="label">Срок</label>
-            <input
-              type="date"
-              className="input"
+            <SoftDatePicker
               value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
+              aria-label="Срок"
+              allowClear
+              onChange={setDueDate}
             />
           </div>
         </div>

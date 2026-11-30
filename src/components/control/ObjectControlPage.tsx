@@ -32,6 +32,7 @@ import {
   btnSecondaryCls,
   btnSoftPrimaryCls,
 } from '../documents/docUi'
+import { SoftDatePicker } from '../ui/SoftDatePicker'
 import { PhoneActions } from '../ui/PhoneActions'
 
 function controlReportPath(token: string, date: string) {
@@ -669,35 +670,33 @@ export default function ObjectControlPage() {
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-md border border-gray-300 bg-white shadow-sm focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 sm:max-w-md sm:flex-row sm:items-stretch">
-              <label
+            <div className="flex min-w-0 flex-1 flex-col rounded-md border border-gray-300 bg-white shadow-sm focus-within:border-sky-400 focus-within:ring-1 focus-within:ring-sky-400 sm:max-w-md sm:flex-row sm:items-stretch">
+              <div
                 className="flex min-w-0 flex-1 items-center border-b border-gray-200 px-2.5 py-1.5 sm:border-b-0 sm:border-r"
                 title="Дата начала"
               >
-                <input
-                  type="date"
+                <SoftDatePicker
+                  bare
                   title="Дата начала"
                   aria-label="Дата начала"
-                  className="w-full min-w-0 border-0 bg-transparent p-0 text-sm tabular-nums text-gray-900 outline-none"
                   value={periodFrom}
                   max={todayIso()}
-                  onChange={(e) => setPeriodFrom(e.target.value)}
+                  onChange={setPeriodFrom}
                 />
-              </label>
-              <label
+              </div>
+              <div
                 className="flex min-w-0 flex-1 items-center px-2.5 py-1.5"
                 title="Дата окончания"
               >
-                <input
-                  type="date"
+                <SoftDatePicker
+                  bare
                   title="Дата окончания"
                   aria-label="Дата окончания"
-                  className="w-full min-w-0 border-0 bg-transparent p-0 text-sm tabular-nums text-gray-900 outline-none"
                   value={periodTo}
                   max={todayIso()}
-                  onChange={(e) => setPeriodTo(e.target.value)}
+                  onChange={setPeriodTo}
                 />
-              </label>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center">

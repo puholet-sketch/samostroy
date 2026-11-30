@@ -31,6 +31,7 @@ import {
   todayIso,
   wizardStepCls,
 } from './docUi'
+import { SoftDatePicker } from '../ui/SoftDatePicker'
 
 export default function SmetaWizardPage() {
   const navigate = useNavigate()
@@ -340,11 +341,11 @@ export default function SmetaWizardPage() {
             />
           </Field>
           <Field label="Дата сметы">
-            <input
-              type="date"
+            <SoftDatePicker
               className={inputCls}
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              aria-label="Дата сметы"
+              onChange={setDate}
             />
           </Field>
         </div>

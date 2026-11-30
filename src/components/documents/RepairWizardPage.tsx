@@ -40,6 +40,7 @@ import {
   useClientObjectPicker,
   wizardStepCls,
 } from './docUi'
+import { SoftDatePicker } from '../ui/SoftDatePicker'
 
 export default function RepairWizardPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -541,11 +542,11 @@ export default function RepairWizardPage() {
       {step === 3 && (
         <div className="grid gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:grid-cols-2">
           <Field label="Дата договора">
-            <input
-              type="date"
+            <SoftDatePicker
               className={inputCls}
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              aria-label="Дата договора"
+              onChange={setDate}
             />
           </Field>
           <Field label="Город">
@@ -560,11 +561,11 @@ export default function RepairWizardPage() {
             />
           </Field>
           <Field label="Плановая дата начала" hint="Статус договора → согласованный">
-            <input
-              type="date"
+            <SoftDatePicker
               className={inputCls}
               value={plannedStart}
-              onChange={(e) => setPlannedStart(e.target.value)}
+              aria-label="Плановая дата начала"
+              onChange={setPlannedStart}
             />
           </Field>
           <div className="sm:col-span-2 rounded-md bg-gray-50 p-3 text-sm">

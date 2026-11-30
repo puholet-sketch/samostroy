@@ -40,6 +40,7 @@ import {
   filterChipCls,
 } from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
+import { SoftDatePicker } from '../ui/SoftDatePicker'
 import { PhoneActions } from '../ui/PhoneActions'
 
 export type ClientSection = 'main' | 'passport' | 'legal' | 'objects' | 'team' | 'docs'
@@ -876,11 +877,12 @@ export default function ClientCardPage() {
                         />
                       </Field>
                       <Field label="Дата начала">
-                        <input
-                          type="date"
+                        <SoftDatePicker
                           className={inputCls}
                           value={o.startDate || ''}
-                          onChange={(e) => patchObject(o.id, { startDate: e.target.value })}
+                          aria-label="Дата начала"
+                          allowClear
+                          onChange={(startDate) => patchObject(o.id, { startDate })}
                         />
                       </Field>
                       <Field label="Статус">

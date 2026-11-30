@@ -2,13 +2,14 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Period report soft UI · 2026-11-30-ag",
-  "next": "Deploy ag → confirm CDN stamp",
+  "goal": "SoftDatePicker · 2026-11-30-ah",
+  "next": "Confirm CDN stamp after deploy ah",
   "blockers": [],
   "hot_files": [
-    "src/components/control/PeriodReportPage.tsx",
+    "src/components/ui/SoftDatePicker.tsx",
+    "src/components/control/ObjectControlPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-11-30-ag.md",
+    "data/releases/2026-11-30-ah.md",
     "src/lib/buildStamp.ts"
   ]
 }

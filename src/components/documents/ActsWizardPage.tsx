@@ -31,6 +31,7 @@ import {
   inputCls,
   todayIso,
 } from './docUi'
+import { SoftDatePicker } from '../ui/SoftDatePicker'
 
 export default function ActsWizardPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -453,11 +454,11 @@ export default function ActsWizardPage() {
               />
             </Field>
             <Field label="Дата акта">
-              <input
-                type="date"
+              <SoftDatePicker
                 className={inputCls}
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                aria-label="Дата акта"
+                onChange={setDate}
               />
             </Field>
             <Field label="Оплачено, ₽">
