@@ -52,7 +52,7 @@ export default function ActsWizardPage() {
   const [calcTick, setCalcTick] = useState(0)
 
   useEffect(() => {
-    document.title = 'Акты — СамоСтрой'
+    document.title = 'Акты выполненных работ — СамоСтрой'
     setContracts(listAgreedRepairContracts())
   }, [])
 

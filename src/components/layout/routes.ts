@@ -44,7 +44,7 @@ export function routeTitle(pathname: string): string {
   if (pathname.startsWith('/documents/')) {
     if (pathname.includes('/design')) return 'Договор дизайна'
     if (pathname.includes('/repair')) return 'Договор ремонта'
-    if (pathname.includes('/acts')) return 'Акты'
+    if (pathname.includes('/acts')) return 'Акты выполненных работ'
     if (pathname.includes('/smeta')) return 'Смета без договора'
     if (pathname.includes('/furniture')) return 'Мебелировка'
     if (pathname.includes('/registry')) return 'Договоры'
