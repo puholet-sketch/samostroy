@@ -35,14 +35,16 @@ function Section({
   title,
   children,
 }: {
-  title: string
+  title?: string
   children: React.ReactNode
 }) {
   return (
     <section className="border-b border-gray-100 pb-2.5 last:border-b-0 last:pb-0">
-      <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
-        {title}
-      </h3>
+      {title ? (
+        <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+          {title}
+        </h3>
+      ) : null}
       {children}
     </section>
   )
@@ -328,7 +330,7 @@ export default function PublicReportPage() {
           строители отчёт не заполняют.
         </p>
 
-        <Section title="Основные">
+        <Section>
           <div className="grid gap-2 sm:grid-cols-2">
             <Field label="ФИО прораба" className="sm:col-span-2">
               <input
