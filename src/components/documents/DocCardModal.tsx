@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCalcVersion } from '../../lib/calcVersions'
 import { loadClients } from '../../lib/clients'
+import { getDesignTariff } from '../../lib/designTariffs'
 import { downloadIssuedDocPdf, wizardHrefForDoc } from '../../lib/docActions'
 import {
   getIssuedDoc,
@@ -9,6 +10,7 @@ import {
   isStandaloneSmeta,
   kindLabel,
   statusLabel,
+  type IssuedDoc,
 } from '../../lib/docRegistry'
 import { formatMoney } from '../../lib/moneyRu'
 
@@ -17,33 +19,45 @@ type Props = {
   onClose: () => void
 }
 
+function isoDot(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : iso
+}
+
 function Attr({ label, value }: { label: string; value: React.ReactNode }) {
   if (value == null || value === '') return null
   return (
-    <div className="min-w-0">
-      <dt className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
-        {label}
-      </dt>
-      <dd className="mt-0.5 break-words text-sm text-gray-900">{value}</dd>
+    <div className="min-w-0 border-b border-gray-100 py-1.5 last:border-b-0">
+      <dt className="text-[11px] font-medium text-gray-500">{label}</dt>
+      <dd className="mt-0.5 break-words text-sm leading-snug text-gray-900">{value}</dd>
     </div>
   )
 }
 
-function Panel({
-  title,
-  children,
-}: {
-  title: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="rounded-lg border border-gray-200 bg-gray-50/80 p-3">
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-600">
-        {title}
-      </h3>
-      <dl className="grid gap-2 sm:grid-cols-2">{children}</dl>
-    </div>
-  )
+function docHeading(doc: IssuedDoc): string {
+  const date = isoDot(doc.docDate || doc.createdAt.slice(0, 10))
+  const kind = kindLabel(doc.kind)
+  if (doc.kind === 'act') {
+    return `${kind} этап ${doc.actStageNumber ?? '—'} · ${date}`
+  }
+  const num = doc.contractNumber || '—'
+  return `${kind} №${num} · ${date}`
+}
+
+function docSubtitle(doc: IssuedDoc): string {
+  const bits: string[] = []
+  if (isStandaloneSmeta(doc)) bits.push('без договора')
+  if (doc.kind === 'design' && doc.tariffId) {
+    const tariff = getDesignTariff(doc.tariffId)
+    bits.push(tariff.label)
+    const rate = doc.ratePerM2 ?? tariff.ratePerM2
+    if (rate != null) bits.push(`${rate.toLocaleString('ru-RU')} ₽/м²`)
+  } else if (doc.kind === 'act' && doc.stageName) {
+    bits.push(doc.stageName)
+  } else if (doc.title) {
+    bits.push(doc.title)
+  }
+  return bits.join(' · ')
 }
 
 export default function DocCardModal({ docId, onClose }: Props) {
@@ -70,7 +84,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
         onClick={onClose}
       >
         <div
-          className="w-full max-w-lg rounded-t-xl bg-white p-4 shadow-xl sm:rounded-xl"
+          className="w-full max-w-lg rounded-t-xl bg-white p-4 shadow-lg sm:rounded-xl"
           onClick={(e) => e.stopPropagation()}
         >
           <p className="text-sm text-gray-700">Документ не найден.</p>
@@ -92,10 +106,21 @@ export default function DocCardModal({ docId, onClose }: Props) {
   const dirty = isDocDirtyVsIssued(doc)
   const href = wizardHrefForDoc(doc)
   const canPdf = doc.kind !== 'furniture'
-  const numberLabel =
-    doc.kind === 'act'
-      ? `этап ${doc.actStageNumber ?? '—'}`
-      : doc.contractNumber || '—'
+  const heading = docHeading(doc)
+  const subtitle = docSubtitle(doc)
+
+  const address =
+    doc.objectAddress ||
+    object?.address ||
+    object?.title ||
+    doc.objectTitle ||
+    undefined
+  const areaM2 =
+    doc.areaM2 != null && doc.areaM2 > 0
+      ? doc.areaM2
+      : object?.areaM2 != null && object.areaM2 > 0
+        ? object.areaM2
+        : undefined
 
   async function download(reissue: boolean) {
     setErr('')
@@ -124,41 +149,60 @@ export default function DocCardModal({ docId, onClose }: Props) {
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-xl bg-white shadow-xl sm:rounded-xl"
+        className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-xl bg-white shadow-lg ring-1 ring-black/5 sm:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-3">
+        <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-2.5">
           <div className="min-w-0">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">
-              {kindLabel(doc.kind)}
-              {isStandaloneSmeta(doc) ? ' · без договора' : ''}
-            </p>
             <h2
               id="doc-card-title"
-              className="truncate text-lg font-semibold text-gray-900"
+              className="truncate text-base font-semibold leading-snug text-gray-900"
+              title={heading}
             >
-              № {numberLabel}
+              {heading}
             </h2>
-            <p className="mt-0.5 truncate text-sm text-gray-500">{doc.title}</p>
+            {subtitle && (
+              <p className="mt-0.5 truncate text-xs text-gray-500" title={subtitle}>
+                {subtitle}
+              </p>
+            )}
           </div>
           <button
             type="button"
-            className="shrink-0 rounded-md border border-gray-300 px-2.5 py-1 text-sm text-gray-700 hover:bg-gray-50"
+            className="shrink-0 rounded-md border border-gray-300 px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50"
             onClick={onClose}
           >
             Закрыть
           </button>
         </div>
 
-        <div className="space-y-3 overflow-y-auto px-4 py-3">
-          <Panel title="Основные">
+        <div className="overflow-y-auto px-4 py-2">
+          <dl className="grid grid-cols-2 gap-x-4">
             <Attr label="Статус" value={statusLabel(doc.status)} />
             <Attr
               label="Дата документа"
-              value={doc.docDate || doc.createdAt.slice(0, 10)}
+              value={isoDot(doc.docDate || doc.createdAt.slice(0, 10))}
+            />
+            <Attr
+              label="Клиент"
+              value={
+                client ? (
+                  <Link
+                    to={`/clients/${client.id}/docs`}
+                    className="text-blue-700 hover:underline"
+                    onClick={onClose}
+                  >
+                    {client.name}
+                  </Link>
+                ) : isStandaloneSmeta(doc) ? (
+                  'не указан (смета без договора)'
+                ) : (
+                  doc.clientId || '—'
+                )
+              }
             />
             <Attr label="Город" value={doc.city} />
-            <Attr label="Адрес" value={doc.objectAddress} />
+            <Attr label="Адрес" value={address} />
             <Attr
               label="Сумма"
               value={
@@ -167,15 +211,14 @@ export default function DocCardModal({ docId, onClose }: Props) {
             />
             <Attr
               label="Площадь"
-              value={doc.areaM2 != null ? `${doc.areaM2} м²` : undefined}
+              value={areaM2 != null ? `${areaM2} м²` : undefined}
             />
             <Attr
               label="Срок"
-              value={doc.workDays != null ? `${doc.workDays} раб. дн.` : undefined}
+              value={
+                doc.workDays != null ? `${doc.workDays} раб. дн.` : undefined
+              }
             />
-            {doc.kind === 'design' && (
-              <Attr label="Тариф" value={doc.tariffId} />
-            )}
             {doc.kind === 'act' && (
               <>
                 <Attr label="Этап" value={doc.stageName} />
@@ -188,98 +231,56 @@ export default function DocCardModal({ docId, onClose }: Props) {
               </>
             )}
             {doc.plannedStartDate && (
-              <Attr label="Старт работ" value={doc.plannedStartDate} />
+              <Attr label="Старт работ" value={isoDot(doc.plannedStartDate)} />
             )}
-          </Panel>
-
-          {(client || object || isStandaloneSmeta(doc)) && (
-            <Panel title="Клиент и объект">
-              <Attr
-                label="Клиент"
-                value={
-                  client ? (
-                    <Link
-                      to={`/clients/${client.id}/docs`}
-                      className="text-blue-700 hover:underline"
-                      onClick={onClose}
-                    >
-                      {client.name}
-                    </Link>
-                  ) : isStandaloneSmeta(doc) ? (
-                    'не указан (смета без договора)'
-                  ) : (
-                    doc.clientId || '—'
-                  )
-                }
-              />
-              <Attr
-                label="Объект"
-                value={
-                  object
-                    ? object.title || object.address
-                    : doc.objectTitle || doc.objectAddress || '—'
-                }
-              />
-              {object?.areaM2 != null && object.areaM2 > 0 && (
-                <Attr label="Площадь в КК" value={`${object.areaM2} м²`} />
-              )}
-            </Panel>
-          )}
-
-          {(calc || doc.calcVersionId) && (
-            <Panel title="Расчёт">
-              <Attr label="Версия" value={calc?.label || doc.calcVersionId} />
-              <Attr
-                label="Итого"
-                value={
-                  calc
-                    ? `${formatMoney(calc.total)} ₽`
-                    : doc.total != null
-                      ? `${formatMoney(doc.total)} ₽`
+            {(calc || doc.calcVersionId) && (
+              <>
+                <Attr
+                  label="Версия расчёта"
+                  value={calc?.label || doc.calcVersionId}
+                />
+                <Attr
+                  label="Скидка"
+                  value={
+                    (calc?.discountPct ?? doc.discountPct)
+                      ? `${calc?.discountPct ?? doc.discountPct} %`
                       : undefined
-                }
-              />
-              <Attr
-                label="Скидка"
-                value={
-                  (calc?.discountPct ?? doc.discountPct)
-                    ? `${calc?.discountPct ?? doc.discountPct} %`
-                    : undefined
-                }
-              />
-              <Attr
-                label="Строк"
-                value={
-                  calc?.lines?.length != null
-                    ? String(calc.lines.length)
-                    : doc.actLines?.length != null
-                      ? String(doc.actLines.length)
-                      : undefined
-                }
-              />
-            </Panel>
-          )}
+                  }
+                />
+                <Attr
+                  label="Строк"
+                  value={
+                    calc?.lines?.length != null
+                      ? String(calc.lines.length)
+                      : doc.actLines?.length != null
+                        ? String(doc.actLines.length)
+                        : undefined
+                  }
+                />
+              </>
+            )}
+          </dl>
 
           {dirty && (
-            <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
               После последнего выпуска данные изменились. Можно перевыпустить PDF
               или скачать эквивалент по текущим полям.
             </p>
           )}
 
           {err && (
-            <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+            <p className="mt-2 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-sm text-red-800">
               {err}
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-gray-100 px-4 py-3">
+        <div className="flex flex-wrap gap-1.5 border-t border-gray-100 px-4 py-2">
           {canPdf && (
             <button
               type="button"
               disabled={busy}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white disabled:opacity-40 sm:flex-none"
+              className="inline-flex h-9 flex-1 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-medium text-white disabled:opacity-40 sm:flex-none"
               onClick={() => void download(false)}
             >
               {busy ? 'PDF…' : 'Скачать'}
@@ -289,7 +290,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
             <button
               type="button"
               disabled={busy}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-md border border-amber-400 bg-amber-50 px-3 text-sm font-semibold text-amber-950 disabled:opacity-40 sm:flex-none"
+              className="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-amber-400 bg-amber-50 px-3 text-sm font-medium text-amber-950 disabled:opacity-40 sm:flex-none"
               onClick={() => void download(true)}
             >
               {busy ? 'PDF…' : 'Перевыпустить'}
@@ -298,7 +299,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
           {href && doc.kind !== 'furniture' && (
             <Link
               to={href}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-md border border-gray-300 px-3 text-sm font-semibold text-gray-800 hover:bg-gray-50 sm:flex-none"
+              className="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-800 hover:bg-gray-50 sm:flex-none"
               onClick={onClose}
             >
               Изменить
@@ -307,7 +308,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
           {isStandaloneSmeta(doc) && (
             <Link
               to={`/documents/repair?fromSmetaId=${encodeURIComponent(doc.id)}`}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 px-3 text-sm font-semibold text-emerald-900 hover:bg-emerald-100 sm:flex-none"
+              className="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 px-3 text-sm font-medium text-emerald-900 hover:bg-emerald-100 sm:flex-none"
               onClick={onClose}
             >
               Перенести в договор

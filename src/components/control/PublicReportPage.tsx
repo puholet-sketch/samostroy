@@ -25,20 +25,20 @@ import { Field, inputCls } from '../documents/docUi'
 /** Суммарный лимит вложений на один отчёт */
 const MAX_REPORT_MEDIA_BYTES = 5 * 1024 * 1024
 
-function Panel({
+function Section({
   title,
   children,
-  className = '',
 }: {
   title: string
   children: React.ReactNode
-  className?: string
 }) {
   return (
-    <div className={`rounded-lg border border-gray-200 bg-gray-50/80 p-3 ${className}`}>
-      <h3 className="mb-2 text-xs font-semibold text-gray-600">{title}</h3>
+    <section className="border-b border-gray-100 pb-2.5 last:border-b-0 last:pb-0">
+      <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+        {title}
+      </h3>
       {children}
-    </div>
+    </section>
   )
 }
 
@@ -300,32 +300,32 @@ export default function PublicReportPage() {
   const card = (
     <form
       onSubmit={onSubmit}
-      className="flex max-h-[min(92vh,900px)] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white shadow-xl"
+      className="flex max-h-[min(92vh,900px)] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-black/5"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-3">
+      <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-2.5">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold leading-snug text-gray-900" title={address}>
+          <h2 className="truncate text-base font-semibold leading-snug text-gray-900" title={address}>
             {address}
           </h2>
-          <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>
+          <p className="mt-0.5 truncate text-xs text-gray-500">{subtitle}</p>
         </div>
         {embedded && (
           <Link
             to="/control"
-            className="shrink-0 rounded-md border border-gray-300 px-2.5 py-1 text-sm text-gray-700 hover:bg-gray-50"
+            className="shrink-0 rounded-md border border-gray-300 px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50"
           >
             Закрыть
           </Link>
         )}
       </div>
 
-      <div className="space-y-3 overflow-y-auto px-4 py-3">
-        <p className="rounded-md border border-blue-100 bg-blue-50 px-3 py-2 text-xs leading-snug text-blue-900">
+      <div className="space-y-2.5 overflow-y-auto px-4 py-2.5">
+        <p className="rounded-md border border-blue-100 bg-blue-50 px-2.5 py-1.5 text-xs leading-snug text-blue-900">
           Форма для <strong>прораба</strong> по этому объекту. Строители отчёт не заполняют.
         </p>
 
-        <Panel title="Основные">
-          <div className="grid gap-3 sm:grid-cols-2">
+        <Section title="Основные">
+          <div className="grid gap-2 sm:grid-cols-2">
             <Field label="ФИО прораба" className="sm:col-span-2">
               <input
                 className={inputCls}
@@ -372,7 +372,7 @@ export default function PublicReportPage() {
                   }
                   aria-label={hasMedia ? `Вложений: ${media.length}` : 'Прикрепить фото или видео'}
                   onClick={() => fileRef.current?.click()}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium ${
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2 text-sm font-medium ${
                     hasMedia
                       ? 'border-blue-300 bg-blue-50 text-blue-700'
                       : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
@@ -388,11 +388,11 @@ export default function PublicReportPage() {
           </div>
 
           {hasMedia && (
-            <ul className="mt-3 flex flex-wrap gap-1.5">
+            <ul className="mt-2 flex flex-wrap gap-1.5">
               {media.map((m) => (
                 <li
                   key={m.id}
-                  className="relative h-14 w-14 overflow-hidden rounded-md border border-gray-200 bg-gray-100"
+                  className="relative h-12 w-12 overflow-hidden rounded-md border border-gray-200 bg-gray-100"
                 >
                   {m.kind === 'image' && previews[m.id] ? (
                     <img src={previews[m.id]} alt="" className="h-full w-full object-cover" />
@@ -415,10 +415,10 @@ export default function PublicReportPage() {
               ))}
             </ul>
           )}
-        </Panel>
+        </Section>
 
-        <Panel title="Работы за день">
-          <div className="space-y-3">
+        <Section title="Работы за день">
+          <div className="space-y-2">
             <Field
               label="Что сделали сегодня (результат работ)"
               hint="Пишите результат («поклейка стен»), а не сопутствующее («мешал бетон», «сверлил»)."
@@ -442,13 +442,13 @@ export default function PublicReportPage() {
               />
             </Field>
           </div>
-        </Panel>
+        </Section>
 
-        <details className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-[11px] text-gray-600">
-          <summary className="cursor-pointer select-none text-xs font-semibold text-gray-600">
+        <details className="border-b border-gray-100 pb-2 text-[11px] text-gray-600">
+          <summary className="cursor-pointer select-none text-[11px] font-semibold uppercase tracking-wide text-gray-500">
             Как заполнять отчёт
           </summary>
-          <ul className="mt-2 list-disc space-y-1 pl-4 leading-snug">
+          <ul className="mt-1.5 list-disc space-y-1 pl-4 leading-snug">
             <li>
               <strong>Работы:</strong> итог за день — «поклейка стен», «возведены перегородки»,
               «уложена плитка в санузле».
@@ -469,7 +469,7 @@ export default function PublicReportPage() {
 
         {msg && (
           <p
-            className={`rounded-md border px-3 py-2 text-xs ${
+            className={`rounded-md border px-2.5 py-1.5 text-xs ${
               msgOk
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                 : 'border-red-200 bg-red-50 text-red-800'
@@ -480,18 +480,18 @@ export default function PublicReportPage() {
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2 border-t border-gray-100 px-4 py-3">
+      <div className="flex flex-wrap gap-1.5 border-t border-gray-100 px-4 py-2">
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40 sm:flex-none sm:min-w-[8rem]"
+          className="inline-flex h-9 flex-1 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40 sm:flex-none sm:min-w-[8rem]"
         >
           {busy ? '…' : sent ? 'Обновить' : 'Отправить'}
         </button>
         {embedded && (
           <Link
             to="/control"
-            className="inline-flex h-10 flex-1 items-center justify-center rounded-md border border-gray-300 px-3 text-sm font-semibold text-gray-800 hover:bg-gray-50 sm:flex-none"
+            className="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-800 hover:bg-gray-50 sm:flex-none"
           >
             К контролю
           </Link>

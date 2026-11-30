@@ -132,9 +132,9 @@ export default function DesignWizardPage() {
 
   const editObjectHref =
     picker.client && picker.objectId
-      ? `/clients/${picker.client.id}/main?objectId=${encodeURIComponent(picker.objectId)}&returnTo=${encodeURIComponent(wizardReturnPath())}`
+      ? `/clients/${picker.client.id}/objects?objectId=${encodeURIComponent(picker.objectId)}&returnTo=${encodeURIComponent(wizardReturnPath())}`
       : picker.client
-        ? `/clients/${picker.client.id}/main?returnTo=${encodeURIComponent(wizardReturnPath())}`
+        ? `/clients/${picker.client.id}/objects?returnTo=${encodeURIComponent(wizardReturnPath())}`
         : ''
 
   async function issue() {
@@ -166,7 +166,7 @@ export default function DesignWizardPage() {
         contractNumber: number,
         clientId: picker.client.id,
         objectId: picker.selectedObject.id,
-        title: `Дизайн · тариф ${tariff.label}`,
+        title: `Дизайн · ${tariff.label}`,
         status: 'issued',
         tariffId,
         ratePerM2: tariff.ratePerM2,
