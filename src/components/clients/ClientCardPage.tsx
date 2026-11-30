@@ -72,6 +72,9 @@ function Field({
 }
 
 /** Hairline section — denser DocCardModal language, no nested gray cards */
+/** Shared footprint for card chrome: Физлицо / Удалить / + Объект / row Удалить. */
+const cardChromeBtnCls = 'min-w-[5.75rem] shrink-0'
+
 function Section({
   title,
   action,
@@ -83,7 +86,7 @@ function Section({
 }) {
   return (
     <section className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-1">
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-1">
         <h3 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{title}</h3>
         {action}
       </div>
@@ -297,9 +300,9 @@ export default function ClientCardPage() {
     return (
       <div className="flex flex-wrap items-center justify-end gap-1.5">
         <span
-          className={`shrink-0 !px-2 text-xs sm:text-sm ${
+          className={`${
             client.fizurlico === 'ur' ? btnSoftAmberCls : btnSoftPrimaryCls
-          }`}
+          } ${cardChromeBtnCls}`}
         >
           {client.fizurlico === 'ur' ? 'Юрлицо' : 'Физлицо'}
         </span>
@@ -311,7 +314,7 @@ export default function ClientCardPage() {
               deleteClient(client.id)
               navigate('/clients')
             }}
-            className={`${btnDangerCls} !px-2 text-xs sm:text-sm`}
+            className={`${btnDangerCls} ${cardChromeBtnCls}`}
           >
             Удалить
           </button>
@@ -791,7 +794,11 @@ export default function ClientCardPage() {
           <Section
             title="Объекты"
             action={
-              <button type="button" onClick={addObject} className={btnSecondaryCls}>
+              <button
+                type="button"
+                onClick={addObject}
+                className={`${btnSecondaryCls} ${cardChromeBtnCls}`}
+              >
                 + Объект
               </button>
             }
@@ -813,7 +820,7 @@ export default function ClientCardPage() {
                         : ''
                     }`}
                   >
-                    <div className="mb-2 flex items-center justify-between gap-2">
+                    <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                         Объект {idx + 1}
                         {o.inWork ? (
@@ -825,7 +832,7 @@ export default function ClientCardPage() {
                       <button
                         type="button"
                         onClick={() => removeObject(o.id)}
-                        className={btnDangerCls}
+                        className={`${btnDangerCls} ${cardChromeBtnCls}`}
                       >
                         Удалить
                       </button>
@@ -856,11 +863,16 @@ export default function ClientCardPage() {
                       </Field>
                       <Field label="Договор №">
                         <input
-                          className={inputCls}
-                          placeholder="№"
-                          value={o.contractNumber}
-                          onChange={(e) => patchObject(o.id, { contractNumber: e.target.value })}
+                          className={`${inputCls} cursor-default bg-gray-50 text-gray-700`}
+                          placeholder="—"
+                          value={o.contractNumber || ''}
+                          readOnly
+                          disabled
+                          title="Номер появляется после выпуска договора в мастере документов"
                         />
+                        <span className="mt-0.5 block text-[11px] leading-snug text-gray-400">
+                          Появится после выпуска договора в мастере
+                        </span>
                       </Field>
                       <Field label="Площадь, м²">
                         <input
