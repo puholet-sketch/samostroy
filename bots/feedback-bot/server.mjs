@@ -45,14 +45,28 @@ const TG_CHAT = process.env.TELEGRAM_CHAT_ID || ''
 fs.mkdirSync(IMG_DIR, { recursive: true })
 const REPORT_MEDIA_DIR = path.join(IMG_DIR, 'report-media')
 fs.mkdirSync(REPORT_MEDIA_DIR, { recursive: true })
+const CLIENT_SCANS_DIR = path.join(IMG_DIR, 'client-scans')
+fs.mkdirSync(CLIENT_SCANS_DIR, { recursive: true })
 
 const store = createStore({ dataDir: DATA_DIR, imgDir: IMG_DIR, dbFile: DB_FILE })
 
+function safeFileId(id) {
+  return String(id).replace(/[^a-zA-Z0-9._-]/g, '_')
+}
+
 function reportMediaPaths(id) {
-  const safe = String(id).replace(/[^a-zA-Z0-9._-]/g, '_')
+  const safe = safeFileId(id)
   return {
     bin: path.join(REPORT_MEDIA_DIR, `${safe}.bin`),
     meta: path.join(REPORT_MEDIA_DIR, `${safe}.json`),
+  }
+}
+
+function clientScanPaths(id) {
+  const safe = safeFileId(id)
+  return {
+    bin: path.join(CLIENT_SCANS_DIR, `${safe}.bin`),
+    meta: path.join(CLIENT_SCANS_DIR, `${safe}.json`),
   }
 }
 
@@ -69,7 +83,7 @@ function sendJson(res, code, body) {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers':
       'Content-Type, X-Feedback-Token, ngrok-skip-browser-warning',
-    'Access-Control-Allow-Methods': 'GET,POST,PATCH,OPTIONS',
+    'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
   })
   res.end(data)
 }
@@ -79,7 +93,7 @@ function cors(res) {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers':
       'Content-Type, X-Feedback-Token, ngrok-skip-browser-warning',
-    'Access-Control-Allow-Methods': 'GET,POST,PATCH,OPTIONS',
+    'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
   })
   res.end()
 }
@@ -198,6 +212,7 @@ const server = http.createServer(async (req, res) => {
           'object-reports',
           'control-links',
           'object-report-media',
+          'client-scans',
           'notify',
         ],
       })
@@ -389,6 +404,85 @@ const server = http.createServer(async (req, res) => {
       })
       res.end(buf)
       return
+    }
+
+    // --- Client passport / registration scans (files on disk, meta on client card) ---
+    if (pathname === '/api/client-scans' && req.method === 'POST') {
+      const bb = Busboy({ headers: req.headers, limits: { fileSize: 8 * 1024 * 1024 } })
+      const fields = {}
+      let fileBuf = null
+      await new Promise((resolve, reject) => {
+        bb.on('file', (_name, stream) => {
+          const chunks = []
+          stream.on('data', (c) => chunks.push(c))
+          stream.on('limit', () => reject(new Error('file too large')))
+          stream.on('end', () => {
+            fileBuf = Buffer.concat(chunks)
+          })
+        })
+        bb.on('field', (name, val) => {
+          fields[name] = val
+        })
+        bb.on('error', reject)
+        bb.on('finish', resolve)
+        req.pipe(bb)
+      })
+      const id = fields.id
+      if (!id || !fileBuf) {
+        return sendJson(res, 400, { error: 'id+file required' })
+      }
+      const paths = clientScanPaths(id)
+      fs.writeFileSync(paths.bin, fileBuf)
+      fs.writeFileSync(
+        paths.meta,
+        JSON.stringify({
+          id,
+          clientId: fields.clientId || '',
+          kind: fields.kind || 'passport',
+          name: fields.name || id,
+          mime: fields.mime || 'application/octet-stream',
+          size: fileBuf.length,
+        }),
+      )
+      return sendJson(res, 201, { id, ok: true, size: fileBuf.length })
+    }
+
+    const scanOne = pathname.match(/^\/api\/client-scans\/([^/]+)$/)
+    if (scanOne) {
+      const id = decodeURIComponent(scanOne[1])
+      const paths = clientScanPaths(id)
+      if (req.method === 'GET') {
+        if (!fs.existsSync(paths.bin)) return sendJson(res, 404, { error: 'not found' })
+        let mime = 'application/octet-stream'
+        try {
+          if (fs.existsSync(paths.meta)) {
+            const meta = JSON.parse(fs.readFileSync(paths.meta, 'utf8'))
+            if (meta.mime) mime = meta.mime
+          }
+        } catch {
+          /* ignore */
+        }
+        const buf = fs.readFileSync(paths.bin)
+        res.writeHead(200, {
+          'Content-Type': mime,
+          'Content-Length': buf.length,
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Headers':
+            'Content-Type, X-Feedback-Token, ngrok-skip-browser-warning',
+          'Cache-Control': 'private, max-age=3600',
+        })
+        res.end(buf)
+        return
+      }
+      if (req.method === 'DELETE') {
+        try {
+          if (fs.existsSync(paths.bin)) fs.unlinkSync(paths.bin)
+          if (fs.existsSync(paths.meta)) fs.unlinkSync(paths.meta)
+        } catch {
+          /* ignore */
+        }
+        return sendJson(res, 200, { ok: true, id })
+      }
     }
 
     // --- Generic notify (email/CRM → Telegram chat; phones logged for phone-bot) ---

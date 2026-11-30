@@ -65,6 +65,11 @@ Get-Content docker/postgres/migrations/002_object_reports.sql | docker compose e
 | POST | `/api/object-reports` | upsert отчёта (JSON) |
 | GET | `/api/control-links/:token` | мета ссылки контроля |
 | POST | `/api/control-links` | upsert ссылки |
+| POST | `/api/object-report-media` | multipart: id, file, mime… → диск `images/report-media/` |
+| GET | `/api/object-report-media/:id` | бинарник отчёта |
+| POST | `/api/client-scans` | multipart: id, clientId, kind, file → диск `images/client-scans/` |
+| GET | `/api/client-scans/:id` | скан паспорта/прописки |
+| DELETE | `/api/client-scans/:id` | удалить файл + meta на диске |
 
 ## Хранение
 
@@ -73,6 +78,6 @@ Get-Content docker/postgres/migrations/002_object_reports.sql | docker compose e
 | JSON | нет `DATABASE_URL` | `data/feedback.json`, `object_reports.json`, `control_links.json` |
 | Postgres | задан `DATABASE_URL` | таблицы `feedback_items`, `object_reports`, `control_links` |
 
-Медиа вложений отчётов по объекту пока остаются в IndexedDB браузера; в API — метаданные.
+Файлы (не BLOB в Postgres): `FEEDBACK_IMAGES_DIR` / `data/images/` — feedback PNG, `report-media/`, `client-scans/`. В карточке клиента и отчётах — только метаданные.
 
 Схемы: `docker/postgres/init/001_feedback.sql`, `002_object_reports.sql`.

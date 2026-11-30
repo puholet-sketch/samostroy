@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { RiAttachment2, RiCloseLine } from '@remixicon/react'
 import { useAuth } from '../../contexts/AuthContext'
 import { usePageHeaderActions, usePageHeaderMeta } from '../../contexts/PageHeaderContext'
 import {
@@ -10,6 +11,19 @@ import {
   type ClientCard,
   type ClientObject,
 } from '../../lib/clients'
+import {
+  attachClientScan,
+  CLIENT_SCAN_ACCEPT,
+  formatBytes,
+  isClientScansApiConfigured,
+  legacyScanLabel,
+  MAX_CLIENT_SCAN_BYTES,
+  parseScanRef,
+  removeClientScan,
+  resolveClientScanBlob,
+  serializeScanRef,
+  type ClientScanKind,
+} from '../../lib/clientScans'
 import {
   kindLabel,
   listIssuedDocs,
@@ -96,6 +110,137 @@ const docRowCls = (on: boolean) =>
   ].join(' ')
 
 const shellCls = 'rounded-lg border border-gray-200 bg-white p-3 shadow-sm space-y-4'
+
+function ScanAttachField({
+  label,
+  clientId,
+  kind,
+  raw,
+  onChange,
+}: {
+  label: string
+  clientId: string
+  kind: ClientScanKind
+  raw: string
+  onChange: (next: string) => void
+}) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const ref = parseScanRef(raw)
+  const legacy = !ref ? legacyScanLabel(raw) : ''
+
+  async function onFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setError('')
+    setBusy(true)
+    try {
+      if (ref) await removeClientScan(ref)
+      const next = await attachClientScan(clientId, kind, file)
+      onChange(serializeScanRef(next))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось прикрепить')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onOpen() {
+    if (!ref) return
+    const blob = await resolveClientScanBlob(ref)
+    if (!blob) {
+      setError('Файл недоступен в этом браузере (нет локальной копии и API)')
+      return
+    }
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener,noreferrer')
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
+
+  async function onRemove() {
+    if (!ref && !legacy) return
+    if (!window.confirm('Удалить вложение?')) return
+    setBusy(true)
+    setError('')
+    try {
+      if (ref) await removeClientScan(ref)
+      onChange('')
+    } catch {
+      setError('Не удалось удалить')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const hasFile = Boolean(ref) || Boolean(legacy)
+  const displayName = ref?.name || legacy
+
+  return (
+    <Field label={label}>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={CLIENT_SCAN_ACCEPT}
+        className="sr-only"
+        onChange={(e) => void onFile(e)}
+      />
+      <div className="flex min-w-0 items-center gap-1.5">
+        {hasFile ? (
+          <>
+            <button
+              type="button"
+              title={
+                ref
+                  ? `${ref.name} · ${formatBytes(ref.size)}${ref.remote ? ' · на сервере' : ' · только в браузере'}`
+                  : displayName
+              }
+              disabled={busy || !ref}
+              onClick={() => void onOpen()}
+              className={`${btnSoftPrimaryCls} min-w-0 flex-1 justify-start gap-1.5 px-2.5`}
+            >
+              <RiAttachment2 className="h-4 w-4 shrink-0" />
+              <span className="truncate">{displayName}</span>
+            </button>
+            <button
+              type="button"
+              title="Удалить"
+              disabled={busy}
+              onClick={() => void onRemove()}
+              className={`${btnSecondaryCls} shrink-0 px-2`}
+              aria-label="Удалить скан"
+            >
+              <RiCloseLine className="h-4 w-4" />
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+            className={`${btnSoftPrimaryCls} w-full gap-1.5`}
+          >
+            <RiAttachment2 className="h-4 w-4 shrink-0" />
+            {busy ? 'Загрузка…' : 'Прикрепить'}
+          </button>
+        )}
+      </div>
+      {ref && !ref.remote && !isClientScansApiConfigured() && (
+        <p className="mt-0.5 text-[10px] text-gray-400">
+          Локально (IndexedDB). API не настроен — на сервер не уйдёт.
+        </p>
+      )}
+      {ref && !ref.remote && isClientScansApiConfigured() && (
+        <p className="mt-0.5 text-[10px] text-amber-700">
+          Сохранено локально; выгрузка на API не удалась — повторите при доступном сервере.
+        </p>
+      )}
+      {error && <p className="mt-0.5 text-[11px] text-rose-600">{error}</p>}
+    </Field>
+  )
+}
+
 export default function ClientCardPage() {
   const { id, section } = useParams<{ id: string; section?: string }>()
   const [searchParams] = useSearchParams()
@@ -529,21 +674,25 @@ export default function ClientCardPage() {
             </Section>
             <Section title="Сканы">
               <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2">
-                <Field label="Скан: паспорт">
-                  <input
-                    className={inputCls}
-                    value={client.files_1}
-                    onChange={(e) => patch({ files_1: e.target.value })}
-                  />
-                </Field>
-                <Field label="Скан: прописка">
-                  <input
-                    className={inputCls}
-                    value={client.files_2}
-                    onChange={(e) => patch({ files_2: e.target.value })}
-                  />
-                </Field>
+                <ScanAttachField
+                  label="Скан: паспорт"
+                  clientId={client.id}
+                  kind="passport"
+                  raw={client.files_1}
+                  onChange={(files_1) => patch({ files_1 })}
+                />
+                <ScanAttachField
+                  label="Скан: прописка"
+                  clientId={client.id}
+                  kind="registration"
+                  raw={client.files_2}
+                  onChange={(files_2) => patch({ files_2 })}
+                />
               </div>
+              <p className="text-[10px] text-gray-400">
+                JPG/PNG/PDF до {formatBytes(MAX_CLIENT_SCAN_BYTES)}. Файлы — на диске API при
+                доступном сервере; в карточке только метаданные (не BLOB в Postgres).
+              </p>
             </Section>
           </>
         )}

@@ -43,7 +43,7 @@
 | Паспорт выдан | `passport_issued` |
 | Дата выдачи | `passport_date_issued` |
 | Адрес регистрации | `address` |
-| Сканы: паспорт главная / прописка | `files_1`, `files_2` |
+| Сканы: паспорт / прописка | `files_1`, `files_2` — JSON-метаданные (`id`, `kind`, `name`, `mime`, `size`, `remote`); бинарник в IndexedDB и/или на диске API (`POST/GET/DELETE /api/client-scans`) |
 
 ### Юрлицо (если ur)
 

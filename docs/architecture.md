@@ -14,8 +14,8 @@ MVP CRM для ремонта: карточка клиента → догово�
 | Домен | `src/lib/*` | клиенты, документы, отчёты, feedback |
 | Auth / права | `src/contexts/AuthContext.tsx`, `data/users.json`, `data/permissions.json` | сессия в localStorage; модули в `allowedModules` |
 | Seed / демо-данные | `data/*.json` | без PII заказчика в git |
-| Медиа | IndexedDB (`src/lib/mediaStore.ts`) | фото/видео отчётов и скрины замечаний |
-| Local API | `bots/feedback-bot/` (+ Docker `api`) | REST: feedback + object reports + control links; Telegram notify |
+| Медиа | IndexedDB (`src/lib/mediaStore.ts`) + диск API | фото/видео отчётов, скрины замечаний, сканы паспорта (`client-scans`) |
+| Local API | `bots/feedback-bot/` (+ Docker `api`) | REST: feedback + object reports + control links + client-scans; Telegram notify |
 | СУБД (local) | `docker-compose.yml` → Postgres 16 `:5433` | durable store замечаний и дневных отчётов |
 | Деплой | GitHub Pages (`gh-pages`) | статика; `GITHUB_PAGES=1` → base `/samostroy/` |
 
@@ -51,7 +51,8 @@ MVP CRM для ремонта: карточка клиента → догово�
 
 ## Хранение данных
 
-- **Локально в браузере:** клиенты (v4 + `createdAt`, `amo_link`), медиа отчётов (IndexedDB), очередь замечаний (мета + PNG).
+- **Локально в браузере:** клиенты (v4 + `createdAt`, `amo_link`), медиа отчётов и сканов (IndexedDB), очередь замечаний (мета + PNG).
+- **Сканы паспорта:** файлы на диске API (`images/client-scans/`), в карточке клиента только JSON-мета в `files_1`/`files_2` — без BLOB в Postgres.
 - **Local pro-stack (этот ПК):** `docker compose up -d` → Postgres `:5433` + API `:8787`. CRM: `VITE_FEEDBACK_API_URL` / `VITE_API_URL` + token → общий store feedback и дневных отчётов.
 - **Без API:** отчёты/замечания остаются в localStorage отправителя.
 - **Telegram / Web3Forms:** опциональный notify; primary store при pro-stack = Postgres + API.

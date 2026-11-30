@@ -1,5 +1,45 @@
 [
   {
+    "id": "2026-11-30-ad",
+    "at": "2026-11-30T19:40:00+03:00",
+    "title": "Паспорт · прикрепление сканов (файлы на API)",
+    "items": [
+      {
+        "section": "Карточка клиента",
+        "text": "Вкладка Паспорт → Сканы: вместо текстовых полей — soft-кнопки «Прикрепить» (скрепка), имя файла + удаление; JPG/PNG/PDF до 8 МБ"
+      },
+      {
+        "section": "Хранение",
+        "text": "Файлы на диске API (images/client-scans), в карточке только метаданные JSON в files_1/files_2; без BLOB в Postgres. Офлайн — IndexedDB с пометкой"
+      },
+      {
+        "section": "API",
+        "text": "POST/GET/DELETE /api/client-scans (multipart, тот же токен feedback-bot)"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-11-30 · client passport scans attach"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-11-30-ad",
+        "href": "/updates/2026-11-30-ad",
+        "kind": "app"
+      },
+      {
+        "label": "Поля карточки клиента",
+        "href": "docs/crm_client_card_fields.md",
+        "kind": "repo"
+      },
+      {
+        "label": "Feedback-bot API",
+        "href": "bots/feedback-bot/README.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-11-30-ac",
     "at": "2026-11-30T19:28:00+03:00",
     "title": "Контроль · полные названия месяцев в календаре",
