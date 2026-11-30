@@ -20,7 +20,13 @@ import {
   type ReportMediaMeta,
 } from '../../lib/objectReports'
 import { BrandLogo } from '../common/BrandLogo'
-import { Field, inputCls } from '../documents/docUi'
+import {
+  Field,
+  btnPrimaryCls,
+  btnSecondaryCls,
+  inputCls,
+  inputControlCls,
+} from '../documents/docUi'
 
 /** Суммарный лимит вложений на один отчёт */
 const MAX_REPORT_MEDIA_BYTES = 5 * 1024 * 1024
@@ -302,7 +308,7 @@ export default function PublicReportPage() {
       onSubmit={onSubmit}
       className="flex max-h-[min(92vh,900px)] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-black/5"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-2.5">
+      <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-2.5">
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold leading-snug text-gray-900" title={address}>
             {address}
@@ -310,25 +316,23 @@ export default function PublicReportPage() {
           <p className="mt-0.5 truncate text-xs text-gray-500">{subtitle}</p>
         </div>
         {embedded && (
-          <Link
-            to="/control"
-            className="shrink-0 rounded-md border border-gray-300 px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50"
-          >
+          <Link to="/control" className={`${btnSecondaryCls} shrink-0`}>
             Закрыть
           </Link>
         )}
       </div>
 
-      <div className="space-y-2.5 overflow-y-auto px-4 py-2.5">
-        <p className="rounded-md border border-blue-100 bg-blue-50 px-2.5 py-1.5 text-xs leading-snug text-blue-900">
-          Форма для <strong>прораба</strong> по этому объекту. Строители отчёт не заполняют.
+      <div className="space-y-2 overflow-y-auto px-4 py-2.5">
+        <p className="text-[11px] leading-snug text-gray-500">
+          Форма для <span className="font-medium text-gray-700">прораба</span> по этому объекту —
+          строители отчёт не заполняют.
         </p>
 
         <Section title="Основные">
           <div className="grid gap-2 sm:grid-cols-2">
             <Field label="ФИО прораба" className="sm:col-span-2">
               <input
-                className={inputCls}
+                className={inputControlCls}
                 required
                 value={workerName}
                 onChange={(e) => setWorkerName(e.target.value)}
@@ -340,7 +344,7 @@ export default function PublicReportPage() {
               <input
                 type="date"
                 max={today}
-                className={inputCls}
+                className={inputControlCls}
                 value={date}
                 onChange={(e) => {
                   const v = e.target.value
@@ -353,37 +357,35 @@ export default function PublicReportPage() {
               <span className="mb-0.5 block text-[11px] font-medium leading-tight text-gray-500">
                 Вложения
               </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/*,video/*"
-                  multiple
-                  capture="environment"
-                  className="sr-only"
-                  onChange={(e) => void onFiles(e)}
-                />
-                <button
-                  type="button"
-                  title={
-                    hasMedia
-                      ? `Вложений: ${media.length} · ${formatBytes(mediaTotalBytes)} / ${formatBytes(MAX_REPORT_MEDIA_BYTES)}`
-                      : `Прикрепить фото / видео (до ${formatBytes(MAX_REPORT_MEDIA_BYTES)} суммарно)`
-                  }
-                  aria-label={hasMedia ? `Вложений: ${media.length}` : 'Прикрепить фото или видео'}
-                  onClick={() => fileRef.current?.click()}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2 text-sm font-medium ${
-                    hasMedia
-                      ? 'border-blue-300 bg-blue-50 text-blue-700'
-                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  <RiAttachment2 className="h-4 w-4 shrink-0" />
-                  {hasMedia
-                    ? `${media.length} · ${formatBytes(mediaTotalBytes)}`
-                    : 'Фото / видео'}
-                </button>
-              </div>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                capture="environment"
+                className="sr-only"
+                onChange={(e) => void onFiles(e)}
+              />
+              <button
+                type="button"
+                title={
+                  hasMedia
+                    ? `Вложений: ${media.length} · ${formatBytes(mediaTotalBytes)} / ${formatBytes(MAX_REPORT_MEDIA_BYTES)}`
+                    : `Прикрепить фото / видео (до ${formatBytes(MAX_REPORT_MEDIA_BYTES)} суммарно)`
+                }
+                aria-label={hasMedia ? `Вложений: ${media.length}` : 'Прикрепить фото или видео'}
+                onClick={() => fileRef.current?.click()}
+                className={`inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md border px-2.5 text-sm font-medium ${
+                  hasMedia
+                    ? 'border-blue-300 bg-blue-50 text-blue-700'
+                    : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                <RiAttachment2 className="h-4 w-4 shrink-0" />
+                {hasMedia
+                  ? `${media.length} · ${formatBytes(mediaTotalBytes)}`
+                  : 'Фото / видео'}
+              </button>
             </div>
           </div>
 
@@ -444,7 +446,7 @@ export default function PublicReportPage() {
           </div>
         </Section>
 
-        <details className="border-b border-gray-100 pb-2 text-[11px] text-gray-600">
+        <details className="text-[11px] text-gray-600">
           <summary className="cursor-pointer select-none text-[11px] font-semibold uppercase tracking-wide text-gray-500">
             Как заполнять отчёт
           </summary>
@@ -484,15 +486,12 @@ export default function PublicReportPage() {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex h-9 flex-1 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40 sm:flex-none sm:min-w-[8rem]"
+          className={`${btnPrimaryCls} flex-1 sm:flex-none sm:min-w-[8rem]`}
         >
           {busy ? '…' : sent ? 'Обновить' : 'Отправить'}
         </button>
         {embedded && (
-          <Link
-            to="/control"
-            className="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-800 hover:bg-gray-50 sm:flex-none"
-          >
+          <Link to="/control" className={`${btnSecondaryCls} flex-1 sm:flex-none`}>
             К контролю
           </Link>
         )}

@@ -6,6 +6,18 @@ import { PhoneActions } from '../ui/PhoneActions'
 export const inputCls =
   'block w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
 
+/** Single-line fields (text / date / select) — same h-9 as primary/secondary actions. */
+export const inputControlCls =
+  'block h-9 w-full rounded-md border border-gray-300 bg-white px-2.5 py-0 text-sm leading-normal text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+
+/** Secondary action — rectangular, h-9 (header «Закрыть», footer «К контролю»). */
+export const btnSecondaryCls =
+  'inline-flex h-9 items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 hover:bg-gray-50'
+
+/** Primary action — rectangular, h-9. */
+export const btnPrimaryCls =
+  'inline-flex h-9 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40'
+
 /** Filter / segment chips — rectangular chrome like DocCardModal «Закрыть». */
 export function filterChipCls(active: boolean): string {
   return `rounded-md border px-2.5 py-1 text-xs font-medium ${
