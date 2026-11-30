@@ -2,14 +2,13 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Full-width tabs: DocRegistry + ClientCard",
-  "next": "Done: 2026-11-30-bh deploy (verify CDN)",
+  "goal": "Hide Строк from DocCardModal + deploy bi",
+  "next": "Deploy 2026-11-30-bi (verify CDN)",
   "blockers": [],
   "hot_files": [
-    "src/components/documents/DocRegistryPanel.tsx",
-    "src/components/clients/ClientCardPage.tsx",
+    "src/components/documents/DocCardModal.tsx",
     "data/changelog.json",
-    "data/releases/2026-11-30-bh.md",
+    "data/releases/2026-11-30-bi.md",
     "src/lib/buildStamp.ts"
   ]
 }

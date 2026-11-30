@@ -246,16 +246,6 @@ export default function DocCardModal({ docId, onClose }: Props) {
                       : undefined
                   }
                 />
-                <Attr
-                  label="Строк"
-                  value={
-                    calc?.lines?.length != null
-                      ? String(calc.lines.length)
-                      : doc.actLines?.length != null
-                        ? String(doc.actLines.length)
-                        : undefined
-                  }
-                />
               </>
             )}
           </dl>
