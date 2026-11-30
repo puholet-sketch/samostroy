@@ -2,14 +2,14 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Карточка клиента: вкладки + denser DocCard language · 2026-11-30-j",
-  "next": "Проверить на Pages: вкладки Контакты/Объекты/Команда; индикатор Сохранено",
+  "goal": "Отчёт прораба: выровненные h-9 контролы · 2026-11-30-k",
+  "next": "Проверить на Pages форму отчёта: дата = вложения, Закрыть = футер",
   "blockers": [],
   "hot_files": [
-    "src/components/clients/ClientCardPage.tsx",
-    "src/components/layout/AppShell.tsx",
-    "src/components/documents/DocCardModal.tsx",
+    "src/components/control/PublicReportPage.tsx",
+    "src/components/documents/docUi.tsx",
     "data/changelog.json",
-    "data/releases/2026-11-30-j.md"
+    "data/releases/2026-11-30-k.md",
+    "src/lib/buildStamp.ts"
   ]
 }

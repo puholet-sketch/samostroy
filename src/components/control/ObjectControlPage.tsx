@@ -187,6 +187,11 @@ function MiniMonth({
 const inputCls =
   'block w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
 
+/** Единая панель обзора: период / клиент / объект */
+const panelCls = 'rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm'
+
+const panelLabelCls = 'text-xs font-medium text-gray-500'
+
 function ControlClientPickerModal({
   clients,
   selectedId,
@@ -388,10 +393,10 @@ function ObjectCalendarSlide({
   }
 
   return (
-    <div className="overflow-visible rounded-lg border border-blue-300 bg-white p-2.5 shadow-sm ring-1 ring-blue-100 sm:p-3">
-      <div className="mb-2 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+    <div className="overflow-visible">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5 border-t border-gray-100 pt-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900 sm:text-base">
+          <p className="truncate text-sm font-semibold text-gray-900">
             {object.address || object.title || 'Объект'}
           </p>
           <p className="truncate text-[11px] text-gray-500">
@@ -400,21 +405,21 @@ function ObjectCalendarSlide({
             <span className="text-emerald-700">в работе</span>
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-xs">
           <span className="text-gray-500">
             Без отчёта: <strong className="tabular-nums text-rose-600">{miss}</strong>
           </span>
           <button
             type="button"
             onClick={() => void copyLink()}
-            className="rounded-md border border-blue-200 bg-blue-50 px-2 py-1 font-semibold text-blue-800 hover:bg-blue-100"
+            className="inline-flex h-9 items-center justify-center rounded-md border border-blue-200 bg-blue-50 px-2.5 font-semibold text-blue-800 hover:bg-blue-100"
             title="Скопировать ссылку формы для прораба"
           >
             {copied ? 'Скопировано' : 'Ссылка прорабу'}
           </button>
           <Link
             to={controlReportPath(link.token, reportDate)}
-            className="rounded-md border border-gray-200 bg-white px-2 py-1 font-medium text-blue-700 hover:bg-gray-50"
+            className="inline-flex h-9 items-center justify-center rounded-md border border-gray-300 bg-white px-2.5 font-medium text-blue-700 shadow-sm hover:bg-gray-50"
           >
             Форма →
           </Link>
@@ -642,9 +647,9 @@ export default function ObjectControlPage() {
   return (
     <div className={`space-y-3 ${showPhoneSticky ? 'pb-28 sm:pb-2' : 'pb-2'}`}>
       {!isForeman && (
-        <div className="rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm">
+        <div className={panelCls}>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-gray-500">Сводный · период</p>
+            <p className={panelLabelCls}>Сводный · период</p>
             <button
               type="button"
               aria-label="Справка по периоду"
@@ -742,10 +747,10 @@ export default function ObjectControlPage() {
         </div>
       )}
 
-      <div className="rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm">
+      <div className={panelCls}>
         <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-1">
-          <p className="text-xs font-medium text-gray-500">
-            1. Клиент · в работе
+          <p className={panelLabelCls}>
+            Клиент · в работе
             {isForeman ? (
               <span className="ml-1 font-normal text-gray-400">· ваши объекты</span>
             ) : null}
@@ -783,7 +788,7 @@ export default function ObjectControlPage() {
           <button
             type="button"
             onClick={() => setClientPickerOpen(true)}
-            className="inline-flex h-10 w-full items-center justify-center rounded-md border border-dashed border-blue-300 bg-blue-50/60 px-3 text-sm font-semibold text-blue-900 hover:bg-blue-50 sm:w-auto sm:min-w-[12rem]"
+            className="inline-flex h-9 w-full items-center justify-center rounded-md border border-dashed border-blue-300 bg-blue-50/60 px-3 text-sm font-semibold text-blue-900 hover:bg-blue-50 sm:w-auto sm:min-w-[12rem]"
           >
             Выбрать клиента
           </button>
@@ -801,10 +806,10 @@ export default function ObjectControlPage() {
       ) : null}
 
       {client && (
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-            <p className="text-xs font-medium text-gray-500">
-              2. Объект
+        <div className={`${panelCls} space-y-2`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className={panelLabelCls}>
+              Объект
               {inWorkObjects.length > 0 ? (
                 <span className="ml-1 font-normal tabular-nums text-gray-400">
                   · {slideIndex + 1}/{inWorkObjects.length}
@@ -818,7 +823,7 @@ export default function ObjectControlPage() {
                     type="button"
                     aria-label="Предыдущий год"
                     onClick={() => goYear(-1)}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                   >
                     <RiArrowLeftSLine className="h-4 w-4" />
                   </button>
@@ -830,19 +835,19 @@ export default function ObjectControlPage() {
                     aria-label="Следующий год"
                     disabled={!canGoForward}
                     onClick={() => goYear(1)}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <RiArrowRightSLine className="h-4 w-4" />
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-1 text-[10px]">
-                  <span className="rounded bg-rose-100 px-1.5 py-0.5 font-medium text-rose-700">
+                  <span className="rounded-md bg-rose-100 px-1.5 py-0.5 font-medium text-rose-700">
                     нет
                   </span>
-                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-700">
+                  <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-700">
                     есть
                   </span>
-                  <span className="rounded bg-gray-100 px-1.5 py-0.5 font-medium text-gray-600">
+                  <span className="rounded-md bg-gray-100 px-1.5 py-0.5 font-medium text-gray-600">
                     будущее
                   </span>
                 </div>
@@ -851,7 +856,7 @@ export default function ObjectControlPage() {
           </div>
 
           {inWorkObjects.length === 0 ? (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-sm text-amber-800">
+            <div className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-sm text-amber-800">
               У клиента нет объектов со статусом «в работе».
               <Link
                 to={`/clients/${client.id}/main`}
