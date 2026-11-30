@@ -1,5 +1,36 @@
 [
   {
+    "id": "2026-11-30-ap",
+    "at": "2026-11-30T21:45:00+03:00",
+    "title": "PDF · stale chunk после деплоя + Ctrl+F5 hint",
+    "items": [
+      {
+        "section": "Документы",
+        "text": "Выпуск PDF: понятная ошибка при сбое lazy-chunk docPdf (устаревшая вкладка после redeploy) — Ctrl+F5"
+      },
+      {
+        "section": "Сборка",
+        "text": "Чистый GITHUB_PAGES=1 redeploy: актуальный docPdf chunk на gh-pages"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-11-30 · PDF docPdf chunk + Ctrl+F5"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-11-30-ap",
+        "href": "/updates/2026-11-30-ap",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-11-30-ao",
     "at": "2026-11-30T21:35:00+03:00",
     "title": "Мастера · soft amber «Далее» + picker 50/50",

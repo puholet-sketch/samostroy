@@ -370,7 +370,14 @@ function docShell(children: FileChild[], headerHint: string): Document {
 
 async function downloadDoc(doc: Document, filename: string) {
   const blob = await Packer.toBlob(doc)
-  const { downloadPdfFromDocxBlob } = await import('./docPdf')
+  let downloadPdfFromDocxBlob: (typeof import('./docPdf'))['downloadPdfFromDocxBlob']
+  try {
+    ;({ downloadPdfFromDocxBlob } = await import('./docPdf'))
+  } catch {
+    throw new Error(
+      'Не удалось загрузить модуль PDF (устаревшая сборка). Обновите страницу Ctrl+F5 и повторите выпуск.',
+    )
+  }
   const pdfName = filename.replace(/\.docx$/i, '.pdf')
   await downloadPdfFromDocxBlob(blob, pdfName)
 }
