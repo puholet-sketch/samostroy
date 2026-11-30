@@ -150,9 +150,12 @@ function MiniMonth({
         ))}
         {days.map((d) => {
           const dayNum = Number(d.date.slice(-2))
-          let cls = 'bg-gray-100 text-gray-400'
+          // Pastel fills + soft borders (readable ink); future stays muted gray
+          let cls = 'border border-transparent bg-gray-100 text-gray-400'
           if (!d.future) {
-            cls = d.hasReport ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'
+            cls = d.hasReport
+              ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+              : 'border border-rose-200 bg-rose-50 text-rose-800'
           }
           if (d.today) cls += large ? ' ring-2 ring-blue-500' : ' ring-1 ring-blue-500'
           if (d.date === reportDate) {
@@ -861,21 +864,22 @@ export default function ObjectControlPage() {
             <>
               {inWorkObjects.length > 1 ? (
                 <div className="flex gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {inWorkObjects.map((o, i) => {
+                  {inWorkObjects.map((o) => {
                     const active = o.id === objectId
+                    const label = o.address || o.title || 'Объект'
                     return (
                       <button
                         key={o.id}
                         type="button"
                         onClick={() => setObjectId(o.id)}
-                        className={`shrink-0 max-w-[12rem] truncate rounded-md border px-2.5 py-1.5 text-[11px] font-medium ${
+                        className={`min-w-0 max-w-[min(100%,20rem)] shrink-0 rounded-md border px-2.5 py-1.5 text-left text-[11px] font-medium leading-snug line-clamp-2 whitespace-normal ${
                           active
-                            ? 'border-blue-400 bg-blue-50 text-blue-900'
+                            ? 'border-blue-400 bg-blue-50 text-blue-900 ring-1 ring-blue-200'
                             : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                         }`}
-                        title={o.address || o.title}
+                        title={label}
                       >
-                        {i + 1}. {o.address || o.title || 'Объект'}
+                        {label}
                       </button>
                     )
                   })}
