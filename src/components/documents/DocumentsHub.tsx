@@ -36,8 +36,6 @@ export default function DocumentsHub() {
 
   return (
     <div className="space-y-4">
-      <DocRegistryPanel />
-
       <div className="grid gap-3 sm:grid-cols-2">
         {TILES.map((t) => (
           <Link
@@ -53,6 +51,8 @@ export default function DocumentsHub() {
           </Link>
         ))}
       </div>
+
+      <DocRegistryPanel />
     </div>
   )
 }

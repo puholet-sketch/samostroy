@@ -158,60 +158,62 @@ export default function DocRegistryPanel() {
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap gap-1.5">
-        {KINDS.map((k) => (
-          <button
-            key={k.id || 'all'}
-            type="button"
-            onClick={() => setKind(k.id)}
-            className={filterChipCls(kind === k.id)}
-          >
-            {k.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid gap-2 rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:grid-cols-3">
-        <Field label="Поиск">
-          <input
-            className={inputCls}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="№, адрес, название…"
-          />
-        </Field>
-        <Field label="Клиент">
-          <select
-            className={inputCls}
-            value={clientId}
-            onChange={(e) => {
-              setClientId(e.target.value)
-              setObjectId('')
-            }}
-          >
-            <option value="">Все</option>
-            {clients.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name || c.id}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Объект">
-          <select
-            className={inputCls}
-            value={objectId}
-            disabled={!clientId}
-            onChange={(e) => setObjectId(e.target.value)}
-          >
-            <option value="">Все</option>
-            {objects.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.address || o.title || o.id}
-              </option>
-            ))}
-          </select>
-        </Field>
+      <div className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
+        <div className="flex flex-wrap gap-1.5">
+          {KINDS.map((k) => (
+            <button
+              key={k.id || 'all'}
+              type="button"
+              onClick={() => setKind(k.id)}
+              className={filterChipCls(kind === k.id)}
+            >
+              {k.label}
+            </button>
+          ))}
+        </div>
+        <div className="my-3 border-t border-gray-100" />
+        <div className="grid gap-2 sm:grid-cols-3">
+          <Field label="Поиск">
+            <input
+              className={inputCls}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="№, адрес, название…"
+            />
+          </Field>
+          <Field label="Клиент">
+            <select
+              className={inputCls}
+              value={clientId}
+              onChange={(e) => {
+                setClientId(e.target.value)
+                setObjectId('')
+              }}
+            >
+              <option value="">Все</option>
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name || c.id}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Объект">
+            <select
+              className={inputCls}
+              value={objectId}
+              disabled={!clientId}
+              onChange={(e) => setObjectId(e.target.value)}
+            >
+              <option value="">Все</option>
+              {objects.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.address || o.title || o.id}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
       </div>
 
       {err && (
@@ -239,7 +241,7 @@ export default function DocRegistryPanel() {
             {docs.length === 0 ? (
               <tr>
                 <td colSpan={7} className={`${registryTdCls} py-6 text-center text-gray-500`}>
-                  Нет записей — выпустите первый договор из плитки ниже.
+                  Нет записей — выпустите первый договор из плитки выше.
                 </td>
               </tr>
             ) : (
