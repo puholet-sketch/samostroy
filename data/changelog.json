@@ -1,5 +1,36 @@
 [
   {
+    "id": "2026-11-30-s",
+    "at": "2026-11-30T17:05:00+03:00",
+    "title": "Мастера · чип клиента h-9 pastel",
+    "items": [
+      {
+        "section": "Договоры",
+        "text": "ClientObjectPicker: выбранный клиент = высота поиска (h-9 / inputControlCls), без мятной высокой плашки"
+      },
+      {
+        "section": "Договоры",
+        "text": "Мягкий sky-50 чип: имя truncate + «Документы КК →» + × в одной строке; Design и Repair вместе"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-11-30 · client picker h-9 pastel chip"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-11-30-s",
+        "href": "/updates/2026-11-30-s",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-11-30-r",
     "at": "2026-11-30T17:00:00+03:00",
     "title": "Mobile · адаптив после densify",
