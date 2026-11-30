@@ -1,2 +1,2 @@
 /** Visible in Updates + feedback metadata; bump on every Pages deploy. */
-export const BUILD_STAMP = '2026-11-30 · soft filter chips'
+export const BUILD_STAMP = '2026-11-30 · docs hub registry top'

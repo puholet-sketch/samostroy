@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { loadClients } from '../../lib/clients'
 import {
   downloadIssuedDocPdf,
@@ -31,20 +31,30 @@ import {
   registryTheadCls,
 } from './docUi'
 
+/** Filter chips — ТЗ hidden (docs of kind tz still appear under «Все»). */
 const KINDS: { id: '' | IssuedDocKind; label: string }[] = [
   { id: '', label: 'Все' },
   { id: 'design', label: 'Дизайн' },
   { id: 'repair', label: 'Ремонт' },
   { id: 'act', label: 'Акты' },
   { id: 'smeta', label: 'Сметы' },
-  { id: 'tz', label: 'ТЗ' },
   { id: 'furniture', label: 'Мебель' },
 ]
+
+const DOCS_STORAGE_KEY = 'samostroy:issued_docs_v1'
+const CLIENTS_STORAGE_KEY = 'samostroy:client_cards_v4'
+
+/** ~4 data rows + header (py-2 cells) without feeling cramped. */
+const REGISTRY_TABLE_VIEWPORT =
+  'min-h-[13.5rem] max-h-[13.5rem] overflow-auto'
 
 /** Full contracts registry: filters + table. Row → modal card. */
 export default function DocRegistryPanel({ title = 'Реестр договоров' }: { title?: string }) {
   const [params, setParams] = useSearchParams()
-  const kind = (params.get('kind') || '') as '' | IssuedDocKind
+  const location = useLocation()
+  const kindParam = params.get('kind') || ''
+  /** Drop obsolete ?kind=tz deep-link onto «Все» (chip removed). */
+  const kind = (kindParam === 'tz' ? '' : kindParam) as '' | IssuedDocKind
   const [q, setQ] = useState(params.get('q') || '')
   const [clientId, setClientId] = useState(params.get('clientId') || '')
   const [objectId, setObjectId] = useState(params.get('objectId') || '')
@@ -52,6 +62,9 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
   const [busyId, setBusyId] = useState('')
   const [err, setErr] = useState('')
   const [cardDocId, setCardDocId] = useState('')
+
+  const refresh = useCallback(() => setTick((t) => t + 1), [])
+
   const clients = useMemo(() => {
     void tick
     return loadClients()
@@ -63,6 +76,42 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
     if (cid) setClientId(cid)
     if (oid) setObjectId(oid)
   }, [params])
+
+  /** Auto-refresh: mount, SPA return, focus/visibility, cross-tab storage. */
+  useEffect(() => {
+    refresh()
+    const onVis = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    const onStorage = (ev: StorageEvent) => {
+      if (
+        !ev.key ||
+        ev.key === DOCS_STORAGE_KEY ||
+        ev.key === CLIENTS_STORAGE_KEY ||
+        ev.key.startsWith('samostroy:client_cards')
+      ) {
+        refresh()
+      }
+    }
+    window.addEventListener('focus', refresh)
+    window.addEventListener('pageshow', refresh)
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('pageshow', refresh)
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('storage', onStorage)
+    }
+  }, [refresh, location.key])
+
+  useEffect(() => {
+    if (kindParam !== 'tz') return
+    const next = new URLSearchParams(params)
+    next.delete('kind')
+    setParams(next, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only rewrite when kind=tz lands
+  }, [kindParam, setParams])
 
   const docs = useMemo(
     () => {
@@ -97,7 +146,7 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
     setBusyId(d.id)
     try {
       await downloadIssuedDocPdf(d)
-      setTick((t) => t + 1)
+      refresh()
     } catch (ex) {
       setErr(ex instanceof Error ? ex.message : 'Не удалось скачать PDF')
     } finally {
@@ -109,13 +158,6 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-gray-800">{title}</h2>
-        <button
-          type="button"
-          className="text-xs text-blue-700 hover:underline"
-          onClick={() => setTick((t) => t + 1)}
-        >
-          Обновить
-        </button>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
@@ -180,9 +222,11 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div
+        className={`rounded-lg border border-gray-200 bg-white shadow-sm ${REGISTRY_TABLE_VIEWPORT}`}
+      >
         <table className={registryTableCls}>
-          <thead className={registryTheadCls}>
+          <thead className={`sticky top-0 z-10 ${registryTheadCls}`}>
             <tr>
               <th className={registryThCls}>Тип</th>
               <th className={registryThCls}>№</th>
@@ -197,7 +241,7 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
             {docs.length === 0 ? (
               <tr>
                 <td colSpan={7} className={`${registryTdCls} py-6 text-center text-gray-500`}>
-                  Нет записей — выпустите первый договор из плитки выше.
+                  Нет записей — выпустите первый договор из плитки ниже.
                 </td>
               </tr>
             ) : (
@@ -295,7 +339,7 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
           docId={cardDocId}
           onClose={() => {
             setCardDocId('')
-            setTick((t) => t + 1)
+            refresh()
           }}
         />
       )}
