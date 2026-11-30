@@ -39,6 +39,23 @@ function controlReportPath(token: string, date: string) {
   return `/control/report/${token}?date=${encodeURIComponent(date)}`
 }
 
+/** Шапка «Объект · N/M · …»: договор + статус; адрес только в чипах. */
+function formatObjectContractMeta(o: ClientObject): string {
+  const raw = (o.contractNumber || '').trim()
+  const workStatus = o.inWork ? 'в работе' : 'не в работе'
+  if (!raw) return `без договора · ${workStatus}`
+
+  // «№1002 Реализован» / «1002» / «№1002»
+  const m = raw.match(/^(№?\s*[\dA-Za-zА-Яа-я\-]+)\s*(.*)$/u)
+  if (m) {
+    const numPart = m[1].replace(/\s+/g, '')
+    const num = numPart.startsWith('№') ? numPart : `№${numPart}`
+    const rest = (m[2] || '').trim()
+    return `дог. ${num} · ${rest || workStatus}`
+  }
+  return `дог. ${raw} · ${workStatus}`
+}
+
 type DayCell = { date: string; hasReport: boolean; future: boolean; today: boolean }
 
 function buildMonth(year: number, month: number, reported: Set<string>): DayCell[] {
@@ -512,8 +529,7 @@ export default function ObjectControlPage() {
     [focusedLink, viewYear, focusedReported],
   )
   const [copiedLink, setCopiedLink] = useState(false)
-  const focusedAddress =
-    focusedObject?.address || focusedObject?.title || (focusedObject ? 'Объект' : '')
+  const focusedContractMeta = focusedObject ? formatObjectContractMeta(focusedObject) : ''
 
   useEffect(() => {
     setCopiedLink(false)
@@ -804,9 +820,9 @@ export default function ObjectControlPage() {
                   · {slideIndex + 1}/{inWorkObjects.length}
                 </span>
               ) : null}
-              {focusedAddress ? (
-                <span className="ml-1 font-semibold text-gray-800" title={focusedAddress}>
-                  · {focusedAddress}
+              {focusedContractMeta ? (
+                <span className="ml-1 font-normal text-gray-500" title={focusedContractMeta}>
+                  · {focusedContractMeta}
                 </span>
               ) : null}
             </p>
