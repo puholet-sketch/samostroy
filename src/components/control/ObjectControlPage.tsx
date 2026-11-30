@@ -29,7 +29,6 @@ import {
 import { useAuth } from '../../contexts/AuthContext'
 import { usePageHeaderMeta } from '../../contexts/PageHeaderContext'
 import {
-  btnPrimaryCls,
   btnSecondaryCls,
   btnSoftPrimaryCls,
 } from '../documents/docUi'
@@ -722,7 +721,7 @@ export default function ObjectControlPage() {
                 type="button"
                 onClick={openPeriodReport}
                 disabled={!periodFrom || !periodTo}
-                className={`${btnPrimaryCls} col-span-1`}
+                className={`${btnSoftPrimaryCls} col-span-1`}
               >
                 Сводный
               </button>
@@ -966,7 +965,7 @@ export default function ObjectControlPage() {
               type="button"
               onClick={openPeriodReport}
               disabled={!periodFrom || !periodTo}
-              className={btnPrimaryCls}
+              className={btnSoftPrimaryCls}
             >
               Сводный
             </button>
