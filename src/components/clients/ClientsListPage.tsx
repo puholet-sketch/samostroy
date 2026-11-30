@@ -262,7 +262,12 @@ export default function ClientsListPage() {
                       </Link>
                     </td>
                     <td className={`whitespace-nowrap ${registryTdCls}`}>
-                      <PhoneActions phone={c.mobile} stopPropagation size="sm" />
+                      <PhoneActions
+                        phone={c.mobile}
+                        stopPropagation
+                        size="sm"
+                        active={c.messengers}
+                      />
                     </td>
                     <td className={`whitespace-nowrap text-gray-600 ${registryTdCls}`}>
                       {c.channel || '—'}

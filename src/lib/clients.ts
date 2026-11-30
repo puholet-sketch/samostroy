@@ -19,6 +19,13 @@ export type ClientObject = {
 
 export const CHANNEL_OPTIONS = ['Соцсети', 'Маркетолог', 'Рекомендация', 'Сайт', 'Другое'] as const
 
+/** Каналы мессенджеров, которыми клиент реально пользуется (для подсветки иконок). */
+export type ClientMessengers = {
+  whatsapp?: boolean
+  telegram?: boolean
+  max?: boolean
+}
+
 export type ClientCard = {
   id: string
   fizurlico: ClientPersonType
@@ -41,6 +48,11 @@ export type ClientCard = {
   objects_note: string
   /** Объекты клиента (адреса / договоры) */
   objects: ClientObject[]
+  /**
+   * Какие мессенджеры клиент использует.
+   * Пусто / все false → иконки muted; true → бренд-цвет в PhoneActions.
+   */
+  messengers: ClientMessengers
   // passport
   dob: string
   pob: string
@@ -91,6 +103,7 @@ export const emptyClient = (partial?: Partial<ClientCard>): ClientCard => ({
   amo_link: '',
   objects_note: '',
   objects: [],
+  messengers: {},
   dob: '',
   pob: '',
   type_passport: 'РФ',
@@ -200,10 +213,14 @@ function normalizeList(list: ClientCard[]): ClientCard[] {
     void _d
     const base = { ...emptyClient({ id: rest.id }), ...rest }
     const createdAt = inferClientCreatedAt(base)
+    const messengers: ClientMessengers = {
+      ...(typeof rest.messengers === 'object' && rest.messengers ? rest.messengers : {}),
+    }
     return {
       ...base,
       objects: ensureObjects(base),
       channel: base.channel || base.source || '',
+      messengers,
       createdAt,
       updatedAt: base.updatedAt || createdAt,
       amo_link: base.amo_link || '',

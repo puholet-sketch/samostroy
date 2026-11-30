@@ -81,7 +81,7 @@ export default function ClientCardPage() {
     return (
       <p className="inline-flex max-w-full items-center gap-1.5 text-sm text-gray-500">
         {client.mobile ? (
-          <PhoneActions phone={client.mobile} size="sm" />
+          <PhoneActions phone={client.mobile} size="sm" active={client.messengers} />
         ) : (
           <span className="text-gray-400">нет телефона</span>
         )}
@@ -265,6 +265,43 @@ export default function ClientCardPage() {
                 value={client.mobile2}
                 onChange={(e) => patch({ mobile2: formatRuPhone(e.target.value) })}
               />
+            </Field>
+            <Field label="Мессенджеры" className="col-span-2 xl:col-span-2">
+              <div className="flex flex-wrap gap-x-3 gap-y-1.5 pt-1">
+                {(
+                  [
+                    { key: 'whatsapp' as const, label: 'WhatsApp' },
+                    { key: 'telegram' as const, label: 'Telegram' },
+                    { key: 'max' as const, label: 'MAX' },
+                  ] as const
+                ).map(({ key, label }) => {
+                  const on = Boolean(client.messengers?.[key])
+                  return (
+                    <label
+                      key={key}
+                      className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-gray-800"
+                    >
+                      <input
+                        type="checkbox"
+                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        checked={on}
+                        onChange={(e) =>
+                          patch({
+                            messengers: {
+                              ...client.messengers,
+                              [key]: e.target.checked,
+                            },
+                          })
+                        }
+                      />
+                      {label}
+                    </label>
+                  )
+                })}
+              </div>
+              <p className="mt-1 text-[11px] leading-snug text-gray-400">
+                Отметьте, чем клиент реально пользуется — иконки в списке и Контроле подсветятся.
+              </p>
             </Field>
             <Field label="Город">
               <input className={inputCls} value={client.city} onChange={(e) => patch({ city: e.target.value })} />

@@ -282,7 +282,7 @@ function ControlClientPickerModal({
                     <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-emerald-800">
                       {workCount} об.
                     </span>
-                    <PhoneActions phone={c.mobile} showNumber size="sm" />
+                    <PhoneActions phone={c.mobile} showNumber size="sm" active={c.messengers} />
                   </button>
                 </li>
               )
@@ -659,24 +659,28 @@ export default function ObjectControlPage() {
 
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <div className="flex min-w-0 flex-1 items-stretch overflow-hidden rounded-md border border-gray-300 bg-white shadow-sm focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 sm:max-w-md">
-              <label className="flex min-w-0 flex-1 flex-col gap-0.5 border-r border-gray-200 px-2.5 py-1.5">
-                <span className="text-[10px] font-medium uppercase tracking-wide text-gray-500">
-                  С
-                </span>
+              <label
+                className="flex min-w-0 flex-1 items-center border-r border-gray-200 px-2.5 py-1.5"
+                title="Дата начала"
+              >
                 <input
                   type="date"
+                  title="Дата начала"
+                  aria-label="Дата начала"
                   className="w-full min-w-0 border-0 bg-transparent p-0 text-sm tabular-nums text-gray-900 outline-none"
                   value={periodFrom}
                   max={todayIso()}
                   onChange={(e) => setPeriodFrom(e.target.value)}
                 />
               </label>
-              <label className="flex min-w-0 flex-1 flex-col gap-0.5 px-2.5 py-1.5">
-                <span className="text-[10px] font-medium uppercase tracking-wide text-gray-500">
-                  По
-                </span>
+              <label
+                className="flex min-w-0 flex-1 items-center px-2.5 py-1.5"
+                title="Дата окончания"
+              >
                 <input
                   type="date"
+                  title="Дата окончания"
+                  aria-label="Дата окончания"
                   className="w-full min-w-0 border-0 bg-transparent p-0 text-sm tabular-nums text-gray-900 outline-none"
                   value={periodTo}
                   max={todayIso()}
@@ -746,21 +750,28 @@ export default function ObjectControlPage() {
         </div>
 
         {client ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-gray-900">
-                {client.name || 'Без имени'}
-              </p>
-              {client.mobile ? (
-                <div className="mt-0.5">
-                  <PhoneActions phone={client.mobile} showNumber size="sm" />
-                </div>
-              ) : null}
-            </div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="min-w-0 truncate text-sm font-semibold text-gray-900">
+              {client.name || 'Без имени'}
+            </p>
+            {client.mobile ? (
+              <>
+                <span className="hidden text-gray-300 sm:inline" aria-hidden>
+                  ·
+                </span>
+                <PhoneActions
+                  phone={client.mobile}
+                  showNumber
+                  size="sm"
+                  active={client.messengers}
+                  className="min-w-0"
+                />
+              </>
+            ) : null}
             <button
               type="button"
               onClick={() => setClientPickerOpen(true)}
-              className="inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
+              className="ml-auto inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
             >
               Изменить
             </button>

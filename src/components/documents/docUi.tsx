@@ -180,7 +180,12 @@ export function ClientObjectPicker({
                       >
                         {c.name || 'Без имени'}
                       </button>
-                      <PhoneActions phone={c.mobile} showNumber size="sm" />
+                      <PhoneActions
+                        phone={c.mobile}
+                        showNumber
+                        size="sm"
+                        active={c.messengers}
+                      />
                     </li>
                   ))}
                 </ul>

@@ -1,10 +1,13 @@
 import { RiPhoneFill } from '@remixicon/react'
+import type { ClientMessengers } from '../../lib/clients'
 import { maxHref, telegramHref, telHref, whatsappHref } from '../../lib/phoneActions'
 
 const btnMd =
   'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-gray-100'
 const btnSm =
   'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-gray-100'
+
+const mutedCls = 'text-gray-300 hover:bg-gray-50 hover:text-gray-400'
 
 function WaIcon({ className }: { className?: string }) {
   return (
@@ -36,6 +39,12 @@ type Props = {
   showNumber?: boolean
   stopPropagation?: boolean
   size?: 'sm' | 'md'
+  /**
+   * Какие мессенджеры клиент использует.
+   * true → бренд-цвет; иначе muted. Звонок (tel) всегда активен.
+   * Без флагов — все мессенджеры muted (не угадываем).
+   */
+  active?: ClientMessengers
 }
 
 /** Телефон + звонок + MAX / WhatsApp / Telegram */
@@ -45,6 +54,7 @@ export function PhoneActions({
   showNumber = true,
   stopPropagation = false,
   size = 'md',
+  active,
 }: Props) {
   if (!phone.trim()) return showNumber ? <span className="text-gray-400">—</span> : null
 
@@ -58,6 +68,10 @@ export function PhoneActions({
   const stop = (e: React.MouseEvent) => {
     if (stopPropagation) e.stopPropagation()
   }
+
+  const maxOn = Boolean(active?.max)
+  const waOn = Boolean(active?.whatsapp)
+  const tgOn = Boolean(active?.telegram)
 
   return (
     <span className={`inline-flex shrink-0 items-center gap-0.5 ${className}`}>
@@ -77,9 +91,10 @@ export function PhoneActions({
           href={max}
           target="_blank"
           rel="noopener noreferrer"
-          title="MAX"
+          title={maxOn ? 'MAX · использует' : 'MAX · не отмечен'}
           aria-label={`MAX ${phone}`}
-          className={`${btn} text-violet-600 hover:bg-violet-50`}
+          aria-pressed={maxOn}
+          className={`${btn} ${maxOn ? 'text-violet-600 hover:bg-violet-50' : mutedCls}`}
           onClick={stop}
         >
           <MaxIcon className={icon} />
@@ -90,9 +105,10 @@ export function PhoneActions({
           href={wa}
           target="_blank"
           rel="noopener noreferrer"
-          title="WhatsApp"
+          title={waOn ? 'WhatsApp · использует' : 'WhatsApp · не отмечен'}
           aria-label={`WhatsApp ${phone}`}
-          className={`${btn} text-emerald-600 hover:bg-emerald-50`}
+          aria-pressed={waOn}
+          className={`${btn} ${waOn ? 'text-emerald-600 hover:bg-emerald-50' : mutedCls}`}
           onClick={stop}
         >
           <WaIcon className={icon} />
@@ -103,9 +119,10 @@ export function PhoneActions({
           href={tg}
           target="_blank"
           rel="noopener noreferrer"
-          title="Telegram"
+          title={tgOn ? 'Telegram · использует' : 'Telegram · не отмечен'}
           aria-label={`Telegram ${phone}`}
-          className={`${btn} text-sky-600 hover:bg-sky-50`}
+          aria-pressed={tgOn}
+          className={`${btn} ${tgOn ? 'text-sky-600 hover:bg-sky-50' : mutedCls}`}
           onClick={stop}
         >
           <TgIcon className={icon} />
