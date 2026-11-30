@@ -1,14 +1,14 @@
 {
   "v": 4,
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "status": "active",
-  "goal": "Client card header delete gutter + deploy bs",
-  "next": "Commit/push/deploy 2026-11-30-bs",
+  "goal": "Control carousel repair filter + legend + Object label deploy bt",
+  "next": "Commit + push master + GITHUB_PAGES build + gh-pages + CDN",
   "blockers": [],
   "hot_files": [
-    "src/components/clients/ClientCardPage.tsx",
+    "src/components/control/ObjectControlPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-11-30-bs.md",
+    "data/releases/2026-12-01-bt.md",
     "src/lib/buildStamp.ts"
   ]
 }

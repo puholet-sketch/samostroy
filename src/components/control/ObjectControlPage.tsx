@@ -72,6 +72,56 @@ function repairContractDocDate(
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : undefined
 }
 
+/**
+ * Объект «в работе» на живом ремонте: inWork + связь с договором ремонта
+ * (issued kind=repair, dogovor_otdelka, либо № объекта = ремонтный, не design-only).
+ */
+function objectInWorkUnderRepair(client: ClientCard, object: ClientObject): boolean {
+  if (!object.inWork) return false
+
+  const byObject = listIssuedDocs({
+    kind: 'repair',
+    clientId: client.id,
+    objectId: object.id,
+  })
+  if (byObject.length > 0) return true
+
+  const cn = normalizeContractNum(object.contractNumber || '')
+  if (cn) {
+    const byClient = listIssuedDocs({ kind: 'repair', clientId: client.id })
+    if (byClient.some((d) => normalizeContractNum(d.contractNumber || '') === cn)) {
+      return true
+    }
+  }
+
+  const otdRaw = (client.dogovor_otdelka || '').trim()
+  const otd = normalizeContractNum(otdRaw)
+  const des = normalizeContractNum(client.dogovor_design || '')
+
+  // Только дизайн на карточке / на объекте — не в карусель Контроля
+  if (cn && des && cn === des && (!otd || cn !== otd)) return false
+
+  if (otd) {
+    if (!cn || cn === otd) return true
+    if (des && cn === des) return false
+    return true
+  }
+
+  return false
+}
+
+function clientHasRepairInWork(client: ClientCard): boolean {
+  return (client.objects ?? []).some((o) => objectInWorkUnderRepair(client, o))
+}
+
+function repairInWorkObjects(client: ClientCard): ClientObject[] {
+  return (client.objects ?? []).filter((o) => objectInWorkUnderRepair(client, o))
+}
+
+/** Размер ячейки дня (lg: 2 месяца) — легенда зеркалит тот же footprint. */
+const dayCellLgSizeCls =
+  'h-10 w-10 sm:h-9 sm:w-9 rounded text-[9px] leading-tight sm:text-[10px] font-semibold tabular-nums'
+
 /** Дата договора: docDate ремонта, иначе startDate объекта. */
 function objectContractDateIso(o: ClientObject, clientId?: string): string | undefined {
   if (clientId) {
@@ -356,7 +406,7 @@ function ControlClientPickerModal({
             <li className="px-4 py-6 text-center text-sm text-gray-500">{emptyMessage}</li>
           ) : (
             filtered.map((c) => {
-              const workCount = (c.objects ?? []).filter((o) => o.inWork).length
+              const workCount = repairInWorkObjects(c).length
               const selected = selectedId === c.id
               return (
                 <li key={c.id}>
@@ -377,7 +427,7 @@ function ControlClientPickerModal({
                         <span className="ml-2 text-[11px] font-normal text-blue-700">текущий</span>
                       ) : null}
                     </span>
-                    <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-emerald-800">
+                    <span className="shrink-0 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-emerald-700">
                       {workCount} об.
                     </span>
                     <PhoneActions phone={c.mobile} showNumber size="sm" active={c.messengers} />
@@ -548,9 +598,9 @@ export default function ObjectControlPage() {
     setPeriodTo(next.to > today ? today : next.to)
   }
 
-  /** Клиенты с ≥1 объектом «в работе»; у прораба — только свои по `prorab`. */
+  /** Клиенты с ≥1 объектом «в работе» по договору ремонта; у прораба — только свои. */
   const inWorkClients = useMemo(() => {
-    const base = clients.filter((c) => (c.objects ?? []).some((o) => o.inWork))
+    const base = clients.filter(clientHasRepairInWork)
     if (!isForeman) return base
     return base.filter((c) => clientMatchesForeman(c, user))
   }, [clients, isForeman, user])
@@ -558,8 +608,8 @@ export default function ObjectControlPage() {
   function clientPickerEmptyMessage(): string {
     if (inWorkClients.length === 0) {
       return isForeman
-        ? 'Нет объектов, закреплённых за вами (поле «Прораб» у клиента)'
-        : 'Нет клиентов с объектами «в работе»'
+        ? 'Нет объектов ремонта, закреплённых за вами (поле «Прораб» у клиента)'
+        : 'Нет клиентов с объектами ремонта «в работе»'
     }
     return 'Ничего не найдено'
   }
@@ -572,7 +622,7 @@ export default function ObjectControlPage() {
   }, [inWorkClients, clientId])
 
   const inWorkObjects: ClientObject[] = useMemo(
-    () => (client?.objects ?? []).filter((o) => o.inWork),
+    () => (client ? repairInWorkObjects(client) : []),
     [client],
   )
 
@@ -631,12 +681,20 @@ export default function ObjectControlPage() {
     }
   }, [client?.id, inWorkObjects, objectId])
 
-  /** Если сохранённый клиент пропал из области видимости прораба — сбросить. */
+  /** Вне фильтра (ремонт / прораб) — взять первого подходящего или очистить. */
   useEffect(() => {
-    if (!clientId) return
-    if (!inWorkClients.some((c) => c.id === clientId)) {
-      setClientId('')
-      setObjectId('')
+    if (inWorkClients.length === 0) {
+      if (clientId) {
+        setClientId('')
+        setObjectId('')
+      }
+      return
+    }
+    if (!clientId || !inWorkClients.some((c) => c.id === clientId)) {
+      const first = inWorkClients[0]
+      setClientId(first.id)
+      const firstObj = repairInWorkObjects(first)[0]
+      setObjectId(firstObj?.id ?? '')
     }
   }, [clientId, inWorkClients])
 
@@ -650,7 +708,7 @@ export default function ObjectControlPage() {
 
   function pickClient(c: ClientCard) {
     setClientId(c.id)
-    const firstInWork = (c.objects ?? []).find((o) => o.inWork) ?? c.objects[0]
+    const firstInWork = repairInWorkObjects(c)[0] ?? c.objects[0]
     setObjectId(firstInWork?.id ?? '')
   }
 
@@ -856,8 +914,6 @@ export default function ObjectControlPage() {
             {inWorkClients.length > 0 && client ? (
               <span className="ml-1 font-normal tabular-nums text-gray-400">
                 · {clientSlideIndex + 1}/{inWorkClients.length}
-                {' · '}
-                объекты: {inWorkObjects.length}
               </span>
             ) : null}
             {isForeman ? (
@@ -914,6 +970,12 @@ export default function ObjectControlPage() {
                     />
                   </>
                 ) : null}
+                <span
+                  className="shrink-0 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-emerald-700"
+                  title="Объекты ремонта «в работе»"
+                >
+                  объекты: {inWorkObjects.length}
+                </span>
                 <button
                   type="button"
                   onClick={() => setClientPickerOpen(true)}
@@ -971,11 +1033,11 @@ export default function ObjectControlPage() {
               className={`min-w-0 max-w-full truncate ${panelLabelCls}`}
               title={
                 focusedContractMeta
-                  ? `${focusedObjectLabel} · ${focusedContractMeta}`
-                  : focusedObjectLabel
+                  ? `Объект · ${focusedObjectLabel} · ${focusedContractMeta}`
+                  : `Объект · ${focusedObjectLabel}`
               }
             >
-              {focusedObjectLabel}
+              Объект · {focusedObjectLabel}
               {focusedContractMeta ? (
                 <span className="ml-1 font-normal text-gray-500">
                   · {focusedContractMeta}
@@ -1027,14 +1089,20 @@ export default function ObjectControlPage() {
                     <RiArrowRightSLine className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="flex flex-wrap gap-1 text-[10px]">
-                  <span className="rounded-md bg-rose-100 px-1.5 py-0.5 font-medium text-rose-700">
+                <div className="flex flex-wrap items-center gap-1" aria-label="Легенда календаря">
+                  <span
+                    className={`inline-flex items-center justify-center border border-rose-200 bg-rose-50 text-center text-rose-800 ${dayCellLgSizeCls}`}
+                  >
                     нет
                   </span>
-                  <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-700">
+                  <span
+                    className={`inline-flex items-center justify-center border border-emerald-200 bg-emerald-50 text-center text-emerald-800 ${dayCellLgSizeCls}`}
+                  >
                     есть
                   </span>
-                  <span className="rounded-md bg-gray-100 px-1.5 py-0.5 font-medium text-gray-600">
+                  <span
+                    className={`inline-flex items-center justify-center border border-transparent bg-gray-100 text-center text-gray-400 ${dayCellLgSizeCls}`}
+                  >
                     будущее
                   </span>
                 </div>
@@ -1047,9 +1115,9 @@ export default function ObjectControlPage() {
             {inWorkObjects.length === 0 ? (
               <div
                 className={`${btnSecondaryCls} max-w-[min(100%,20rem)] shrink-0 cursor-default truncate border-dashed text-left text-gray-400`}
-                title="Нет объектов «в работе»"
+                title="Нет объектов ремонта «в работе»"
               >
-                Нет объектов «в работе»
+                Нет объектов ремонта «в работе»
                 <Link
                   to={`/clients/${client.id}/main`}
                   className="ml-1 font-medium text-sky-700 hover:underline"
