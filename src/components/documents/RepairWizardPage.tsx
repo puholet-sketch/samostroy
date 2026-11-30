@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   agreeCalcVersion,
   applyVersionToTransfer,
+  bufferMatchesVersion,
   deleteCalcVersion,
   getCalcVersion,
   listCalcVersions,
@@ -70,9 +71,14 @@ export default function RepairWizardPage() {
   const [tzDocId, setTzDocId] = useState('')
   const [smetaDocId, setSmetaDocId] = useState('')
   const [importedSmetaHint, setImportedSmetaHint] = useState('')
-  const [calcTotal, setCalcTotal] = useState(() => {
+  const [calcSnap, setCalcSnap] = useState(() => {
     const t = loadCalcTransfer()
-    return { total: t.total, discountPct: t.discountPct }
+    return {
+      total: t.total,
+      baseTotal: t.baseTotal,
+      discountPct: t.discountPct,
+      lines: t.lines,
+    }
   })
   const [calcEpoch, setCalcEpoch] = useState(0)
 
@@ -187,9 +193,13 @@ export default function RepairWizardPage() {
     if (cur !== want) setSearchParams(next, { replace: true })
   }, [picker.clientId, picker.objectId, editDocId, step])
 
-  const transfer = useMemo(() => loadCalcTransfer(), [step, msg])
   const activeVersion = versions.find((v) => v.id === versionId)
   const agreed = versions.find((v) => v.agreed)
+  const issueVersion =
+    (activeVersion?.agreed ? activeVersion : undefined) ?? agreed ?? null
+  const bufferDiverges = Boolean(
+    issueVersion && !bufferMatchesVersion(calcSnap, issueVersion),
+  )
   const editing = Boolean(editDocId && lockedNumber)
 
   function refreshVersions() {
@@ -237,7 +247,12 @@ export default function RepairWizardPage() {
     applyVersionToTransfer(v)
     hydrateCalculatorFromLines(v.lines, v.discountPct)
     setVersionId(v.id)
-    setCalcTotal({ total: v.total, discountPct: v.discountPct })
+    setCalcSnap({
+      total: v.total,
+      baseTotal: v.baseTotal,
+      discountPct: v.discountPct,
+      lines: v.lines,
+    })
     setCalcEpoch((n) => n + 1)
     setMsg(`В буфер загружена «${v.label}» — правьте объёмы ниже`)
   }
@@ -272,9 +287,15 @@ export default function RepairWizardPage() {
       setMsg('Выберите клиента и объект')
       return
     }
-    const ver = versions.find((v) => v.id === versionId) || agreed
+    const ver = issueVersion
     if (!ver || !ver.agreed) {
       setMsg('Нужна согласованная версия сметы')
+      return
+    }
+    if (!bufferMatchesVersion(calcSnap, ver)) {
+      setMsg(
+        'Буфер отличается от согласованной версии — вернитесь к смете, сохраните и снова пометьте согласованной',
+      )
       return
     }
     if (!plannedStart) {
@@ -461,12 +482,12 @@ export default function RepairWizardPage() {
           {step === 2 ? (
             <div className="min-w-0 text-sm text-gray-600">
               <span className="text-xs text-gray-500">
-                {calcTotal.discountPct > 0
-                  ? `Итого (−${calcTotal.discountPct}%)`
+                {calcSnap.discountPct > 0
+                  ? `Итого (−${calcSnap.discountPct}%)`
                   : 'Итого по смете'}
               </span>{' '}
               <span className="font-medium tabular-nums text-gray-800">
-                {formatMoney(calcTotal.total)} ₽
+                {formatMoney(calcSnap.total)} ₽
               </span>
             </div>
           ) : (
@@ -502,7 +523,14 @@ export default function RepairWizardPage() {
             {step === 2 && (
               <button
                 type="button"
-                disabled={!agreed && !(activeVersion?.agreed)}
+                disabled={!issueVersion || bufferDiverges}
+                title={
+                  bufferDiverges
+                    ? 'Буфер отличается от согласованной версии — сохраните и снова пометьте согласованной'
+                    : !issueVersion
+                      ? 'Нужна согласованная версия сметы'
+                      : undefined
+                }
                 className={`${btnPrimaryCls} w-full sm:w-auto`}
                 onClick={() => setStep(3)}
               >
@@ -549,10 +577,18 @@ export default function RepairWizardPage() {
           <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
             <p className="text-sm text-gray-600">
               Текущий расчёт в буфере:{' '}
-              <strong>{transfer.lines.length}</strong> строк ·{' '}
-              <strong>{formatMoney(transfer.total)} ₽</strong>. Сохраните версию и
+              <strong>{calcSnap.lines.length}</strong> строк ·{' '}
+              <strong>{formatMoney(calcSnap.total)} ₽</strong>. Сохраните версию и
               согласуйте её перед выпуском.
             </p>
+            {bufferDiverges && issueVersion && (
+              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                Буфер ({formatMoney(calcSnap.total)}) ≠ согласованная версия (
+                {formatMoney(issueVersion.total)}) — сохраните и снова пометьте
+                согласованной. Либо «Изменить» у согласованной версии, чтобы загрузить её в
+                буфер.
+              </p>
+            )}
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
                 type="button"
@@ -625,7 +661,12 @@ export default function RepairWizardPage() {
             embedded
             compact
             onChange={(snap) => {
-              setCalcTotal({ total: snap.total, discountPct: snap.discountPct })
+              setCalcSnap({
+                total: snap.total,
+                baseTotal: snap.baseTotal,
+                discountPct: snap.discountPct,
+                lines: snap.lines,
+              })
             }}
           />
         </div>
@@ -664,9 +705,15 @@ export default function RepairWizardPage() {
             <p>
               Смета:{' '}
               <strong>
-                {(activeVersion || agreed)?.label || '—'} ·{' '}
-                {formatMoney((activeVersion || agreed)?.total || 0)} ₽
+                {issueVersion?.label || '—'} · {formatMoney(issueVersion?.total || 0)} ₽
               </strong>
+            </p>
+            <p className="mt-1 text-xs text-gray-600">
+              Из согласованной версии, не из буфера калькулятора
+              {bufferDiverges
+                ? ` · буфер сейчас ${formatMoney(calcSnap.total)} ₽ — вернитесь на шаг «Смета» и согласуйте заново`
+                : ''}
+              .
             </p>
             <p className="mt-1 text-xs text-gray-500">
               {editing

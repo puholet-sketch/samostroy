@@ -3,7 +3,7 @@
   "updated": "2026-11-30",
   "status": "active",
   "goal": "Deploy 2026-11-30-bd calc versions edit/delete",
-  "next": "Hard-refresh repair/smeta versions list after CDN; verify edit loads buffer and delete clears agreed",
+  "next": "CDN live (index-DECe6CRK.js); hard-refresh repair/smeta and verify Изменить/Удалить",
   "blockers": [],
   "hot_files": [
     "src/components/documents/RepairWizardPage.tsx",

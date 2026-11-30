@@ -155,3 +155,42 @@ export function applyVersionToTransfer(v: CalcVersion): void {
     updatedAt: new Date().toISOString(),
   })
 }
+
+function roundMoney(n: number): number {
+  return Math.round((Number(n) || 0) * 100) / 100
+}
+
+/** Стабильный отпечаток состава сметы (итог + скидка + строки). */
+export function calcContentFingerprint(snap: {
+  discountPct: number
+  baseTotal: number
+  total: number
+  lines: CalcSmetaLine[]
+}): string {
+  const linesKey = (snap.lines || [])
+    .map(
+      (l) =>
+        `${l.name}\t${l.unit}\t${Number(l.qty) || 0}\t${Number(l.price) || 0}\t${l.section ?? ''}`,
+    )
+    .join('\n')
+  return [
+    roundMoney(snap.discountPct),
+    roundMoney(snap.baseTotal),
+    roundMoney(snap.total),
+    snap.lines?.length ?? 0,
+    linesKey,
+  ].join('|')
+}
+
+/** Буфер совпадает с версией (для выпуска / «Далее»). */
+export function bufferMatchesVersion(
+  buffer: {
+    discountPct: number
+    baseTotal: number
+    total: number
+    lines: CalcSmetaLine[]
+  },
+  version: CalcVersion,
+): boolean {
+  return calcContentFingerprint(buffer) === calcContentFingerprint(version)
+}
