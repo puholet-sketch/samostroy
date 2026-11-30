@@ -2,8 +2,8 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Control chips height + Petrov contract objects + count + deploy bq",
-  "next": "Deploy 2026-11-30-bq: commit → Pages → CDN",
+  "goal": "Control chips height + Petrov + object count",
+  "next": "Done: 2026-11-30-bq on CDN (verify)",
   "blockers": [],
   "hot_files": [
     "src/components/control/ObjectControlPage.tsx",

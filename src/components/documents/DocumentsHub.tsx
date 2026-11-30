@@ -30,14 +30,18 @@ const TILES: {
   },
 ]
 
+/** AppShell header h-14 + main py-4 top/bottom — same as ClientsListPage. */
+const VIEWPORT_FILL =
+  'flex h-[calc(100dvh-3.5rem-2rem)] max-h-[calc(100dvh-3.5rem-2rem)] flex-col overflow-hidden'
+
 export default function DocumentsHub() {
   useEffect(() => {
     document.title = 'Договоры — СамоСтрой'
   }, [])
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+    <div className={`${VIEWPORT_FILL} gap-4`}>
+      <div className="grid shrink-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {TILES.map((t) => (
           <Link
             key={t.to}

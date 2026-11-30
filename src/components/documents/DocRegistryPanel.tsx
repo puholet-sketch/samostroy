@@ -54,10 +54,6 @@ const HIDDEN_KIND_PARAMS = new Set(['tz', 'furniture'])
 const DOCS_STORAGE_KEY = 'samostroy:issued_docs_v1'
 const CLIENTS_STORAGE_KEY = 'samostroy:client_cards_v4'
 
-/** ~4 data rows + header (py-2 cells) without feeling cramped. */
-const REGISTRY_TABLE_VIEWPORT =
-  'min-h-[13.5rem] max-h-[13.5rem] overflow-auto'
-
 /** Full contracts registry: filters + table. Row → modal card. */
 export default function DocRegistryPanel() {
   const [params, setParams] = useSearchParams()
@@ -164,10 +160,24 @@ export default function DocRegistryPanel() {
     }
   }
 
+  const tableHead = (
+    <thead className={`sticky top-0 z-10 ${registryTheadCls}`}>
+      <tr>
+        <th className={registryThCls}>Тип</th>
+        <th className={registryThCls}>№</th>
+        <th className={registryThCls}>Клиент</th>
+        <th className={`hidden md:table-cell ${registryThCls}`}>Объект</th>
+        <th className={registryThCls}>Статус</th>
+        <th className={`hidden sm:table-cell ${registryThCls}`}>Сумма</th>
+        <th className={registryThCls}>Действия</th>
+      </tr>
+    </thead>
+  )
+
   return (
-    <section className="space-y-3">
+    <section className="flex min-h-0 flex-1 flex-col gap-3">
       {/* Kind filters — full-width ClientCard-style tab strip */}
-      <div className="flex w-full gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5">
+      <div className="flex w-full shrink-0 gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5">
         {KINDS.map((k) => (
           <button
             key={k.id || 'all'}
@@ -180,7 +190,7 @@ export default function DocRegistryPanel() {
         ))}
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
+      <div className="shrink-0 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
         <div className="grid gap-2 sm:grid-cols-3">
           <Field label="Поиск">
             <input
@@ -226,121 +236,112 @@ export default function DocRegistryPanel() {
       </div>
 
       {err && (
-        <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p className="shrink-0 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           {err}
         </p>
       )}
 
-      <div
-        className={`rounded-lg border border-gray-200 bg-white shadow-sm ${REGISTRY_TABLE_VIEWPORT}`}
-      >
-        <table className={registryTableCls}>
-          <thead className={`sticky top-0 z-10 ${registryTheadCls}`}>
-            <tr>
-              <th className={registryThCls}>Тип</th>
-              <th className={registryThCls}>№</th>
-              <th className={registryThCls}>Клиент</th>
-              <th className={`hidden md:table-cell ${registryThCls}`}>Объект</th>
-              <th className={registryThCls}>Статус</th>
-              <th className={`hidden sm:table-cell ${registryThCls}`}>Сумма</th>
-              <th className={registryThCls}>Действия</th>
-            </tr>
-          </thead>
-          <tbody className={registryTbodyCls}>
-            {docs.length === 0 ? (
-              <tr>
-                <td colSpan={7} className={`${registryTdCls} py-6 text-center text-gray-500`}>
-                  Нет записей — выпустите первый договор из плитки выше.
-                </td>
-              </tr>
-            ) : (
-              docs.map((d) => {
-                const c = clients.find((x) => x.id === d.clientId)
-                const href = wizardHrefForDoc(d)
-                const dirty = isDocDirtyVsIssued(d)
-                return (
-                  <tr
-                    key={d.id}
-                    className={registryRowCls}
-                    onClick={() => openCard(d)}
-                  >
-                    <td className={`${registryTdCls} font-medium text-gray-900`}>
-                      {kindLabel(d.kind)}
-                      {isStandaloneSmeta(d) && (
-                        <span className="mt-0.5 block text-[10px] font-normal text-gray-500">
-                          без договора
-                        </span>
-                      )}
-                    </td>
-                    <td className={`${registryTdCls} text-gray-700`}>
-                      {d.kind === 'act'
-                        ? `этап ${d.actStageNumber ?? '—'}`
-                        : d.contractNumber || '—'}
-                    </td>
-                    <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
-                      {c ? (
-                        <Link to={`/clients/${c.id}/docs`} className={registryLinkCls}>
-                          {c.name}
-                        </Link>
-                      ) : isStandaloneSmeta(d) ? (
-                        <span className="text-gray-400">—</span>
-                      ) : (
-                        d.clientId
-                      )}
-                    </td>
-                    <td
-                      className={`hidden max-w-[14rem] truncate text-gray-600 md:table-cell ${registryTdCls}`}
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+        {docs.length === 0 ? (
+          <>
+            <table className={`shrink-0 ${registryTableCls}`}>{tableHead}</table>
+            <div className="flex min-h-0 flex-1 items-center justify-center px-3 py-6 text-center text-sm text-gray-500">
+              Нет записей — выпустите первый договор из плитки выше.
+            </div>
+          </>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-auto">
+            <table className={registryTableCls}>
+              {tableHead}
+              <tbody className={registryTbodyCls}>
+                {docs.map((d) => {
+                  const c = clients.find((x) => x.id === d.clientId)
+                  const href = wizardHrefForDoc(d)
+                  const dirty = isDocDirtyVsIssued(d)
+                  return (
+                    <tr
+                      key={d.id}
+                      className={registryRowCls}
+                      onClick={() => openCard(d)}
                     >
-                      {d.objectAddress || '—'}
-                    </td>
-                    <td className={registryTdCls}>
-                      <span className={registryBadgeCls}>{statusLabel(d.status)}</span>
-                      {dirty && (
-                        <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">
-                          изм.
-                        </span>
-                      )}
-                    </td>
-                    <td className={`hidden text-gray-700 sm:table-cell ${registryTdCls}`}>
-                      {d.total != null
-                        ? `${d.total.toLocaleString('ru-RU')} ₽`
-                        : '—'}
-                    </td>
-                    <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
-                      <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-0.5">
-                        <button
-                          type="button"
-                          className={registryActionLinkCls}
-                          onClick={() => openCard(d)}
-                        >
-                          Открыть
-                        </button>
-                        {d.kind !== 'furniture' && (
+                      <td className={`${registryTdCls} font-medium text-gray-900`}>
+                        {kindLabel(d.kind)}
+                        {isStandaloneSmeta(d) && (
+                          <span className="mt-0.5 block text-[10px] font-normal text-gray-500">
+                            без договора
+                          </span>
+                        )}
+                      </td>
+                      <td className={`${registryTdCls} text-gray-700`}>
+                        {d.kind === 'act'
+                          ? `этап ${d.actStageNumber ?? '—'}`
+                          : d.contractNumber || '—'}
+                      </td>
+                      <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
+                        {c ? (
+                          <Link to={`/clients/${c.id}/docs`} className={registryLinkCls}>
+                            {c.name}
+                          </Link>
+                        ) : isStandaloneSmeta(d) ? (
+                          <span className="text-gray-400">—</span>
+                        ) : (
+                          d.clientId
+                        )}
+                      </td>
+                      <td
+                        className={`hidden max-w-[14rem] truncate text-gray-600 md:table-cell ${registryTdCls}`}
+                      >
+                        {d.objectAddress || '—'}
+                      </td>
+                      <td className={registryTdCls}>
+                        <span className={registryBadgeCls}>{statusLabel(d.status)}</span>
+                        {dirty && (
+                          <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">
+                            изм.
+                          </span>
+                        )}
+                      </td>
+                      <td className={`hidden text-gray-700 sm:table-cell ${registryTdCls}`}>
+                        {d.total != null
+                          ? `${d.total.toLocaleString('ru-RU')} ₽`
+                          : '—'}
+                      </td>
+                      <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
+                        <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-0.5">
                           <button
                             type="button"
-                            disabled={busyId === d.id}
-                            className={`${registryActionLinkCls} disabled:opacity-40`}
-                            onClick={(e) => void downloadPdf(d, e)}
+                            className={registryActionLinkCls}
+                            onClick={() => openCard(d)}
                           >
-                            {busyId === d.id ? 'PDF…' : 'Скачать'}
+                            Открыть
                           </button>
-                        )}
-                        {href && d.kind !== 'furniture' && (
-                          <Link
-                            to={href}
-                            className={`hidden sm:inline ${registryActionMutedCls}`}
-                          >
-                            Изменить
-                          </Link>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })
-            )}
-          </tbody>
-        </table>
+                          {d.kind !== 'furniture' && (
+                            <button
+                              type="button"
+                              disabled={busyId === d.id}
+                              className={`${registryActionLinkCls} disabled:opacity-40`}
+                              onClick={(e) => void downloadPdf(d, e)}
+                            >
+                              {busyId === d.id ? 'PDF…' : 'Скачать'}
+                            </button>
+                          )}
+                          {href && d.kind !== 'furniture' && (
+                            <Link
+                              to={href}
+                              className={`hidden sm:inline ${registryActionMutedCls}`}
+                            >
+                              Изменить
+                            </Link>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {cardDocId && (
