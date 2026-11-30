@@ -53,6 +53,11 @@ export function filterChipCls(active: boolean): string {
   }`
 }
 
+/** Wizard step tabs — rectangular h-9 chips (not pills). */
+export function wizardStepCls(active: boolean): string {
+  return filterChipCls(active)
+}
+
 /** Shared registry table chrome (Документы / Клиенты). */
 export const registryTableCls = 'min-w-full text-left text-sm'
 export const registryTheadCls = 'bg-gray-50 text-[11px] uppercase text-gray-500'

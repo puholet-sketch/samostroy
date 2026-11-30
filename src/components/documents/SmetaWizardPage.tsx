@@ -29,6 +29,7 @@ import {
   btnSuccessSolidCls,
   inputCls,
   todayIso,
+  wizardStepCls,
 } from './docUi'
 
 export default function SmetaWizardPage() {
@@ -289,14 +290,9 @@ export default function SmetaWizardPage() {
         </p>
       )}
 
-      <ol className="flex flex-wrap gap-2 text-xs font-medium text-gray-500">
+      <ol className="flex flex-wrap gap-2 text-sm font-medium">
         {['Адрес', 'Смета', 'Выпуск', 'Готово'].map((label, i) => (
-          <li
-            key={label}
-            className={`rounded-full px-2.5 py-1 ${
-              step === i + 1 ? 'bg-sky-400 text-white' : 'bg-gray-100'
-            }`}
-          >
+          <li key={label} className={wizardStepCls(step === i + 1)}>
             {i + 1}. {label}
           </li>
         ))}

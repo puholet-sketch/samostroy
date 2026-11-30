@@ -1,5 +1,36 @@
 [
   {
+    "id": "2026-11-30-t",
+    "at": "2026-11-30T17:15:00+03:00",
+    "title": "Мастера · шаги прямоугольные h-9",
+    "items": [
+      {
+        "section": "Договоры",
+        "text": "Шаги мастеров Design / Repair / Smeta: rounded-md h-9 вместо pill (rounded-full)"
+      },
+      {
+        "section": "Договоры",
+        "text": "Общий wizardStepCls = язык filterChipCls: активный sky-400, неактивный серая рамка"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-11-30 · wizard steps rectangular h-9"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-11-30-t",
+        "href": "/updates/2026-11-30-t",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-11-30-s",
     "at": "2026-11-30T17:05:00+03:00",
     "title": "Мастера · чип клиента h-9 pastel",
