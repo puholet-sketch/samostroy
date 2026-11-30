@@ -72,7 +72,7 @@ function Field({
 
 /** Hairline section — denser DocCardModal language, no nested gray cards */
 /** Shared footprint for card chrome: Физлицо / Удалить / + Объект / row Удалить. */
-const cardChromeBtnCls = 'min-w-[5.75rem] shrink-0'
+const cardChromeBtnCls = 'w-[7.5rem] shrink-0'
 
 function Section({
   title,
@@ -85,7 +85,7 @@ function Section({
 }) {
   return (
     <section className="space-y-2">
-      <div className="flex min-h-9 flex-wrap items-center justify-start gap-2 border-b border-gray-100 pb-1">
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-1">
         <h3 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{title}</h3>
         {action}
       </div>
@@ -819,8 +819,8 @@ export default function ClientCardPage() {
                         : ''
                     }`}
                   >
-                    <div className="mb-2 flex min-h-9 flex-wrap items-center justify-start gap-2">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                    <div className="mb-2 flex min-h-9 flex-wrap items-center justify-between gap-2">
+                      <p className="min-w-0 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                         Объект {idx + 1}
                         {o.inWork ? (
                           <span className="ml-2 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-emerald-800">
