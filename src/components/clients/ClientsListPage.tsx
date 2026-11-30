@@ -13,7 +13,7 @@ import {
 } from '../../lib/clients'
 import { telHref } from '../../lib/phoneActions'
 import {
-  btnPrimaryCls,
+  btnSoftPrimaryCls,
   registryLinkCls,
   registryRowCls,
   registryTableCls,
@@ -86,7 +86,7 @@ export default function ClientsListPage() {
       <button
         type="button"
         onClick={addClient}
-        className={btnPrimaryCls}
+        className={btnSoftPrimaryCls}
       >
         + Новый клиент
       </button>
