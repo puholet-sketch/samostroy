@@ -2,7 +2,7 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "ClientCard chrome + readonly contract# · 2026-11-30-aj",
+  "goal": "ClientCard chrome + readonly contract#s · 2026-11-30-aj",
   "next": "Confirm CDN stamp after gh-pages deploy",
   "blockers": [],
   "hot_files": [

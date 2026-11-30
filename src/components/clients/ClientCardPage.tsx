@@ -964,24 +964,42 @@ export default function ClientCardPage() {
               <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
                 <Field label="Договор дизайн">
                   <input
-                    className={inputCls}
-                    value={client.dogovor_design}
-                    onChange={(e) => patch({ dogovor_design: e.target.value })}
+                    className={`${inputCls} cursor-default bg-gray-50 text-gray-700`}
+                    value={client.dogovor_design || ''}
+                    placeholder="—"
+                    readOnly
+                    disabled
+                    title="Появится после выпуска в мастере"
                   />
+                  <span className="mt-0.5 block text-[11px] leading-snug text-gray-400">
+                    Появится после выпуска в мастере
+                  </span>
                 </Field>
                 <Field label="Смета">
                   <input
-                    className={inputCls}
-                    value={client.smeta}
-                    onChange={(e) => patch({ smeta: e.target.value })}
+                    className={`${inputCls} cursor-default bg-gray-50 text-gray-700`}
+                    value={client.smeta || ''}
+                    placeholder="—"
+                    readOnly
+                    disabled
+                    title="Появится после выпуска в мастере"
                   />
+                  <span className="mt-0.5 block text-[11px] leading-snug text-gray-400">
+                    Появится после выпуска в мастере
+                  </span>
                 </Field>
                 <Field label="Договор отделка">
                   <input
-                    className={inputCls}
-                    value={client.dogovor_otdelka}
-                    onChange={(e) => patch({ dogovor_otdelka: e.target.value })}
+                    className={`${inputCls} cursor-default bg-gray-50 text-gray-700`}
+                    value={client.dogovor_otdelka || ''}
+                    placeholder="—"
+                    readOnly
+                    disabled
+                    title="Появится после выпуска в мастере"
                   />
+                  <span className="mt-0.5 block text-[11px] leading-snug text-gray-400">
+                    Появится после выпуска в мастере
+                  </span>
                 </Field>
               </div>
             </Section>
@@ -1022,7 +1040,10 @@ export default function ClientCardPage() {
                           </Link>
                         </div>
                         {docs.length === 0 ? (
-                          <p className="text-xs text-gray-500">Документов пока нет</p>
+                          <p className="text-xs text-gray-500">
+                            Документов пока нет — появятся после выпуска в мастере для этого
+                            объекта
+                          </p>
                         ) : (
                           <ul className="space-y-0.5 text-sm">
                             {docs.map((d) => {
