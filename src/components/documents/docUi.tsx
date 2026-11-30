@@ -190,10 +190,10 @@ export function ClientObjectPicker({
 
   return (
     <div className="space-y-2 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1 space-y-1.5">
           <input
-            className={inputCls}
+            className={inputControlCls}
             placeholder="Поиск клиента…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -208,7 +208,7 @@ export function ClientObjectPicker({
                     <li
                       key={c.id}
                       className={`flex items-center gap-2 px-2 py-1.5 text-sm ${
-                        clientId === c.id ? 'bg-blue-50' : 'hover:bg-blue-50/60'
+                        clientId === c.id ? 'bg-sky-50' : 'hover:bg-sky-50/60'
                       }`}
                     >
                       <button
@@ -232,18 +232,19 @@ export function ClientObjectPicker({
           )}
         </div>
         {client && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-xs">
-            <span className="truncate font-medium text-emerald-900">{client.name}</span>
+          <div className="flex h-9 min-w-0 max-w-full shrink-0 items-center gap-1.5 overflow-hidden rounded-md border border-sky-200 bg-sky-50 px-2.5 text-sm text-gray-900 sm:max-w-[min(100%,22rem)]">
+            <span className="min-w-0 flex-1 truncate font-normal">{client.name}</span>
             <Link
               to={`/clients/${client.id}/docs`}
-              className="font-medium text-blue-700 hover:underline"
+              className="shrink-0 whitespace-nowrap text-sm font-medium text-sky-700 hover:underline"
             >
               Документы КК →
             </Link>
             <button
               type="button"
-              className="text-emerald-800/70 hover:text-emerald-950"
+              className="shrink-0 px-0.5 text-base leading-none text-gray-500 hover:text-gray-800"
               onClick={clearClient}
+              aria-label="Сбросить клиента"
             >
               ×
             </button>
@@ -262,7 +263,7 @@ export function ClientObjectPicker({
             </p>
           ) : (
             <select
-              className={inputCls}
+              className={inputControlCls}
               value={objectId}
               onChange={(e) => setObjectId(e.target.value)}
             >
