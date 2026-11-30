@@ -57,7 +57,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy || loading}
-            className="inline-flex w-full items-center justify-center rounded-md bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+            className="btn-primary w-full"
           >
             {busy ? 'Вход…' : 'Войти'}
           </button>

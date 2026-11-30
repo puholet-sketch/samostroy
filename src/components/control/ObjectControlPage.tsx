@@ -28,6 +28,11 @@ import {
 } from '../../lib/weekRange'
 import { useAuth } from '../../contexts/AuthContext'
 import { usePageHeaderMeta } from '../../contexts/PageHeaderContext'
+import {
+  btnPrimaryCls,
+  btnSecondaryCls,
+  btnSoftPrimaryCls,
+} from '../documents/docUi'
 import { PhoneActions } from '../ui/PhoneActions'
 
 function controlReportPath(token: string, date: string) {
@@ -412,14 +417,14 @@ function ObjectCalendarSlide({
           <button
             type="button"
             onClick={() => void copyLink()}
-            className="inline-flex h-9 items-center justify-center rounded-md border border-blue-200 bg-blue-50 px-2.5 font-semibold text-blue-800 hover:bg-blue-100"
+            className={btnSoftPrimaryCls}
             title="Скопировать ссылку формы для прораба"
           >
             {copied ? 'Скопировано' : 'Ссылка прорабу'}
           </button>
           <Link
             to={controlReportPath(link.token, reportDate)}
-            className="inline-flex h-9 items-center justify-center rounded-md border border-gray-300 bg-white px-2.5 font-medium text-blue-700 shadow-sm hover:bg-gray-50"
+            className={btnSecondaryCls}
           >
             Форма →
           </Link>
@@ -701,7 +706,7 @@ export default function ObjectControlPage() {
               <button
                 type="button"
                 onClick={() => shiftPeriodWeek(-1)}
-                className="inline-flex h-9 items-center justify-center rounded-md border border-gray-300 bg-white px-2.5 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
+                className={btnSecondaryCls}
                 title="Предыдущая неделя сб→пт"
               >
                 ← нед.
@@ -709,7 +714,7 @@ export default function ObjectControlPage() {
               <button
                 type="button"
                 onClick={() => shiftPeriodWeek(1)}
-                className="inline-flex h-9 items-center justify-center rounded-md border border-gray-300 bg-white px-2.5 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
+                className={btnSecondaryCls}
                 title="Следующая неделя сб→пт"
               >
                 нед. →
@@ -718,7 +723,7 @@ export default function ObjectControlPage() {
                 type="button"
                 onClick={openPeriodReport}
                 disabled={!periodFrom || !periodTo}
-                className="inline-flex h-9 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className={btnPrimaryCls}
               >
                 Сводный
               </button>
@@ -726,7 +731,7 @@ export default function ObjectControlPage() {
                 type="button"
                 onClick={openWeeklyPack}
                 disabled={!clientId || !focusedObject}
-                className="inline-flex h-9 items-center justify-center rounded-md border border-indigo-300 bg-indigo-50 px-3 text-sm font-medium text-indigo-900 shadow-sm hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className={btnSoftPrimaryCls}
                 title={
                   !focusedObject
                     ? 'Выберите клиента и объект'
@@ -779,7 +784,7 @@ export default function ObjectControlPage() {
             <button
               type="button"
               onClick={() => setClientPickerOpen(true)}
-              className="ml-auto inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
+              className={`ml-auto shrink-0 ${btnSecondaryCls}`}
             >
               Изменить
             </button>
@@ -788,7 +793,7 @@ export default function ObjectControlPage() {
           <button
             type="button"
             onClick={() => setClientPickerOpen(true)}
-            className="inline-flex h-9 w-full items-center justify-center rounded-md border border-dashed border-blue-300 bg-blue-50/60 px-3 text-sm font-semibold text-blue-900 hover:bg-blue-50 sm:w-auto sm:min-w-[12rem]"
+            className={`${btnSoftPrimaryCls} w-full border-dashed sm:w-auto sm:min-w-[12rem]`}
           >
             Выбрать клиента
           </button>
@@ -962,14 +967,14 @@ export default function ObjectControlPage() {
               type="button"
               onClick={openPeriodReport}
               disabled={!periodFrom || !periodTo}
-              className="inline-flex h-11 items-center justify-center rounded-md bg-blue-600 text-sm font-semibold text-white disabled:opacity-50"
+              className={btnPrimaryCls}
             >
               Сводный
             </button>
             <button
               type="button"
               onClick={openWeeklyPack}
-              className="inline-flex h-11 items-center justify-center rounded-md border border-indigo-300 bg-indigo-50 text-sm font-semibold text-indigo-900"
+              className={btnSoftPrimaryCls}
             >
               История
             </button>

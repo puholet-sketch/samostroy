@@ -18,6 +18,19 @@
   }
 }
 
+/* Legacy btn-* aliases → same pastel h-9 system as docUi btn*Cls */
+@layer components {
+  .btn-primary {
+    @apply inline-flex h-9 items-center justify-center rounded-md bg-sky-400 px-3 text-sm font-medium text-white transition-colors hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-secondary {
+    @apply inline-flex h-9 items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-danger {
+    @apply inline-flex h-9 items-center justify-center rounded-md border border-rose-300 bg-rose-50 px-3 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+}
+
 /* Tremor cards: force light readable surface (no dark bleed) */
 .tremor-Card-root,
 [class*='tremor-Card'] {

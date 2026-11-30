@@ -31,6 +31,10 @@ import {
   ClientObjectPicker,
   Field,
   WizardShell,
+  btnPrimaryCls,
+  btnSecondaryCls,
+  btnSuccessCls,
+  btnSuccessSolidCls,
   inputCls,
   todayIso,
   useClientObjectPicker,
@@ -398,7 +402,7 @@ export default function RepairWizardPage() {
           {step > 1 && step < 4 && (
             <button
               type="button"
-              className="inline-flex h-10 w-full items-center justify-center rounded-md border border-gray-300 px-3 text-sm sm:w-auto"
+              className={`${btnSecondaryCls} w-full sm:w-auto`}
               onClick={() => setStep((s) => s - 1)}
             >
               Назад
@@ -408,7 +412,7 @@ export default function RepairWizardPage() {
             <button
               type="button"
               disabled={!picker.client || !picker.objectId}
-              className="col-span-2 inline-flex h-10 w-full items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white disabled:opacity-40 sm:col-auto sm:w-auto"
+              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
               onClick={() => setStep(2)}
             >
               Далее: смета
@@ -418,7 +422,7 @@ export default function RepairWizardPage() {
             <button
               type="button"
               disabled={!agreed && !(activeVersion?.agreed)}
-              className="col-span-2 inline-flex h-10 w-full items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white disabled:opacity-40 sm:col-auto sm:w-auto"
+              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
               onClick={() => setStep(3)}
             >
               Далее: согласование и выпуск
@@ -428,7 +432,7 @@ export default function RepairWizardPage() {
             <button
               type="button"
               disabled={busy}
-              className="col-span-2 inline-flex h-10 w-full items-center justify-center rounded-md bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40 sm:col-auto sm:w-auto"
+              className={`${btnSuccessSolidCls} col-span-2 w-full sm:col-auto sm:w-auto`}
               onClick={() => void issueContract()}
             >
               {busy
@@ -461,7 +465,7 @@ export default function RepairWizardPage() {
           <li
             key={label}
             className={`rounded-full px-2.5 py-1 ${
-              step === i + 1 ? 'bg-blue-600 text-white' : 'bg-gray-100'
+              step === i + 1 ? 'bg-sky-400 text-white' : 'bg-gray-100'
             }`}
           >
             {i + 1}. {label}
@@ -490,14 +494,14 @@ export default function RepairWizardPage() {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
                 type="button"
-                className="inline-flex h-9 w-full items-center justify-center rounded-md border border-gray-300 px-2.5 text-xs font-medium"
+                className={`${btnSecondaryCls} w-full`}
                 onClick={saveCurrentAsVersion}
               >
                 Сохранить текущий расчёт как версию
               </button>
               <button
                 type="button"
-                className="inline-flex h-9 w-full items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 px-2.5 text-xs font-medium text-emerald-900"
+                className={`${btnSuccessCls} w-full`}
                 onClick={markAgreed}
               >
                 Пометить выбранную согласованной

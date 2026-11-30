@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RiFileCopyLine } from '@remixicon/react'
+import {
+  btnSecondaryCls,
+  btnSoftPrimaryCls,
+  btnSuccessSolidCls,
+  btnWarnCls,
+  filterChipCls,
+} from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
 import {
   executorBriefFor,
@@ -152,7 +159,7 @@ export default function FeedbackInboxPage() {
               type="button"
               disabled={syncing}
               onClick={() => void syncRemote()}
-              className="rounded-md border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              className={btnSecondaryCls}
             >
               {syncing ? '…' : 'Обновить с API'}
             </button>
@@ -174,11 +181,7 @@ export default function FeedbackInboxPage() {
             key={id}
             type="button"
             onClick={() => setFilter(id)}
-            className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-              filter === id
-                ? 'bg-blue-600 text-white'
-                : 'border border-gray-200 text-gray-600 hover:bg-gray-50'
-            }`}
+            className={filterChipCls(filter === id)}
           >
             {label}
           </button>
@@ -283,7 +286,7 @@ export default function FeedbackInboxPage() {
                 {selected.status === 'new' && (
                   <button
                     type="button"
-                    className="rounded-md bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white"
+                    className={btnWarnCls}
                     onClick={() => void setStatus(selected.id, 'in_progress')}
                   >
                     В работу
@@ -292,7 +295,7 @@ export default function FeedbackInboxPage() {
                 {selected.status !== 'done' && (
                   <button
                     type="button"
-                    className="rounded-md bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white"
+                    className={btnSuccessSolidCls}
                     onClick={() => void setStatus(selected.id, 'done')}
                   >
                     Сделано
@@ -301,7 +304,7 @@ export default function FeedbackInboxPage() {
                 {selected.status === 'done' && (
                   <button
                     type="button"
-                    className="rounded-md border border-gray-200 px-2.5 py-1.5 text-xs font-medium"
+                    className={btnSecondaryCls}
                     onClick={() => void setStatus(selected.id, 'new')}
                   >
                     Снова открыть
@@ -310,7 +313,7 @@ export default function FeedbackInboxPage() {
                 {canCopyBrief && (
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700"
+                    className={`${btnSoftPrimaryCls} gap-1`}
                     onClick={() => void copyBrief(selected)}
                   >
                     <RiFileCopyLine className="h-3.5 w-3.5" />

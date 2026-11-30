@@ -22,6 +22,7 @@ import {
   type Role,
   type User,
 } from '../../services/types'
+import { btnDangerCls, btnPrimaryCls, btnSecondaryCls } from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
 
 type SecurityTab = 'accounts' | 'integrations'
@@ -247,11 +248,7 @@ export default function SecurityPage() {
         <div className="grid gap-3 lg:grid-cols-2">
           <Panel className="!p-3 sm:!p-3">
             <div className="mb-2 flex items-center justify-end">
-              <button
-                type="button"
-                onClick={startCreate}
-                className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700"
-              >
+              <button type="button" onClick={startCreate} className={btnPrimaryCls}>
                 Добавить
               </button>
             </div>
@@ -282,7 +279,7 @@ export default function SecurityPage() {
                     </button>
                     <button
                       type="button"
-                      className="shrink-0 rounded-md border border-red-200 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+                      className={`shrink-0 ${btnDangerCls}`}
                       onClick={(e) => {
                         e.stopPropagation()
                         void onDelete(u.id)
@@ -400,18 +397,10 @@ export default function SecurityPage() {
                 </label>
 
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-                  >
+                  <button type="submit" disabled={busy} className={btnPrimaryCls}>
                     {busy ? '…' : pane === 'edit' ? 'Сохранить' : 'Создать'}
                   </button>
-                  <button
-                    type="button"
-                    onClick={clearPane}
-                    className="rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-                  >
+                  <button type="button" onClick={clearPane} className={btnSecondaryCls}>
                     Отмена
                   </button>
                 </div>
@@ -474,7 +463,7 @@ function DeadlineNotifyPanel() {
           type="button"
           disabled={busy}
           onClick={() => void run(false)}
-          className="inline-flex h-10 w-full items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
+          className={`${btnPrimaryCls} w-full sm:w-auto`}
         >
           {busy ? '…' : 'Проверить и отправить'}
         </button>
@@ -482,7 +471,7 @@ function DeadlineNotifyPanel() {
           type="button"
           disabled={busy}
           onClick={() => void run(true)}
-          className="inline-flex h-10 w-full items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50 disabled:opacity-60 sm:w-auto"
+          className={`${btnSecondaryCls} w-full sm:w-auto`}
         >
           Принудительно
         </button>
@@ -514,11 +503,7 @@ function ErrorLogPanel() {
         fallback отчёта в локальное хранилище. Без Sentry.
       </p>
       <div className="mb-2 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={reload}
-          className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-800 hover:bg-gray-50"
-        >
+        <button type="button" onClick={reload} className={btnSecondaryCls}>
           Обновить
         </button>
         <button
@@ -527,7 +512,7 @@ function ErrorLogPanel() {
             clearErrorLog()
             reload()
           }}
-          className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-800 hover:bg-gray-50"
+          className={btnSecondaryCls}
         >
           Очистить
         </button>
@@ -601,10 +586,7 @@ function FeedbackApiSettings() {
           />
         </label>
         <div className="flex items-center gap-2 sm:col-span-2">
-          <button
-            type="submit"
-            className="rounded-md bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-800"
-          >
+          <button type="submit" className={btnPrimaryCls}>
             Сохранить API
           </button>
           {saved && <span className="text-xs text-emerald-700">{saved}</span>}
@@ -671,10 +653,7 @@ function FeedbackEmailSettings() {
           />
         </label>
         <div className="flex items-center gap-2 sm:col-span-2">
-          <button
-            type="submit"
-            className="rounded-md bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-800"
-          >
+          <button type="submit" className={btnPrimaryCls}>
             Сохранить email
           </button>
           {saved && <span className="text-xs text-emerald-700">{saved}</span>}

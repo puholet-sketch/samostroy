@@ -7,6 +7,7 @@ import {
   saveCalcTransfer,
   type CalcSmetaLine,
 } from '../../lib/calcTransfer'
+import { btnDangerCls, filterChipCls } from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
 
 /** chernovye/chistovye — фильтр Чистовые/Черновые; podgotovka — только при «Все» */
@@ -335,11 +336,11 @@ export default function CalculatorPanel({
                   type="button"
                   aria-pressed={on}
                   onClick={() => setMode(activeSection, id)}
-                  className={`inline-flex h-8 items-center justify-center rounded-md px-2.5 font-semibold transition-colors ${
+                  className={
                     on
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-gray-500 hover:bg-white/70 hover:text-gray-800'
-                  }`}
+                      ? filterChipCls(true)
+                      : `${filterChipCls(false)} border-transparent text-gray-500 hover:bg-white/70`
+                  }
                 >
                   {label}
                 </button>
@@ -372,11 +373,7 @@ export default function CalculatorPanel({
             <span className="whitespace-nowrap">Только с объёмом</span>
           </label>
 
-          <button
-            type="button"
-            onClick={resetCalculator}
-            className="shrink-0 rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
-          >
+          <button type="button" onClick={resetCalculator} className={`shrink-0 ${btnDangerCls}`}>
             Сбросить
           </button>
         </div>
@@ -411,7 +408,7 @@ export default function CalculatorPanel({
                       onClick={() => setActiveSection(name)}
                       className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors ${
                         active
-                          ? 'bg-blue-600 text-white shadow-sm'
+                          ? 'bg-sky-400 text-white shadow-sm'
                           : 'text-gray-700 hover:bg-white hover:text-gray-900'
                       }`}
                       aria-current={active ? 'page' : undefined}

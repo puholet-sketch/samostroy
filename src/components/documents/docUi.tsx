@@ -4,25 +4,51 @@ import { loadClients, type ClientCard, type ClientObject } from '../../lib/clien
 import { PhoneActions } from '../ui/PhoneActions'
 
 export const inputCls =
-  'block w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+  'block w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
 
 /** Single-line fields (text / date / select) — same h-9 as primary/secondary actions. */
 export const inputControlCls =
-  'block h-9 w-full rounded-md border border-gray-300 bg-white px-2.5 py-0 text-sm leading-normal text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+  'block h-9 w-full rounded-md border border-gray-300 bg-white px-2.5 py-0 text-sm leading-normal text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
 
-/** Secondary action — rectangular, h-9 (header «Закрыть», footer «К контролю»). */
-export const btnSecondaryCls =
-  'inline-flex h-9 items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 hover:bg-gray-50'
+/**
+ * Shared control chrome — pastel palette, fixed h-9, rounded-md.
+ * Prefer these over ad-hoc bg-blue-600 / py-0.5 one-offs on labeled buttons.
+ */
+export const btnBaseCls =
+  'inline-flex h-9 items-center justify-center rounded-md px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40'
 
-/** Primary action — rectangular, h-9. */
-export const btnPrimaryCls =
-  'inline-flex h-9 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40'
+/** Primary — soft sky fill (not saturated indigo). */
+export const btnPrimaryCls = `${btnBaseCls} bg-sky-400 text-white hover:bg-sky-500`
 
-/** Filter / segment chips — rectangular chrome like DocCardModal «Закрыть». */
+/** Secondary / ghost close — white + gray border; same height as primary. */
+export const btnSecondaryCls = `${btnBaseCls} border border-gray-300 bg-white text-gray-800 hover:bg-gray-50`
+
+/** Alias for modal «Закрыть» and other quiet dismiss actions. */
+export const btnGhostCls = btnSecondaryCls
+
+/** Danger — soft rose (matches control calendar rings). */
+export const btnDangerCls = `${btnBaseCls} border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100`
+
+/** Soft warn (reissue / attention). */
+export const btnWarnCls = `${btnBaseCls} border border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100`
+
+/** Soft success outline (transfer / confirm-positive). */
+export const btnSuccessCls = `${btnBaseCls} border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100`
+
+/** Soft success fill — wizard «Выпустить» CTAs. */
+export const btnSuccessSolidCls = `${btnBaseCls} bg-emerald-400 text-white hover:bg-emerald-500`
+
+/** Soft primary tint — chips/badges like «Физлицо», «Ссылка прорабу». */
+export const btnSoftPrimaryCls = `${btnBaseCls} border border-sky-200 bg-sky-100 text-sky-800 hover:bg-sky-200`
+
+/** Soft amber tint — «Юрлицо» badge twin of soft primary. */
+export const btnSoftAmberCls = `${btnBaseCls} border border-amber-200 bg-amber-100 text-amber-800`
+
+/** Filter / segment chips — same h-9 rhythm as labeled buttons. */
 export function filterChipCls(active: boolean): string {
-  return `rounded-md border px-2.5 py-1 text-xs font-medium ${
+  return `${btnBaseCls} border px-2.5 ${
     active
-      ? 'border-blue-600 bg-blue-600 text-white'
+      ? 'border-sky-400 bg-sky-400 text-white'
       : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
   }`
 }

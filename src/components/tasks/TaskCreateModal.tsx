@@ -152,7 +152,7 @@ export default function TaskCreateModal({
           <h2 id="task-create-title" className="text-lg font-semibold text-gray-900">
             Новый элемент
           </h2>
-          <button type="button" className="btn-secondary min-h-10 px-3 py-1.5 text-sm" onClick={onClose}>
+          <button type="button" className="btn-secondary shrink-0" onClick={onClose}>
             Закрыть
           </button>
         </div>

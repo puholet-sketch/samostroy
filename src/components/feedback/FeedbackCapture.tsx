@@ -17,6 +17,7 @@ import {
 } from '@remixicon/react'
 import { useAuth } from '../../contexts/AuthContext'
 import { BUILD_STAMP } from '../../lib/buildStamp'
+import { btnPrimaryCls, btnSecondaryCls } from '../documents/docUi'
 import { composeAnnotatedPng } from '../../lib/feedbackAnnotate'
 import {
   feedbackSubmitSucceeded,
@@ -581,14 +582,14 @@ export function FeedbackCapture({ open, onClose, onSubmitted }: Props) {
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
-                      className="rounded-md border border-gray-200 px-2.5 py-1 text-xs text-gray-600"
+                      className={btnSecondaryCls}
                       onClick={() => commitTextDraft(null)}
                     >
                       Отмена
                     </button>
                     <button
                       type="button"
-                      className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white"
+                      className={btnPrimaryCls}
                       onClick={() => commitTextDraft(textDraft.value)}
                     >
                       Готово
@@ -693,7 +694,7 @@ export function FeedbackCapture({ open, onClose, onSubmitted }: Props) {
                   setTextDraft(null)
                   setStep('form')
                 }}
-                className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+                className={btnPrimaryCls}
               >
                 Далее
               </button>
@@ -703,7 +704,7 @@ export function FeedbackCapture({ open, onClose, onSubmitted }: Props) {
                 <button
                   type="button"
                   onClick={() => setStep('mark')}
-                  className="rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-700"
+                  className={btnSecondaryCls}
                 >
                   Назад
                 </button>
@@ -711,7 +712,7 @@ export function FeedbackCapture({ open, onClose, onSubmitted }: Props) {
                   type="button"
                   disabled={busy}
                   onClick={() => void onSubmit()}
-                  className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                  className={btnPrimaryCls}
                 >
                   {busy ? '…' : 'Отправить'}
                 </button>

@@ -20,6 +20,9 @@ import {
   ClientObjectPicker,
   Field,
   WizardShell,
+  btnPrimaryCls,
+  btnSecondaryCls,
+  btnSuccessSolidCls,
   inputCls,
   todayIso,
   useClientObjectPicker,
@@ -233,7 +236,7 @@ export default function DesignWizardPage() {
           {step > 1 && step < 4 && (
             <button
               type="button"
-              className="inline-flex h-10 w-full items-center justify-center rounded-md border border-gray-300 px-3 text-sm sm:w-auto"
+              className={`${btnSecondaryCls} w-full sm:w-auto`}
               onClick={() => setStep((s) => s - 1)}
             >
               Назад
@@ -243,7 +246,7 @@ export default function DesignWizardPage() {
             <button
               type="button"
               disabled={!picker.client || !picker.objectId}
-              className="col-span-2 inline-flex h-10 w-full items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white disabled:opacity-40 sm:col-auto sm:w-auto"
+              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
               onClick={() => setStep(2)}
             >
               Далее: тариф
@@ -252,7 +255,7 @@ export default function DesignWizardPage() {
           {step === 2 && (
             <button
               type="button"
-              className="col-span-2 inline-flex h-10 w-full items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white sm:col-auto sm:w-auto"
+              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
               onClick={() => setStep(3)}
             >
               Далее: выпуск
@@ -262,7 +265,7 @@ export default function DesignWizardPage() {
             <button
               type="button"
               disabled={busy}
-              className="col-span-2 inline-flex h-10 w-full items-center justify-center rounded-md bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40 sm:col-auto sm:w-auto"
+              className={`${btnSuccessSolidCls} col-span-2 w-full sm:col-auto sm:w-auto`}
               onClick={() => void issue()}
             >
               {busy
@@ -275,7 +278,7 @@ export default function DesignWizardPage() {
           {step === 4 && (
             <Link
               to="/documents?kind=design"
-              className="col-span-2 inline-flex h-10 w-full items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white sm:col-auto sm:w-auto"
+              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
             >
               В реестр дизайна
             </Link>
@@ -296,7 +299,7 @@ export default function DesignWizardPage() {
           <li
             key={label}
             className={`rounded-full px-2.5 py-1 ${
-              step === i + 1 ? 'bg-blue-600 text-white' : 'bg-gray-100'
+              step === i + 1 ? 'bg-sky-400 text-white' : 'bg-gray-100'
             }`}
           >
             {i + 1}. {label}

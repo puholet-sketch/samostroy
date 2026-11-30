@@ -13,6 +13,13 @@ import {
   type IssuedDoc,
 } from '../../lib/docRegistry'
 import { formatMoney } from '../../lib/moneyRu'
+import {
+  btnGhostCls,
+  btnPrimaryCls,
+  btnSecondaryCls,
+  btnSuccessCls,
+  btnWarnCls,
+} from './docUi'
 
 type Props = {
   docId: string
@@ -88,11 +95,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
           onClick={(e) => e.stopPropagation()}
         >
           <p className="text-sm text-gray-700">Документ не найден.</p>
-          <button
-            type="button"
-            className="mt-3 rounded-md border border-gray-300 px-3 py-1.5 text-sm"
-            onClick={onClose}
-          >
+          <button type="button" className={`mt-3 ${btnGhostCls}`} onClick={onClose}>
             Закрыть
           </button>
         </div>
@@ -167,11 +170,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
               </p>
             )}
           </div>
-          <button
-            type="button"
-            className="shrink-0 rounded-md border border-gray-300 px-2 py-0.5 text-xs text-gray-700 hover:bg-gray-50"
-            onClick={onClose}
-          >
+          <button type="button" className={`shrink-0 ${btnGhostCls}`} onClick={onClose}>
             Закрыть
           </button>
         </div>
@@ -280,7 +279,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
             <button
               type="button"
               disabled={busy}
-              className="inline-flex h-9 flex-1 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-medium text-white disabled:opacity-40 sm:flex-none"
+              className={`${btnPrimaryCls} flex-1 sm:flex-none`}
               onClick={() => void download(false)}
             >
               {busy ? 'PDF…' : 'Скачать'}
@@ -290,7 +289,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
             <button
               type="button"
               disabled={busy}
-              className="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-amber-400 bg-amber-50 px-3 text-sm font-medium text-amber-950 disabled:opacity-40 sm:flex-none"
+              className={`${btnWarnCls} flex-1 sm:flex-none`}
               onClick={() => void download(true)}
             >
               {busy ? 'PDF…' : 'Перевыпустить'}
@@ -299,7 +298,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
           {href && doc.kind !== 'furniture' && (
             <Link
               to={href}
-              className="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-800 hover:bg-gray-50 sm:flex-none"
+              className={`${btnSecondaryCls} flex-1 sm:flex-none`}
               onClick={onClose}
             >
               Изменить
@@ -308,7 +307,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
           {isStandaloneSmeta(doc) && (
             <Link
               to={`/documents/repair?fromSmetaId=${encodeURIComponent(doc.id)}`}
-              className="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 px-3 text-sm font-medium text-emerald-900 hover:bg-emerald-100 sm:flex-none"
+              className={`${btnSuccessCls} flex-1 sm:flex-none`}
               onClick={onClose}
             >
               Перенести в договор

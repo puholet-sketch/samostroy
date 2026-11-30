@@ -16,6 +16,13 @@ import {
   statusLabel,
 } from '../../lib/docRegistry'
 import { formatRuPhone } from '../../lib/phoneActions'
+import {
+  btnDangerCls,
+  btnPrimaryCls,
+  btnSecondaryCls,
+  btnSoftAmberCls,
+  btnSoftPrimaryCls,
+} from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
 import { PhoneActions } from '../ui/PhoneActions'
 
@@ -73,8 +80,8 @@ const inputCls =
 
 const tabBtnCls = (on: boolean) =>
   [
-    'shrink-0 rounded-md px-2.5 py-1 text-sm font-medium transition-colors',
-    on ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+    'inline-flex h-9 shrink-0 items-center justify-center rounded-md px-2.5 text-sm font-medium transition-colors',
+    on ? 'bg-sky-400 text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
   ].join(' ')
 
 const shellCls = 'rounded-lg border border-gray-200 bg-white p-3 shadow-sm space-y-4'
@@ -132,8 +139,8 @@ export default function ClientCardPage() {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <span
-          className={`inline-flex shrink-0 rounded-md px-2.5 py-1 text-xs font-semibold ${
-            client.fizurlico === 'ur' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'
+          className={`shrink-0 ${
+            client.fizurlico === 'ur' ? btnSoftAmberCls : btnSoftPrimaryCls
           }`}
         >
           {client.fizurlico === 'ur' ? 'Юрлицо' : 'Физлицо'}
@@ -146,7 +153,7 @@ export default function ClientCardPage() {
               deleteClient(client.id)
               navigate('/clients')
             }}
-            className="rounded-md border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+            className={btnDangerCls}
           >
             Удалить
           </button>
@@ -245,10 +252,7 @@ export default function ClientCardPage() {
               ? 'Укажите площадь объекта и вернитесь в мастер договора.'
               : 'После правок можно вернуться в мастер документов.'}
           </span>
-          <Link
-            to={returnTo}
-            className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700"
-          >
+          <Link to={returnTo} className={btnPrimaryCls}>
             ← Вернуться в мастер
           </Link>
         </div>
@@ -433,7 +437,7 @@ export default function ClientCardPage() {
                           href={href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex shrink-0 items-center rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-blue-700 hover:bg-blue-50"
+                          className={`shrink-0 ${btnSecondaryCls}`}
                           onClick={(e) => e.stopPropagation()}
                         >
                           Открыть
@@ -625,11 +629,7 @@ export default function ClientCardPage() {
           <Section
             title="Объекты"
             action={
-              <button
-                type="button"
-                onClick={addObject}
-                className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50"
-              >
+              <button type="button" onClick={addObject} className={btnSecondaryCls}>
                 + Объект
               </button>
             }
@@ -661,7 +661,7 @@ export default function ClientCardPage() {
                       <button
                         type="button"
                         onClick={() => removeObject(o.id)}
-                        className="rounded-md border border-red-200 px-2 py-0.5 text-xs text-red-600 hover:bg-red-50"
+                        className={btnDangerCls}
                       >
                         Удалить
                       </button>

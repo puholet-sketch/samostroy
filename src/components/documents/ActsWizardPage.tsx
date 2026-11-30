@@ -25,6 +25,9 @@ import CalculatorPanel from '../calculator/CalculatorPanel'
 import {
   Field,
   WizardShell,
+  btnSecondaryCls,
+  btnSuccessCls,
+  btnSuccessSolidCls,
   inputCls,
   todayIso,
 } from './docUi'
@@ -268,7 +271,7 @@ export default function ActsWizardPage() {
           <button
             type="button"
             disabled={busy || !contract || !picked.length}
-            className="inline-flex h-10 w-full items-center justify-center rounded-md bg-emerald-600 px-3 text-sm font-semibold text-white disabled:opacity-40 sm:w-auto"
+            className={`${btnSuccessSolidCls} w-full sm:w-auto`}
             onClick={() => void issue()}
           >
             {busy
@@ -337,14 +340,14 @@ export default function ActsWizardPage() {
             <div className="grid grid-cols-1 gap-2 rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:grid-cols-2">
               <button
                 type="button"
-                className="inline-flex h-9 items-center justify-center rounded-md border border-gray-300 px-2.5 text-xs font-medium"
+                className={btnSecondaryCls}
                 onClick={saveCurrentAsVersion}
               >
                 Сохранить расчёт как версию
               </button>
               <button
                 type="button"
-                className="inline-flex h-9 items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 px-2.5 text-xs font-medium text-emerald-900"
+                className={btnSuccessCls}
                 onClick={markAgreed}
               >
                 Пометить согласованной

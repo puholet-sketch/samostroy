@@ -386,7 +386,7 @@ export default function TaskDetailPage() {
           {writable && (
             <button
               type="button"
-              className="btn-secondary text-sm text-red-600 border-red-200 hover:bg-red-50"
+              className="btn-danger"
               disabled={deleting}
               onClick={() => void onDelete()}
             >
