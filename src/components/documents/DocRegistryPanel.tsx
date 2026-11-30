@@ -254,7 +254,7 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
                         : '—'}
                     </td>
                     <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
-                      <div className="flex min-w-[7.5rem] flex-col gap-1 sm:min-w-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-0.5">
+                      <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-0.5">
                         <button
                           type="button"
                           className={registryActionLinkCls}
@@ -273,7 +273,10 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
                           </button>
                         )}
                         {href && d.kind !== 'furniture' && (
-                          <Link to={href} className={registryActionMutedCls}>
+                          <Link
+                            to={href}
+                            className={`hidden sm:inline ${registryActionMutedCls}`}
+                          >
                             Изменить
                           </Link>
                         )}

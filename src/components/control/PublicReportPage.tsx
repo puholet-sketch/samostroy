@@ -308,7 +308,7 @@ export default function PublicReportPage() {
   const card = (
     <form
       onSubmit={onSubmit}
-      className="flex max-h-[min(92vh,900px)] w-full max-w-xl flex-col overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-black/5"
+      className="flex max-h-[min(92vh,900px)] w-full max-w-xl flex-col overflow-hidden rounded-none bg-white shadow-lg ring-1 ring-black/5 sm:rounded-xl"
     >
       <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-2.5">
         <div className="min-w-0">
@@ -484,16 +484,16 @@ export default function PublicReportPage() {
         )}
       </div>
 
-      <div className="flex flex-wrap gap-1.5 border-t border-gray-100 px-4 py-2">
+      <div className="grid grid-cols-1 gap-1.5 border-t border-gray-100 px-4 py-2 sm:flex sm:flex-wrap">
         <button
           type="submit"
           disabled={busy}
-          className={`${btnPrimaryCls} flex-1 sm:flex-none sm:min-w-[8rem]`}
+          className={`${btnPrimaryCls} w-full sm:w-auto sm:min-w-[8rem]`}
         >
           {busy ? '…' : sent ? 'Обновить' : 'Отправить'}
         </button>
         {embedded && (
-          <Link to="/control" className={`${btnSecondaryCls} flex-1 sm:flex-none`}>
+          <Link to="/control" className={`${btnSecondaryCls} w-full sm:w-auto`}>
             К контролю
           </Link>
         )}
@@ -525,7 +525,7 @@ export default function PublicReportPage() {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-xl justify-center px-3 py-4 sm:px-4 sm:py-8">
+      <main className="mx-auto flex max-w-xl justify-center px-0 py-0 sm:px-4 sm:py-8">
         {card}
       </main>
     </div>

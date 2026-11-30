@@ -176,7 +176,7 @@ function MiniMonth({
               onClick={() => onPick(d.date, d.future)}
               className={`flex w-full items-center justify-center font-semibold tabular-nums leading-none ${
                 large
-                  ? 'h-8 rounded text-sm sm:h-9 sm:text-base'
+                  ? 'h-10 rounded text-sm sm:h-9 sm:text-base'
                   : 'h-4 rounded-[2px] text-[9px]'
               } ${cls}`}
             >
@@ -245,11 +245,7 @@ function ControlClientPickerModal({
           <h2 id="control-client-search-title" className="text-base font-semibold text-gray-900">
             Выбор клиента
           </h2>
-          <button
-            type="button"
-            className="shrink-0 rounded-md border border-gray-300 px-2.5 py-1 text-sm text-gray-700 hover:bg-gray-50"
-            onClick={onClose}
-          >
+          <button type="button" className={`shrink-0 ${btnSecondaryCls}`} onClick={onClose}>
             Закрыть
           </button>
         </div>
@@ -410,31 +406,33 @@ function ObjectCalendarSlide({
             <span className="text-emerald-700">в работе</span>
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-xs">
-          <span className="text-gray-500">
+        <div className="flex w-full min-w-0 flex-col gap-1.5 sm:w-auto sm:shrink-0 sm:flex-row sm:flex-wrap sm:items-center">
+          <span className="text-xs text-gray-500">
             Без отчёта: <strong className="tabular-nums text-rose-600">{miss}</strong>
           </span>
-          <button
-            type="button"
-            onClick={() => void copyLink()}
-            className={btnSoftPrimaryCls}
-            title="Скопировать ссылку формы для прораба"
-          >
-            {copied ? 'Скопировано' : 'Ссылка прорабу'}
-          </button>
-          <Link
-            to={controlReportPath(link.token, reportDate)}
-            className={btnSecondaryCls}
-          >
-            Форма →
-          </Link>
+          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
+            <button
+              type="button"
+              onClick={() => void copyLink()}
+              className={`${btnSoftPrimaryCls} w-full sm:w-auto`}
+              title="Скопировать ссылку формы для прораба"
+            >
+              {copied ? 'Скопировано' : 'Ссылка прорабу'}
+            </button>
+            <Link
+              to={controlReportPath(link.token, reportDate)}
+              className={`${btnSecondaryCls} w-full sm:w-auto`}
+            >
+              Форма →
+            </Link>
+          </div>
         </div>
       </div>
 
       <div
         className={
           large
-            ? 'grid w-full grid-cols-2 gap-3 sm:gap-5'
+            ? 'grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5'
             : 'grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
         }
       >
@@ -671,9 +669,9 @@ export default function ObjectControlPage() {
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="flex min-w-0 flex-1 items-stretch overflow-hidden rounded-md border border-gray-300 bg-white shadow-sm focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 sm:max-w-md">
+            <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-md border border-gray-300 bg-white shadow-sm focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 sm:max-w-md sm:flex-row sm:items-stretch">
               <label
-                className="flex min-w-0 flex-1 items-center border-r border-gray-200 px-2.5 py-1.5"
+                className="flex min-w-0 flex-1 items-center border-b border-gray-200 px-2.5 py-1.5 sm:border-b-0 sm:border-r"
                 title="Дата начала"
               >
                 <input
@@ -702,7 +700,7 @@ export default function ObjectControlPage() {
               </label>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 onClick={() => shiftPeriodWeek(-1)}
@@ -723,7 +721,7 @@ export default function ObjectControlPage() {
                 type="button"
                 onClick={openPeriodReport}
                 disabled={!periodFrom || !periodTo}
-                className={btnPrimaryCls}
+                className={`${btnPrimaryCls} col-span-1`}
               >
                 Сводный
               </button>
@@ -897,7 +895,9 @@ export default function ObjectControlPage() {
               ) : null}
 
               <div
-                className="relative touch-pan-y"
+                className={`relative touch-pan-y ${
+                  inWorkObjects.length > 1 ? 'px-8 sm:px-9' : ''
+                }`}
                 onTouchStart={onCarouselTouchStart}
                 onTouchEnd={onCarouselTouchEnd}
               >
@@ -907,7 +907,7 @@ export default function ObjectControlPage() {
                       type="button"
                       aria-label="Предыдущий объект"
                       onClick={() => goSlide(-1)}
-                      className="absolute left-0 top-1/2 z-10 -translate-x-1 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white sm:-translate-x-2"
+                      className="absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white"
                     >
                       <RiArrowLeftSLine className="h-5 w-5 text-gray-700" />
                     </button>
@@ -915,7 +915,7 @@ export default function ObjectControlPage() {
                       type="button"
                       aria-label="Следующий объект"
                       onClick={() => goSlide(1)}
-                      className="absolute right-0 top-1/2 z-10 translate-x-1 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white sm:translate-x-2"
+                      className="absolute right-0 top-1/2 z-10 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white"
                     >
                       <RiArrowRightSLine className="h-5 w-5 text-gray-700" />
                     </button>

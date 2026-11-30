@@ -175,8 +175,8 @@ export default function DocCardModal({ docId, onClose }: Props) {
           </button>
         </div>
 
-        <div className="overflow-y-auto px-4 py-2">
-          <dl className="grid grid-cols-2 gap-x-4">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
+          <dl className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <Attr label="Статус" value={statusLabel(doc.status)} />
             <Attr
               label="Дата документа"
@@ -274,12 +274,12 @@ export default function DocCardModal({ docId, onClose }: Props) {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-1.5 border-t border-gray-100 px-4 py-2">
+        <div className="grid grid-cols-2 gap-1.5 border-t border-gray-100 px-4 py-2 sm:flex sm:flex-wrap">
           {canPdf && (
             <button
               type="button"
               disabled={busy}
-              className={`${btnPrimaryCls} flex-1 sm:flex-none`}
+              className={`${btnPrimaryCls} w-full sm:w-auto sm:flex-none`}
               onClick={() => void download(false)}
             >
               {busy ? 'PDF…' : 'Скачать'}
@@ -289,7 +289,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
             <button
               type="button"
               disabled={busy}
-              className={`${btnWarnCls} flex-1 sm:flex-none`}
+              className={`${btnWarnCls} w-full sm:w-auto sm:flex-none`}
               onClick={() => void download(true)}
             >
               {busy ? 'PDF…' : 'Перевыпустить'}
@@ -298,7 +298,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
           {href && doc.kind !== 'furniture' && (
             <Link
               to={href}
-              className={`${btnSecondaryCls} flex-1 sm:flex-none`}
+              className={`${btnSecondaryCls} w-full sm:w-auto sm:flex-none`}
               onClick={onClose}
             >
               Изменить
@@ -307,7 +307,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
           {isStandaloneSmeta(doc) && (
             <Link
               to={`/documents/repair?fromSmetaId=${encodeURIComponent(doc.id)}`}
-              className={`${btnSuccessCls} flex-1 sm:flex-none`}
+              className={`${btnSuccessCls} col-span-2 w-full sm:col-auto sm:w-auto sm:flex-none`}
               onClick={onClose}
             >
               Перенести в договор

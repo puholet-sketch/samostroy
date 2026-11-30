@@ -292,19 +292,19 @@ export function WizardShell({
   footer?: React.ReactNode
 }) {
   return (
-    <div className="-mx-1 space-y-3 pb-24">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-3 pb-28">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Link
           to={backTo}
-          className="text-sm font-medium text-blue-700 hover:underline"
+          className="shrink-0 text-sm font-medium text-blue-700 hover:underline"
         >
-          ← Хаб договоров
+          ← Хаб
         </Link>
-        <h1 className="text-lg font-semibold text-gray-900">{title}</h1>
+        <h1 className="min-w-0 text-base font-semibold text-gray-900 sm:text-lg">{title}</h1>
       </div>
       {children}
       {footer && (
-        <div className="sticky bottom-0 z-10 -mx-1 border-t border-gray-200 bg-white/95 px-3 py-3 backdrop-blur">
+        <div className="sticky bottom-0 z-10 -mx-4 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           {footer}
         </div>
       )}

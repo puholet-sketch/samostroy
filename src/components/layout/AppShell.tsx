@@ -241,8 +241,8 @@ function AppShellInner() {
 
       <div className="lg:pl-64">
         {/* Одна линия border-b на уровне сайдбара (h-14) */}
-        <header className={`sticky top-0 z-20 flex ${HEADER_H} items-center border-b border-gray-200 bg-white`}>
-          <div className="flex w-full items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 border-b border-gray-200 bg-white">
+          <div className="flex min-h-14 w-full items-center gap-2 px-4 py-2 sm:h-14 sm:gap-3 sm:px-6 sm:py-0 lg:px-8">
             <button
               type="button"
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-600 lg:hidden"
@@ -251,12 +251,25 @@ function AppShellInner() {
             >
               {mobileOpen ? <RiCloseLine className="h-5 w-5" /> : <RiMenuLine className="h-5 w-5" />}
             </button>
-            <div className="flex min-w-0 flex-1 items-center gap-3">
-              <h1 className="truncate text-lg font-semibold leading-none text-gray-900">{title}</h1>
-              {headerMeta && <div className="min-w-0 shrink truncate">{headerMeta}</div>}
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+              <h1 className="truncate text-base font-semibold leading-none text-gray-900 sm:text-lg">
+                {title}
+              </h1>
+              {headerMeta && (
+                <div className="hidden min-w-0 max-w-[45%] truncate md:block">{headerMeta}</div>
+              )}
             </div>
-            {headerActions && <div className="shrink-0">{headerActions}</div>}
+            {headerActions && (
+              <div className="flex max-w-[55%] shrink-0 flex-wrap items-center justify-end gap-1.5 sm:max-w-none">
+                {headerActions}
+              </div>
+            )}
           </div>
+          {headerMeta && (
+            <div className="border-t border-gray-100 px-4 pb-2 pt-1 md:hidden sm:px-6">
+              <div className="min-w-0 truncate text-xs text-gray-600">{headerMeta}</div>
+            </div>
+          )}
         </header>
 
         <main className="px-4 py-4 sm:px-6 lg:px-8">

@@ -2,13 +2,16 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "Clients list slim columns · 2026-11-30-q",
-  "next": "Confirm CDN stamp after deploy; leave concurrent mobile WIP untouched",
-  "blockers": [],
+  "goal": "UI: mobile adaptive polish · 2026-11-30-r",
+  "next": "Lenovo/LHR: revive tunnel or sync new api-config when public_api_url rotates",
+  "blockers": [
+    "LHR https://1315e26a88aa83.app.lhr.life → 502 no tunnel"
+  ],
   "hot_files": [
-    "src/components/clients/ClientsListPage.tsx",
+    "src/components/layout/AppShell.tsx",
+    "src/components/control/ObjectControlPage.tsx",
+    "src/components/documents/DocCardModal.tsx",
     "data/changelog.json",
-    "data/releases/2026-11-30-q.md",
     "src/lib/buildStamp.ts"
   ]
 }

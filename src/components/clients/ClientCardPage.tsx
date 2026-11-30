@@ -137,9 +137,9 @@ export default function ClientCardPage() {
   const headerActions = useMemo(() => {
     if (!client) return null
     return (
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
         <span
-          className={`shrink-0 ${
+          className={`shrink-0 !px-2 text-xs sm:text-sm ${
             client.fizurlico === 'ur' ? btnSoftAmberCls : btnSoftPrimaryCls
           }`}
         >
@@ -153,7 +153,7 @@ export default function ClientCardPage() {
               deleteClient(client.id)
               navigate('/clients')
             }}
-            className={btnDangerCls}
+            className={`${btnDangerCls} !px-2 text-xs sm:text-sm`}
           >
             Удалить
           </button>
