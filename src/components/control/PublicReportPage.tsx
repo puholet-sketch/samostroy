@@ -518,13 +518,7 @@ export default function PublicReportPage() {
 
   if (embedded) {
     return (
-      <div className="mx-auto max-w-xl space-y-3 px-1 pb-6 sm:px-0">
-        <Link
-          to="/control"
-          className="inline-flex text-xs font-medium text-blue-700 hover:underline"
-        >
-          ← К контролю объекта
-        </Link>
+      <div className="mx-auto max-w-xl px-1 pb-6 sm:px-0">
         {card}
       </div>
     )
