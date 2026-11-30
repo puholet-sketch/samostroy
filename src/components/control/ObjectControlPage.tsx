@@ -58,8 +58,8 @@ function buildMonth(year: number, month: number, reported: Set<string>): DayCell
   })
 }
 
-function monthShort(month: number) {
-  return new Date(2000, month, 1).toLocaleString('ru-RU', { month: 'short' })
+function monthName(month: number) {
+  return new Date(2000, month, 1).toLocaleString('ru-RU', { month: 'long' })
 }
 
 function countMissInYear(year: number, reported: Set<string>): number {
@@ -137,7 +137,7 @@ function MiniMonth({
           large ? 'mb-1.5 text-sm sm:text-base' : 'mb-0.5 text-[10px]'
         }`}
       >
-        {monthShort(month)}
+        {monthName(month)}
       </p>
       <div className={`grid grid-cols-7 ${large ? 'gap-0.5 sm:gap-1' : 'gap-px'}`}>
         {WEEKDAYS.map((d, i) => (
