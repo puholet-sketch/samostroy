@@ -61,7 +61,8 @@ function docSubtitle(doc: IssuedDoc): string {
     if (rate != null) bits.push(`${rate.toLocaleString('ru-RU')} ₽/м²`)
   } else if (doc.kind === 'act' && doc.stageName) {
     bits.push(doc.stageName)
-  } else if (doc.title) {
+  } else if (doc.kind !== 'smeta' && doc.kind !== 'tz' && doc.title) {
+    // Skip parent-contract titles («Смета к дог. N» / «ТЗ … к дог. N») — heading is enough.
     bits.push(doc.title)
   }
   return bits.join(' · ')
