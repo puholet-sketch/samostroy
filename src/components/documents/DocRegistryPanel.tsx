@@ -15,7 +15,21 @@ import {
   type IssuedDocKind,
 } from '../../lib/docRegistry'
 import DocCardModal from './DocCardModal'
-import { Field, inputCls } from './docUi'
+import {
+  Field,
+  filterChipCls,
+  inputCls,
+  registryActionLinkCls,
+  registryActionMutedCls,
+  registryBadgeCls,
+  registryLinkCls,
+  registryRowCls,
+  registryTableCls,
+  registryTbodyCls,
+  registryTdCls,
+  registryThCls,
+  registryTheadCls,
+} from './docUi'
 
 const KINDS: { id: '' | IssuedDocKind; label: string }[] = [
   { id: '', label: 'Все' },
@@ -110,9 +124,7 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
             key={k.id || 'all'}
             type="button"
             onClick={() => setKind(k.id)}
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-              kind === k.id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'
-            }`}
+            className={filterChipCls(kind === k.id)}
           >
             {k.label}
           </button>
@@ -169,22 +181,22 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
       )}
 
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-        <table className="min-w-full text-left text-sm">
-          <thead className="bg-gray-50 text-[11px] uppercase text-gray-500">
+        <table className={registryTableCls}>
+          <thead className={registryTheadCls}>
             <tr>
-              <th className="px-3 py-2">Тип</th>
-              <th className="px-3 py-2">№</th>
-              <th className="px-3 py-2">Клиент</th>
-              <th className="hidden px-3 py-2 md:table-cell">Объект</th>
-              <th className="px-3 py-2">Статус</th>
-              <th className="hidden px-3 py-2 sm:table-cell">Сумма</th>
-              <th className="px-3 py-2">Действия</th>
+              <th className={registryThCls}>Тип</th>
+              <th className={registryThCls}>№</th>
+              <th className={registryThCls}>Клиент</th>
+              <th className={`hidden md:table-cell ${registryThCls}`}>Объект</th>
+              <th className={registryThCls}>Статус</th>
+              <th className={`hidden sm:table-cell ${registryThCls}`}>Сумма</th>
+              <th className={registryThCls}>Действия</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className={registryTbodyCls}>
             {docs.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-gray-500">
+                <td colSpan={7} className={`${registryTdCls} py-6 text-center text-gray-500`}>
                   Нет записей — выпустите первый договор из плитки выше.
                 </td>
               </tr>
@@ -196,10 +208,10 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
                 return (
                   <tr
                     key={d.id}
-                    className="cursor-pointer hover:bg-gray-50/80"
+                    className={registryRowCls}
                     onClick={() => openCard(d)}
                   >
-                    <td className="px-3 py-2 font-medium text-gray-900">
+                    <td className={`${registryTdCls} font-medium text-gray-900`}>
                       {kindLabel(d.kind)}
                       {isStandaloneSmeta(d) && (
                         <span className="mt-0.5 block text-[10px] font-normal text-gray-500">
@@ -207,17 +219,14 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-gray-700">
+                    <td className={`${registryTdCls} text-gray-700`}>
                       {d.kind === 'act'
                         ? `этап ${d.actStageNumber ?? '—'}`
                         : d.contractNumber || '—'}
                     </td>
-                    <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
+                    <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
                       {c ? (
-                        <Link
-                          to={`/clients/${c.id}/docs`}
-                          className="text-blue-700 hover:underline"
-                        >
+                        <Link to={`/clients/${c.id}/docs`} className={registryLinkCls}>
                           {c.name}
                         </Link>
                       ) : isStandaloneSmeta(d) ? (
@@ -226,32 +235,29 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
                         d.clientId
                       )}
                     </td>
-                    <td className="hidden max-w-[14rem] truncate px-3 py-2 text-gray-600 md:table-cell">
+                    <td
+                      className={`hidden max-w-[14rem] truncate text-gray-600 md:table-cell ${registryTdCls}`}
+                    >
                       {d.objectAddress || '—'}
                     </td>
-                    <td className="px-3 py-2">
-                      <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px]">
-                        {statusLabel(d.status)}
-                      </span>
+                    <td className={registryTdCls}>
+                      <span className={registryBadgeCls}>{statusLabel(d.status)}</span>
                       {dirty && (
                         <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">
                           изм.
                         </span>
                       )}
                     </td>
-                    <td className="hidden px-3 py-2 text-gray-700 sm:table-cell">
+                    <td className={`hidden text-gray-700 sm:table-cell ${registryTdCls}`}>
                       {d.total != null
                         ? `${d.total.toLocaleString('ru-RU')} ₽`
                         : '—'}
                     </td>
-                    <td
-                      className="px-3 py-2"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
                       <div className="flex min-w-[7.5rem] flex-col gap-1 sm:min-w-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-0.5">
                         <button
                           type="button"
-                          className="text-left text-xs font-medium text-blue-700 hover:underline"
+                          className={registryActionLinkCls}
                           onClick={() => openCard(d)}
                         >
                           Открыть
@@ -260,17 +266,14 @@ export default function DocRegistryPanel({ title = 'Реестр договор�
                           <button
                             type="button"
                             disabled={busyId === d.id}
-                            className="text-left text-xs font-medium text-blue-700 hover:underline disabled:opacity-40"
+                            className={`${registryActionLinkCls} disabled:opacity-40`}
                             onClick={(e) => void downloadPdf(d, e)}
                           >
                             {busyId === d.id ? 'PDF…' : 'Скачать'}
                           </button>
                         )}
                         {href && d.kind !== 'furniture' && (
-                          <Link
-                            to={href}
-                            className="text-xs font-medium text-gray-600 hover:underline"
-                          >
+                          <Link to={href} className={registryActionMutedCls}>
                             Изменить
                           </Link>
                         )}

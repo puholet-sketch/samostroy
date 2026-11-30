@@ -6,6 +6,29 @@ import { PhoneActions } from '../ui/PhoneActions'
 export const inputCls =
   'block w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
 
+/** Filter / segment chips — rectangular chrome like DocCardModal «Закрыть». */
+export function filterChipCls(active: boolean): string {
+  return `rounded-md border px-2.5 py-1 text-xs font-medium ${
+    active
+      ? 'border-blue-600 bg-blue-600 text-white'
+      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+  }`
+}
+
+/** Shared registry table chrome (Документы / Клиенты). */
+export const registryTableCls = 'min-w-full text-left text-sm'
+export const registryTheadCls = 'bg-gray-50 text-[11px] uppercase text-gray-500'
+export const registryThCls = 'px-3 py-2 font-medium'
+export const registryTdCls = 'px-3 py-2'
+export const registryTbodyCls = 'divide-y divide-gray-100'
+export const registryRowCls = 'cursor-pointer hover:bg-gray-50/80'
+export const registryBadgeCls = 'rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-700'
+export const registryLinkCls = 'text-blue-700 hover:underline'
+export const registryActionLinkCls =
+  'text-left text-xs font-medium text-blue-700 hover:underline'
+export const registryActionMutedCls =
+  'text-xs font-medium text-gray-600 hover:underline'
+
 export function Field({
   label,
   children,
