@@ -1,2 +1,2 @@
 /** Visible in Updates + feedback metadata; bump on every Pages deploy. */
-export const BUILD_STAMP = '2026-11-30 · localtunnel API + bypass header'
+export const BUILD_STAMP = '2026-11-30 · wizard footer Назад, drop stepper Хаб'

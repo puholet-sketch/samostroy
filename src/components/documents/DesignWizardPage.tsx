@@ -241,7 +241,14 @@ export default function DesignWizardPage() {
       }
       footer={
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-          {step > 1 && step < 4 && (
+          {step === 1 ? (
+            <Link
+              to="/documents"
+              className={`${btnSecondaryCls} w-full sm:w-auto`}
+            >
+              Назад
+            </Link>
+          ) : (
             <button
               type="button"
               className={`${btnSecondaryCls} w-full sm:w-auto`}
@@ -254,7 +261,7 @@ export default function DesignWizardPage() {
             <button
               type="button"
               disabled={!picker.client || !picker.objectId}
-              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+              className={`${btnPrimaryCls} w-full sm:w-auto`}
               onClick={() => setStep(2)}
             >
               Далее: тариф
@@ -263,7 +270,7 @@ export default function DesignWizardPage() {
           {step === 2 && (
             <button
               type="button"
-              className={`${btnPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+              className={`${btnPrimaryCls} w-full sm:w-auto`}
               onClick={() => setStep(3)}
             >
               Далее: выпуск
@@ -273,7 +280,7 @@ export default function DesignWizardPage() {
             <button
               type="button"
               disabled={busy}
-              className={`${btnSuccessSolidCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+              className={`${btnSuccessSolidCls} w-full sm:w-auto`}
               onClick={() => void issue()}
             >
               {busy
@@ -286,7 +293,7 @@ export default function DesignWizardPage() {
           {step === 4 && (
             <Link
               to="/documents?kind=design"
-              className={`${btnSoftPrimaryCls} col-span-2 w-full sm:col-auto sm:w-auto`}
+              className={`${btnSoftPrimaryCls} w-full sm:w-auto`}
             >
               В реестр дизайна
             </Link>

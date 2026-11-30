@@ -302,7 +302,7 @@ export function ClientObjectPicker({
   )
 }
 
-/** Step chips for document wizards — sit on the same row as «← Хаб». */
+/** Step chips for document wizards (title lives in AppShell). */
 export function WizardSteps({
   labels,
   active,
@@ -322,28 +322,20 @@ export function WizardSteps({
 }
 
 export function WizardShell({
-  backTo = '/documents',
   steps,
   children,
   footer,
 }: {
-  backTo?: string
-  /** Step chips immediately after «← Хаб» (same row). Title lives in AppShell. */
+  /** Step chips row. Hub exit is «Назад» in the sticky footer, not here. */
   steps?: React.ReactNode
   children: React.ReactNode
   footer?: React.ReactNode
 }) {
   return (
     <div className="space-y-3 pb-28">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <Link
-          to={backTo}
-          className="shrink-0 text-sm font-medium text-blue-700 hover:underline"
-        >
-          ← Хаб
-        </Link>
-        {steps}
-      </div>
+      {steps && (
+        <div className="flex min-w-0 flex-wrap items-center gap-2">{steps}</div>
+      )}
       {children}
       {footer && (
         <div

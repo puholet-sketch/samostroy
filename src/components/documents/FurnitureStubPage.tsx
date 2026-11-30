@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { WizardShell } from './docUi'
+import { WizardShell, btnSecondaryCls } from './docUi'
 
 export default function FurnitureStubPage() {
   useEffect(() => {
@@ -8,7 +8,15 @@ export default function FurnitureStubPage() {
   }, [])
 
   return (
-    <WizardShell>
+    <WizardShell
+      footer={
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/documents" className={`${btnSecondaryCls} w-full sm:w-auto`}>
+            Назад
+          </Link>
+        </div>
+      }
+    >
       <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50 p-6 text-center">
         <p className="text-lg font-semibold text-amber-950">Скоро</p>
         <p className="mt-2 text-sm text-amber-900/80">
@@ -16,12 +24,6 @@ export default function FurnitureStubPage() {
           материалов от заказчика. Сквозной нумератор договоров уже общий с дизайном и
           ремонтом.
         </p>
-        <Link
-          to="/documents"
-          className="mt-4 inline-block text-sm font-medium text-blue-700 hover:underline"
-        >
-          ← Вернуться в хаб
-        </Link>
       </div>
     </WizardShell>
   )
