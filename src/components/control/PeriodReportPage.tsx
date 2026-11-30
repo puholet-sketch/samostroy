@@ -34,10 +34,21 @@ function escapeCell(s: string): string {
   return s.replace(/\s+/g, ' ').trim()
 }
 
-function TruncCell({ text, className = '' }: { text: string; className?: string }) {
+function TruncCell({
+  text,
+  className = '',
+  maxClass = 'max-w-[10rem]',
+}: {
+  text: string
+  className?: string
+  maxClass?: string
+}) {
   const t = escapeCell(text)
   return (
-    <td className={`max-w-[14rem] truncate ${className}`} title={t || undefined}>
+    <td
+      className={`period-trunc ${maxClass} truncate ${className}`}
+      title={t || undefined}
+    >
       {t || '—'}
     </td>
   )
@@ -185,7 +196,7 @@ export default function PeriodReportPage() {
           .period-table tr {
             break-inside: avoid;
           }
-          .period-table td.max-w-\\[14rem\\] {
+          .period-table td.period-trunc {
             max-width: none !important;
             white-space: normal !important;
             overflow: visible !important;
@@ -287,18 +298,27 @@ export default function PeriodReportPage() {
         </p>
       ) : (
         <div className="period-table-wrap overflow-x-auto rounded-md border border-gray-200 bg-white shadow-sm">
-          <table className="period-table min-w-full border-collapse text-left text-[13px] leading-snug">
+          <table className="period-table w-full min-w-[52rem] table-fixed border-collapse text-left text-[13px] leading-snug">
+            <colgroup>
+              <col className="w-[5.5rem]" />
+              <col className="w-[18%]" />
+              <col className="w-[12%]" />
+              <col className="w-[11%]" />
+              <col />
+              <col />
+              <col className="w-[4rem]" />
+              <col className="w-[6.75rem]" />
+            </colgroup>
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50 text-[11px] uppercase tracking-wide text-gray-500">
-                <th className="whitespace-nowrap px-3 py-2.5 font-medium">Дата</th>
-                <th className="px-3 py-2.5 font-medium">Объект</th>
-                <th className="px-3 py-2.5 font-medium">Адрес</th>
-                <th className="px-3 py-2.5 font-medium">Клиент</th>
-                <th className="px-3 py-2.5 font-medium">Прораб</th>
-                <th className="px-3 py-2.5 font-medium">Сделано</th>
-                <th className="px-3 py-2.5 font-medium">Проблемы</th>
-                <th className="whitespace-nowrap px-3 py-2.5 font-medium">Медиа</th>
-                <th className="whitespace-nowrap px-3 py-2.5 font-medium">Статус</th>
+                <th className="whitespace-nowrap px-2 py-2 font-medium">Дата</th>
+                <th className="px-2 py-2 font-medium">Адрес</th>
+                <th className="px-2 py-2 font-medium">Клиент</th>
+                <th className="px-2 py-2 font-medium">Прораб</th>
+                <th className="px-2 py-2 font-medium">Сделано</th>
+                <th className="px-2 py-2 font-medium">Проблемы</th>
+                <th className="whitespace-nowrap px-2 py-2 text-center font-medium">Медиа</th>
+                <th className="whitespace-nowrap px-2 py-2 font-medium">Статус</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -307,19 +327,38 @@ export default function PeriodReportPage() {
                   key={`${r.date}-${r.objectAddress}-${r.objectTitle}-${i}`}
                   className="hover:bg-sky-50/40"
                 >
-                  <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-gray-700">
+                  <td className="whitespace-nowrap px-2 py-2 tabular-nums text-gray-700">
                     {formatRuDate(r.date)}
                   </td>
-                  <TruncCell text={r.objectTitle} className="px-3 py-2.5 text-gray-900" />
-                  <TruncCell text={r.objectAddress} className="px-3 py-2.5 text-gray-600" />
-                  <TruncCell text={r.clientName} className="px-3 py-2.5 text-gray-700" />
-                  <TruncCell text={r.workerName} className="px-3 py-2.5 text-gray-700" />
-                  <TruncCell text={r.workDone} className="px-3 py-2.5 text-gray-700" />
-                  <TruncCell text={r.problems} className="px-3 py-2.5 text-gray-700" />
-                  <td className="px-3 py-2.5 text-center tabular-nums text-gray-600">
+                  <TruncCell
+                    text={r.objectAddress || r.objectTitle}
+                    maxClass="max-w-none"
+                    className="px-2 py-2 text-gray-900"
+                  />
+                  <TruncCell
+                    text={r.clientName}
+                    maxClass="max-w-none"
+                    className="px-2 py-2 text-gray-700"
+                  />
+                  <TruncCell
+                    text={r.workerName}
+                    maxClass="max-w-none"
+                    className="px-2 py-2 text-gray-700"
+                  />
+                  <TruncCell
+                    text={r.workDone}
+                    maxClass="max-w-none"
+                    className="px-2 py-2 text-gray-700"
+                  />
+                  <TruncCell
+                    text={r.problems}
+                    maxClass="max-w-none"
+                    className="px-2 py-2 text-gray-700"
+                  />
+                  <td className="px-2 py-2 text-center tabular-nums text-gray-600">
                     {r.mediaCount}
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td className="px-2 py-2">
                     <StatusPill status={r.status} />
                   </td>
                 </tr>

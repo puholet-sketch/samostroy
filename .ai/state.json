@@ -2,14 +2,12 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "SoftDatePicker · 2026-11-30-ah",
-  "next": "Confirm CDN stamp after deploy ah",
+  "goal": "Period report table · 2026-11-30-ai",
+  "next": "Commit → push master → GITHUB_PAGES build → gh-pages → CDN",
   "blockers": [],
   "hot_files": [
-    "src/components/ui/SoftDatePicker.tsx",
-    "src/components/control/ObjectControlPage.tsx",
+    "src/components/control/PeriodReportPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-11-30-ah.md",
     "src/lib/buildStamp.ts"
   ]
 }
