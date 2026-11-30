@@ -16,6 +16,7 @@ import {
   statusLabel,
 } from '../../lib/docRegistry'
 import { formatRuPhone } from '../../lib/phoneActions'
+import DocCardModal from '../documents/DocCardModal'
 import {
   btnDangerCls,
   btnPrimaryCls,
@@ -78,10 +79,22 @@ function Section({
 const inputCls =
   'block w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm leading-tight text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
 
+/** Soft pastel selection — same language as «Физлицо» (sky-100), not solid sky/indigo slabs */
 const tabBtnCls = (on: boolean) =>
   [
-    'inline-flex h-9 shrink-0 items-center justify-center rounded-md px-2.5 text-sm font-medium transition-colors',
-    on ? 'bg-sky-400 text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+    'inline-flex h-9 shrink-0 items-center justify-center rounded-md border px-2.5 text-sm font-medium transition-colors',
+    on
+      ? 'border-sky-200 bg-sky-100 text-sky-800'
+      : 'border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+  ].join(' ')
+
+const docRowCls = (on: boolean) =>
+  [
+    'flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md border px-2 py-1.5 text-left transition-colors',
+    'focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300',
+    on
+      ? 'border-sky-200 bg-sky-100 text-sky-900'
+      : 'border-transparent hover:bg-sky-50/80',
   ].join(' ')
 
 const shellCls = 'rounded-lg border border-gray-200 bg-white p-3 shadow-sm space-y-4'
@@ -93,6 +106,7 @@ export default function ClientCardPage() {
   const isOwner = user?.role === 'owner'
   const [clients, setClients] = useState<ClientCard[]>(() => loadClients())
   const [saveMsg, setSaveMsg] = useState('')
+  const [cardDocId, setCardDocId] = useState('')
   const skipAutosaveMsg = useRef(true)
   const saveMsgTimer = useRef<number | null>(null)
   const focusObjectId = searchParams.get('objectId') || ''
@@ -646,7 +660,9 @@ export default function ClientCardPage() {
                     key={o.id}
                     id={`client-object-${o.id}`}
                     className={`py-3 first:pt-0 last:pb-0 ${
-                      focusObjectId === o.id ? 'rounded-md bg-blue-50/70 ring-1 ring-blue-300' : ''
+                      focusObjectId === o.id
+                        ? 'rounded-md border border-sky-200 bg-sky-50 ring-1 ring-sky-200'
+                        : ''
                     }`}
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
@@ -783,7 +799,7 @@ export default function ClientCardPage() {
 
         {active === 'docs' && (
           <>
-            <Section title="Мета полей карточки">
+            <Section title="Номера договоров">
               <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
                 <Field label="Договор дизайн">
                   <input
@@ -847,24 +863,37 @@ export default function ClientCardPage() {
                         {docs.length === 0 ? (
                           <p className="text-xs text-gray-500">Документов пока нет</p>
                         ) : (
-                          <ul className="text-sm">
-                            {docs.map((d) => (
-                              <li
-                                key={d.id}
-                                className="flex flex-wrap items-center gap-x-2 gap-y-0.5 py-1"
-                              >
-                                <span className="font-medium text-gray-800">
-                                  {kindLabel(d.kind)}
-                                  {d.contractNumber ? ` № ${d.contractNumber}` : ''}
-                                  {d.actStageNumber != null
-                                    ? ` · этап ${d.actStageNumber}`
-                                    : ''}
-                                </span>
-                                <span className="rounded-md bg-gray-50 px-1.5 py-0.5 text-[11px] text-gray-600">
-                                  {statusLabel(d.status)}
-                                </span>
-                              </li>
-                            ))}
+                          <ul className="space-y-0.5 text-sm">
+                            {docs.map((d) => {
+                              const selected = cardDocId === d.id
+                              return (
+                                <li key={d.id}>
+                                  <button
+                                    type="button"
+                                    className={`${docRowCls(selected)} w-full`}
+                                    aria-pressed={selected}
+                                    onClick={() => setCardDocId(d.id)}
+                                  >
+                                    <span className="font-medium">
+                                      {kindLabel(d.kind)}
+                                      {d.contractNumber ? ` № ${d.contractNumber}` : ''}
+                                      {d.actStageNumber != null
+                                        ? ` · этап ${d.actStageNumber}`
+                                        : ''}
+                                    </span>
+                                    <span
+                                      className={`rounded-md px-1.5 py-0.5 text-[11px] ${
+                                        selected
+                                          ? 'border border-sky-200 bg-sky-50 text-sky-800'
+                                          : 'bg-gray-50 text-gray-600'
+                                      }`}
+                                    >
+                                      {statusLabel(d.status)}
+                                    </span>
+                                  </button>
+                                </li>
+                              )
+                            })}
                           </ul>
                         )}
                       </div>
@@ -876,6 +905,10 @@ export default function ClientCardPage() {
           </>
         )}
       </div>
+
+      {cardDocId ? (
+        <DocCardModal docId={cardDocId} onClose={() => setCardDocId('')} />
+      ) : null}
     </div>
   )
 }
