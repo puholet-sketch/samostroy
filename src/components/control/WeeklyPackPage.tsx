@@ -740,8 +740,8 @@ export default function WeeklyPackPage() {
           box-shadow: 2px 2px 0 #1a1208;
           font-weight: 700;
         }
-        .weekly-pack--comic .toolbar > button.bg-emerald-600 {
-          background: #0f9d9a !important;
+        .weekly-pack--comic .toolbar > button.bg-blue-600 {
+          background: #2563eb !important;
           color: #fff !important;
         }
         .weekly-pack--comic h1.pack-title-normal { display: none; }
@@ -1055,7 +1055,7 @@ export default function WeeklyPackPage() {
         </div>
         <button
           type="button"
-          className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700"
+          className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
           onClick={() => window.print()}
           disabled={!pack}
         >

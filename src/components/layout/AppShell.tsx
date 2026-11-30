@@ -35,7 +35,7 @@ type NavIcon = {
 const NAV_ICONS: Record<string, NavIcon> = {
   clients: { Icon: RiUserFill, ink: 'text-blue-600' },
   documents: { Icon: RiFileTextFill, ink: 'text-amber-600' },
-  object_control: { Icon: RiBuilding2Fill, ink: 'text-emerald-600' },
+  object_control: { Icon: RiBuilding2Fill, ink: 'text-blue-600' },
   updates: { Icon: RiHistoryFill, ink: 'text-sky-600' },
   security: { Icon: RiSettings3Fill, ink: 'text-rose-600' },
 }

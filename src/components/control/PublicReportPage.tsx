@@ -320,7 +320,7 @@ export default function PublicReportPage() {
       </div>
 
       <div className="space-y-3 overflow-y-auto px-4 py-3">
-        <p className="rounded-md border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs leading-snug text-emerald-900">
+        <p className="rounded-md border border-blue-100 bg-blue-50 px-3 py-2 text-xs leading-snug text-blue-900">
           Форма для <strong>прораба</strong> по этому объекту. Строители отчёт не заполняют.
         </p>
 
@@ -374,7 +374,7 @@ export default function PublicReportPage() {
                   onClick={() => fileRef.current?.click()}
                   className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-sm font-medium ${
                     hasMedia
-                      ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                      ? 'border-blue-300 bg-blue-50 text-blue-700'
                       : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                   }`}
                 >

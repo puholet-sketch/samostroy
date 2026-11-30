@@ -266,17 +266,17 @@ function ControlClientPickerModal({
                     type="button"
                     onClick={() => select(c)}
                     className={`flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm hover:bg-blue-50/70 ${
-                      selected ? 'bg-emerald-50' : ''
+                      selected ? 'bg-blue-50' : ''
                     }`}
                   >
                     <span
                       className={`min-w-0 flex-1 truncate font-medium ${
-                        selected ? 'text-emerald-900' : 'text-gray-900'
+                        selected ? 'text-blue-900' : 'text-gray-900'
                       }`}
                     >
                       {c.name || 'Без имени'}
                       {selected ? (
-                        <span className="ml-2 text-[11px] font-normal text-emerald-700">текущий</span>
+                        <span className="ml-2 text-[11px] font-normal text-blue-700">текущий</span>
                       ) : null}
                     </span>
                     <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-emerald-800">
@@ -385,7 +385,7 @@ function ObjectCalendarSlide({
   }
 
   return (
-    <div className="overflow-visible rounded-lg border border-emerald-300 bg-white p-2.5 shadow-sm ring-1 ring-emerald-100 sm:p-3">
+    <div className="overflow-visible rounded-lg border border-blue-300 bg-white p-2.5 shadow-sm ring-1 ring-blue-100 sm:p-3">
       <div className="mb-2 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-gray-900 sm:text-base">
@@ -706,7 +706,7 @@ export default function ObjectControlPage() {
                 type="button"
                 onClick={openPeriodReport}
                 disabled={!periodFrom || !periodTo}
-                className="inline-flex h-9 items-center justify-center rounded-md bg-emerald-600 px-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-9 items-center justify-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Сводный
               </button>
@@ -769,7 +769,7 @@ export default function ObjectControlPage() {
           <button
             type="button"
             onClick={() => setClientPickerOpen(true)}
-            className="inline-flex h-10 w-full items-center justify-center rounded-md border border-dashed border-emerald-300 bg-emerald-50/60 px-3 text-sm font-semibold text-emerald-900 hover:bg-emerald-50 sm:w-auto sm:min-w-[12rem]"
+            className="inline-flex h-10 w-full items-center justify-center rounded-md border border-dashed border-blue-300 bg-blue-50/60 px-3 text-sm font-semibold text-blue-900 hover:bg-blue-50 sm:w-auto sm:min-w-[12rem]"
           >
             Выбрать клиента
           </button>
@@ -859,7 +859,7 @@ export default function ObjectControlPage() {
                         onClick={() => setObjectId(o.id)}
                         className={`shrink-0 max-w-[12rem] truncate rounded-md border px-2.5 py-1.5 text-[11px] font-medium ${
                           active
-                            ? 'border-emerald-400 bg-emerald-50 text-emerald-900'
+                            ? 'border-blue-400 bg-blue-50 text-blue-900'
                             : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                         }`}
                         title={o.address || o.title}
@@ -922,7 +922,7 @@ export default function ObjectControlPage() {
                       onClick={() => setObjectId(o.id)}
                       className={`h-2.5 rounded-full transition-all ${
                         o.id === objectId
-                          ? 'w-5 bg-emerald-500'
+                          ? 'w-5 bg-blue-500'
                           : 'w-2.5 bg-gray-300 hover:bg-gray-400'
                       }`}
                     />
@@ -942,7 +942,7 @@ export default function ObjectControlPage() {
               type="button"
               onClick={openPeriodReport}
               disabled={!periodFrom || !periodTo}
-              className="inline-flex h-11 items-center justify-center rounded-md bg-emerald-600 text-sm font-semibold text-white disabled:opacity-50"
+              className="inline-flex h-11 items-center justify-center rounded-md bg-blue-600 text-sm font-semibold text-white disabled:opacity-50"
             >
               Сводный
             </button>
