@@ -14,8 +14,6 @@ import {
 import { telHref } from '../../lib/phoneActions'
 import {
   btnPrimaryCls,
-  registryActionLinkCls,
-  registryActionMutedCls,
   registryLinkCls,
   registryRowCls,
   registryTableCls,
@@ -180,7 +178,7 @@ export default function ClientsListPage() {
             onChange={(e) => setQPhone(e.target.value)}
             autoComplete="off"
           />
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2 sm:contents">
+          <div className="grid grid-cols-1 gap-2 sm:contents">
             <select
               className={`${filterCls} h-[34px] w-full sm:max-w-xs sm:flex-1`}
               value={qChannel}
@@ -193,20 +191,22 @@ export default function ClientsListPage() {
                 </option>
               ))}
             </select>
-            <label className="inline-flex h-[34px] items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 text-sm text-gray-800 shadow-sm">
-              <input
-                type="checkbox"
-                checked={onlyInWork}
-                onChange={(e) => setOnlyInWork(e.target.checked)}
-              />
-              <span className="whitespace-nowrap">В работе</span>
-            </label>
-            <button
-              type="submit"
-              className="inline-flex h-[34px] min-w-[5.5rem] items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
-            >
-              Найти
-            </button>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:contents">
+              <label className="inline-flex h-[34px] items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 text-sm text-gray-800 shadow-sm">
+                <input
+                  type="checkbox"
+                  checked={onlyInWork}
+                  onChange={(e) => setOnlyInWork(e.target.checked)}
+                />
+                <span className="whitespace-nowrap">В работе</span>
+              </label>
+              <button
+                type="submit"
+                className="inline-flex h-[34px] min-w-[5.5rem] items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
+              >
+                Найти
+              </button>
+            </div>
           </div>
         </form>
 
@@ -220,22 +220,20 @@ export default function ClientsListPage() {
               className={`sticky top-0 z-10 shadow-[0_1px_0_0_rgba(229,231,235,1)] ${registryTheadCls}`}
             >
               <tr>
-                <th className={`min-w-[14rem] whitespace-nowrap ${registryThCls}`}>
+                <th className={`min-w-[9rem] sm:min-w-[14rem] ${registryThCls}`}>
                   ФИО / Организация
                 </th>
                 <th className={`whitespace-nowrap ${registryThCls}`}>Телефон</th>
-                <th className={`whitespace-nowrap ${registryThCls}`}>Канал</th>
                 <th className={`hidden whitespace-nowrap md:table-cell ${registryThCls}`}>
                   Город
                 </th>
                 <th className={`whitespace-nowrap ${registryThCls}`}>В работе</th>
-                <th className={registryThCls}>Действия</th>
               </tr>
             </thead>
             <tbody className={`${registryTbodyCls} bg-white`}>
               {pageRows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className={`${registryTdCls} py-6 text-center text-gray-500`}>
+                  <td colSpan={4} className={`${registryTdCls} py-6 text-center text-gray-500`}>
                     Ничего не найдено
                   </td>
                 </tr>
@@ -251,12 +249,13 @@ export default function ClientsListPage() {
                     onClick={() => navigate(`/clients/${c.id}/main`)}
                   >
                     <td
-                      className={`min-w-[14rem] whitespace-nowrap font-medium text-gray-900 ${registryTdCls}`}
+                      className={`min-w-0 max-w-[11rem] font-medium text-gray-900 sm:min-w-[14rem] sm:max-w-none ${registryTdCls}`}
                     >
                       <Link
                         to={`/clients/${c.id}/main`}
-                        className={`whitespace-nowrap ${registryLinkCls}`}
+                        className={`block truncate ${registryLinkCls}`}
                         onClick={(e) => e.stopPropagation()}
+                        title={c.name || 'Без имени'}
                       >
                         {c.name || 'Без имени'}
                       </Link>
@@ -278,9 +277,6 @@ export default function ClientsListPage() {
                         <span className="text-gray-400">—</span>
                       )}
                     </td>
-                    <td className={`whitespace-nowrap text-gray-600 ${registryTdCls}`}>
-                      {c.channel || '—'}
-                    </td>
                     <td
                       className={`hidden whitespace-nowrap text-gray-600 md:table-cell ${registryTdCls}`}
                     >
@@ -294,25 +290,6 @@ export default function ClientsListPage() {
                       ) : (
                         <span className="text-[11px] text-gray-400">—</span>
                       )}
-                    </td>
-                    <td
-                      className={registryTdCls}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className="flex min-w-[7.5rem] flex-col gap-1 sm:min-w-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-0.5">
-                        <Link
-                          to={`/clients/${c.id}/main`}
-                          className={registryActionLinkCls}
-                        >
-                          Открыть
-                        </Link>
-                        <Link
-                          to={`/clients/${c.id}/docs`}
-                          className={registryActionMutedCls}
-                        >
-                          Документы
-                        </Link>
-                      </div>
                     </td>
                   </tr>
                 )

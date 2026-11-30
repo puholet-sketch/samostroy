@@ -2,14 +2,13 @@
   "v": 4,
   "updated": "2026-11-30",
   "status": "active",
-  "goal": "UI: unified pastel buttons · 2026-11-30-p",
-  "next": "Confirm CDN stamp/bundle after gh-pages deploy",
+  "goal": "Clients list slim columns · 2026-11-30-q",
+  "next": "Confirm CDN stamp after deploy; leave concurrent mobile WIP untouched",
   "blockers": [],
   "hot_files": [
-    "src/components/documents/docUi.tsx",
-    "src/styles/globals.css",
-    "src/components/documents/DocCardModal.tsx",
+    "src/components/clients/ClientsListPage.tsx",
     "data/changelog.json",
+    "data/releases/2026-11-30-q.md",
     "src/lib/buildStamp.ts"
   ]
 }
