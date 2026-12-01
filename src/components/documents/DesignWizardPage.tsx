@@ -13,6 +13,7 @@ import {
   markDocIssued,
   upsertIssuedDoc,
 } from '../../lib/docRegistry'
+import { docLogShape, logDocs } from '../../lib/docsIssueLog'
 import { generateDesignDoc } from '../../lib/generateDocs'
 import { formatMoney } from '../../lib/moneyRu'
 import { loadClients, saveClients } from '../../lib/clients'
@@ -62,7 +63,26 @@ export default function DesignWizardPage() {
 
   useEffect(() => {
     document.title = 'Договор дизайна — СамоСтрой'
+    logDocs('wizard.start', {
+      wizard: 'design',
+      docIdParam: docIdParam || null,
+      clientId: searchParams.get('clientId'),
+      objectId: searchParams.get('objectId'),
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount once
   }, [])
+
+  useEffect(() => {
+    logDocs('wizard.step', {
+      wizard: 'design',
+      step,
+      clientId: picker.clientId || null,
+      objectId: picker.objectId || null,
+      tariffId,
+      editDocId: editDocId || null,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- step transitions
+  }, [step])
 
   // Rehydrate from registry when ?docId=
   useEffect(() => {
@@ -158,6 +178,16 @@ export default function DesignWizardPage() {
     try {
       const number = lockedNumber || allocateContractNumber()
       const addr = picker.selectedObject.address || picker.selectedObject.title
+      logDocs('wizard.issue.start', {
+        wizard: 'design',
+        clientId: picker.client.id,
+        objectId: picker.selectedObject.id,
+        contractNumber: number,
+        kind: 'design',
+        status: 'issued',
+        amounts: { total, areaM2: area },
+        tariffId,
+      })
       await generateDesignDoc(picker.client, {
         number,
         date,
@@ -185,6 +215,10 @@ export default function DesignWizardPage() {
         docDate: date,
       })
       markDocIssued(saved.id)
+      logDocs('wizard.issue.persisted', {
+        wizard: 'design',
+        record: docLogShape(saved),
+      })
       const all = loadClients()
       const next = all.map((c) => {
         if (c.id !== picker.client!.id) return c

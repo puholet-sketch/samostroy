@@ -4,6 +4,8 @@
  * Сметы без договора — отдельный счётчик С-N.
  */
 
+import { docLogShape, logDocs } from './docsIssueLog'
+
 export type ContractDocKind = 'design' | 'repair' | 'furniture'
 export type IssuedDocKind = ContractDocKind | 'act' | 'tz' | 'smeta'
 
@@ -83,14 +85,24 @@ function saveAll(list: IssuedDoc[]) {
   localStorage.setItem(DOCS_KEY, JSON.stringify(list))
 }
 
+/** Unique id — Date.now alone collides when repair+tz+smeta upsert in one tick. */
+let docIdSeq = 0
+export function newIssuedDocId(): string {
+  docIdSeq += 1
+  return `doc-${Date.now()}-${docIdSeq}-${Math.random().toString(36).slice(2, 7)}`
+}
+
 export function listIssuedDocs(filter?: {
   kind?: IssuedDocKind | IssuedDocKind[]
   clientId?: string
   objectId?: string
   status?: IssuedDoc['status']
   q?: string
+  /** Emit registry.filter log (UI tabs only — avoid spam from internal calls). */
+  log?: boolean
 }): IssuedDoc[] {
-  let list = loadAll()
+  const before = loadAll()
+  let list = before
   if (filter?.kind) {
     const kinds = Array.isArray(filter.kind) ? filter.kind : [filter.kind]
     list = list.filter((d) => kinds.includes(d.kind))
@@ -121,11 +133,30 @@ export function listIssuedDocs(filter?: {
     if (k === 'smeta') return 2
     return 3
   }
-  return list.sort((a, b) => {
+  const sorted = list.sort((a, b) => {
     const d = ts(b) - ts(a)
     if (d !== 0) return d
     return kindRank(a.kind) - kindRank(b.kind)
   })
+  if (filter?.log) {
+    const byKind: Record<string, number> = {}
+    for (const d of before) byKind[d.kind] = (byKind[d.kind] || 0) + 1
+    logDocs('registry.filter', {
+      wizard: 'registry',
+      filter: {
+        kind: filter.kind ?? null,
+        clientId: filter.clientId ?? null,
+        objectId: filter.objectId ?? null,
+        status: filter.status ?? null,
+        q: filter.q ?? null,
+      },
+      totalInStorage: before.length,
+      matched: sorted.length,
+      byKind,
+      sample: sorted.slice(0, 8).map(docLogShape),
+    })
+  }
+  return sorted
 }
 
 export function getIssuedDoc(id: string): IssuedDoc | undefined {
@@ -234,8 +265,9 @@ export function upsertIssuedDoc(
 ): IssuedDoc {
   const now = new Date().toISOString()
   const list = loadAll()
-  const id = partial.id ?? `doc-${Date.now()}`
+  const id = partial.id ?? newIssuedDocId()
   const idx = list.findIndex((d) => d.id === id)
+  const prev = idx >= 0 ? list[idx] : undefined
   const row: IssuedDoc = {
     ...partial,
     id,
@@ -245,7 +277,27 @@ export function upsertIssuedDoc(
   if (idx >= 0) list[idx] = { ...list[idx], ...row, createdAt: list[idx].createdAt, updatedAt: now }
   else list.unshift(row)
   saveAll(list)
-  return list.find((d) => d.id === id)!
+  const saved = list.find((d) => d.id === id)!
+  const kindChanged = Boolean(prev && prev.kind !== saved.kind)
+  logDocs(kindChanged ? 'registry.upsert.kind_change' : 'registry.upsert', {
+    wizard: 'registry',
+    action: idx >= 0 ? 'update' : 'insert',
+    /** kind_change after same-ms id collision used to turn repair → smeta */
+    kindChanged,
+    previousKind: prev?.kind ?? null,
+    record: docLogShape(saved),
+  })
+  if (kindChanged) {
+    logDocs('registry.upsert.WARN_kind_overwrite', {
+      wizard: 'registry',
+      id,
+      from: prev!.kind,
+      to: saved.kind,
+      hint:
+        'Запись сменила kind — раньше так ломался пакет ремонта (один Date.now id на repair+tz+smeta). Проверьте newIssuedDocId.',
+    })
+  }
+  return saved
 }
 
 export function updateIssuedDoc(
@@ -276,12 +328,79 @@ export function deleteIssuedDoc(id: string): boolean {
 
 /** Согласованные договоры ремонта (для актов). */
 export function listAgreedRepairContracts(clientId?: string, objectId?: string): IssuedDoc[] {
-  return listIssuedDocs({
+  const all = loadAll()
+  const matched = listIssuedDocs({
     kind: 'repair',
     status: 'agreed',
     clientId,
     objectId,
   })
+
+  const excluded: {
+    id: string
+    reason: string
+    kind: string
+    status: string
+    contractNumber?: string
+    title?: string
+    parentContractId?: string
+  }[] = []
+
+  for (const d of all) {
+    if (clientId && d.clientId !== clientId) continue
+    if (objectId && d.objectId !== objectId) continue
+    if (d.kind === 'repair' && d.status === 'agreed') continue
+
+    if (d.kind === 'repair' && d.status !== 'agreed') {
+      excluded.push({
+        id: d.id,
+        reason: `status≠agreed (сейчас «${d.status}»)`,
+        kind: d.kind,
+        status: d.status,
+        contractNumber: d.contractNumber,
+        title: d.title,
+      })
+      continue
+    }
+    /** Package child smeta often survived alone after id collision — looks like «договор» but kind=smeta. */
+    if (
+      d.kind === 'smeta' &&
+      (d.parentContractId ||
+        /смет[аы]\s+к\s+дог/i.test(d.title || '') ||
+        Boolean(d.contractNumber && !/^С-/i.test(d.contractNumber)))
+    ) {
+      const parentOk = d.parentContractId
+        ? Boolean(all.find((x) => x.id === d.parentContractId && x.kind === 'repair'))
+        : false
+      excluded.push({
+        id: d.id,
+        reason: parentOk
+          ? 'kind=smeta (дочерняя смета к ремонту — в акты не попадает, нужен kind=repair)'
+          : 'kind=smeta без живого parent repair (похоже на коллизию id пакета: осталась только смета)',
+        kind: d.kind,
+        status: d.status,
+        contractNumber: d.contractNumber,
+        title: d.title,
+        parentContractId: d.parentContractId,
+      })
+    }
+  }
+
+  logDocs('acts.eligibility', {
+    wizard: 'acts',
+    clientId: clientId ?? null,
+    objectId: objectId ?? null,
+    eligibleCount: matched.length,
+    eligible: matched.map(docLogShape),
+    excludedCount: excluded.length,
+    excluded: excluded.slice(0, 20),
+    hint:
+      matched.length === 0
+        ? 'Акты требуют kind=repair + status=agreed. Если «договоры» есть только как Смета — перевыпустите ремонт после фикса id.'
+        : undefined,
+  })
+
+  return matched
 }
 
 /** Следующий номер акта по этапам для договора: 1…N */

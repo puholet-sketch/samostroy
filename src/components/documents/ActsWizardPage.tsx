@@ -19,6 +19,7 @@ import {
   upsertIssuedDoc,
   type IssuedDoc,
 } from '../../lib/docRegistry'
+import { docLogShape, logDocs } from '../../lib/docsIssueLog'
 import { generateAktDoc } from '../../lib/generateDocs'
 import { formatMoney } from '../../lib/moneyRu'
 import CalculatorPanel from '../calculator/CalculatorPanel'
@@ -52,9 +53,29 @@ export default function ActsWizardPage() {
   const [versionId, setVersionId] = useState('')
   const [calcTick, setCalcTick] = useState(0)
 
+  function refreshContracts() {
+    const list = listAgreedRepairContracts()
+    setContracts(list)
+    return list
+  }
+
   useEffect(() => {
     document.title = 'Акты выполненных работ — СамоСтрой'
-    setContracts(listAgreedRepairContracts())
+    logDocs('wizard.start', {
+      wizard: 'acts',
+      docIdParam: docIdParam || null,
+    })
+    refreshContracts()
+    const onVis = () => {
+      if (document.visibilityState === 'visible') refreshContracts()
+    }
+    window.addEventListener('focus', refreshContracts)
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      window.removeEventListener('focus', refreshContracts)
+      document.removeEventListener('visibilitychange', onVis)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount + focus refresh
   }, [])
 
   useEffect(() => {
@@ -206,6 +227,18 @@ export default function ActsWizardPage() {
     try {
       const stageNo = lockedStage ?? nextActStageNumber(contract.id)
       const number = String(stageNo)
+      logDocs('wizard.issue.start', {
+        wizard: 'acts',
+        parentContract: docLogShape(contract),
+        stageNo,
+        lines: picked.length,
+        amounts: { aktTotal, paid },
+        calcVersionStatus: activeVersion
+          ? activeVersion.agreed
+            ? 'agreed'
+            : 'draft'
+          : null,
+      })
       await generateAktDoc(client, {
         number,
         date,
@@ -248,7 +281,11 @@ export default function ActsWizardPage() {
         })),
       })
       markDocIssued(saved.id)
-      setContracts(listAgreedRepairContracts())
+      logDocs('wizard.issue.persisted', {
+        wizard: 'acts',
+        record: docLogShape(saved),
+      })
+      refreshContracts()
       setLockedStage(stageNo)
       setMsg(
         editing

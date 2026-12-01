@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { logDocs } from '../../lib/docsIssueLog'
 import DocRegistryPanel from './DocRegistryPanel'
 import { btnSoftPrimaryCls } from './docUi'
 
@@ -37,6 +38,10 @@ const VIEWPORT_FILL =
 export default function DocumentsHub() {
   useEffect(() => {
     document.title = 'Договоры — СамоСтрой'
+    logDocs('hub.start', {
+      wizard: 'hub',
+      tiles: TILES.map((t) => t.to),
+    })
   }, [])
 
   return (

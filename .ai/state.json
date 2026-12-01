@@ -2,13 +2,14 @@
   "v": 4,
   "updated": "2026-12-01",
   "status": "active",
-  "goal": "Control toolbar single row — deploy by",
-  "next": "Commit + push master + GITHUB_PAGES build + gh-pages + CDN",
+  "goal": "Docs issue logging + fix repair id collision → deploy bz",
+  "next": "Ctrl+F5; re-issue repair; confirm 3 registry rows + Acts list; Console filter samostroy:docs",
   "blockers": [],
   "hot_files": [
-    "src/components/control/ObjectControlPage.tsx",
+    "src/lib/docRegistry.ts",
+    "src/lib/docsIssueLog.ts",
+    "src/components/documents/RepairWizardPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-01-by.md",
     "src/lib/buildStamp.ts"
   ]
 }

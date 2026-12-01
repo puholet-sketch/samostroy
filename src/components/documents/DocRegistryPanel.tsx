@@ -121,10 +121,25 @@ export default function DocRegistryPanel() {
         clientId: clientId || undefined,
         objectId: objectId || undefined,
         q: q || undefined,
+        log: true,
       })
     },
-    [kind, clientId, objectId, q, tick],
+    // log once per filter change / storage refresh — not every keystroke in q
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- q logged when tick/filters change
+    [kind, clientId, objectId, tick],
   )
+
+  const docsFiltered = useMemo(() => {
+    if (!q.trim()) return docs
+    const s = q.trim().toLowerCase()
+    return docs.filter((d) =>
+      [d.title, d.contractNumber, d.objectAddress, d.stageName, d.id]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(s),
+    )
+  }, [docs, q])
 
   const client = clients.find((c) => c.id === clientId)
   const objects = client?.objects ?? []
@@ -236,7 +251,7 @@ export default function DocRegistryPanel() {
       )}
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-        {docs.length === 0 ? (
+        {docsFiltered.length === 0 ? (
           <>
             <table className={`shrink-0 ${registryTableCls}`}>{tableHead}</table>
             <div className="flex min-h-0 flex-1 items-center justify-center px-3 py-6 text-center text-sm text-gray-500">
@@ -248,7 +263,7 @@ export default function DocRegistryPanel() {
             <table className={registryTableCls}>
               {tableHead}
               <tbody className={registryTbodyCls}>
-                {docs.map((d) => {
+                {docsFiltered.map((d) => {
                   const c = clients.find((x) => x.id === d.clientId)
                   const href = wizardHrefForDoc(d)
                   const dirty = isDocDirtyVsIssued(d)

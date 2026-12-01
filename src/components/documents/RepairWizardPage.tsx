@@ -21,6 +21,7 @@ import {
   markDocIssued,
   upsertIssuedDoc,
 } from '../../lib/docRegistry'
+import { docLogShape, logDocs } from '../../lib/docsIssueLog'
 import {
   generateRemontDoc,
   generateSmetaDoc,
@@ -88,6 +89,14 @@ export default function RepairWizardPage() {
 
   useEffect(() => {
     document.title = 'Договор ремонта — СамоСтрой'
+    logDocs('wizard.start', {
+      wizard: 'repair',
+      docIdParam: docIdParam || null,
+      fromSmetaId: fromSmetaId || null,
+      clientId: searchParams.get('clientId'),
+      objectId: searchParams.get('objectId'),
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount once
   }, [])
 
   useEffect(() => {
@@ -206,6 +215,25 @@ export default function RepairWizardPage() {
   )
   const editing = Boolean(editDocId && lockedNumber)
 
+  useEffect(() => {
+    logDocs('wizard.step', {
+      wizard: 'repair',
+      step,
+      clientId: picker.clientId || null,
+      objectId: picker.objectId || null,
+      editDocId: editDocId || null,
+      lockedNumber: lockedNumber || null,
+      versionId: versionId || null,
+      issueVersionAgreed: Boolean(issueVersion?.agreed),
+      calcVersionStatus: issueVersion
+        ? issueVersion.agreed
+          ? 'agreed'
+          : 'draft'
+        : null,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- step transitions
+  }, [step])
+
   function refreshVersions() {
     if (!picker.clientId || !picker.objectId) return
     setVersions(listCalcVersions(picker.clientId, picker.objectId))
@@ -313,6 +341,25 @@ export default function RepairWizardPage() {
       const area = picker.selectedObject.areaM2 || 0
       const objectTitle = picker.selectedObject.title || ''
 
+      logDocs('wizard.issue.start', {
+        wizard: 'repair',
+        clientId: picker.client.id,
+        objectId: picker.selectedObject.id,
+        contractNumber: number,
+        kind: 'repair',
+        status: 'agreed',
+        amounts: { total: ver.total, baseTotal: ver.baseTotal, discountPct: ver.discountPct },
+        calcVersion: {
+          id: ver.id,
+          label: ver.label,
+          status: ver.agreed ? 'agreed' : 'draft',
+        },
+        editDocId: editDocId || null,
+        tzDocId: tzDocId || null,
+        smetaDocId: smetaDocId || null,
+        note: 'Пишем 3 записи с уникальными id (repair + tz + smeta); Acts смотрят только kind=repair+agreed',
+      })
+
       // Реестр сначала: Acts видят kind=repair даже при сбое PDF.
       const doc = upsertIssuedDoc({
         id: editDocId || undefined,
@@ -370,6 +417,15 @@ export default function RepairWizardPage() {
       })
       setTzDocId(tz.id)
       setSmetaDocId(smeta.id)
+
+      logDocs('wizard.issue.persisted', {
+        wizard: 'repair',
+        packageIds: { repair: doc.id, tz: tz.id, smeta: smeta.id },
+        distinctIds: new Set([doc.id, tz.id, smeta.id]).size === 3,
+        records: [doc, tz, smeta].map(docLogShape),
+        rootCauseFix:
+          'newIssuedDocId() — без этого Date.now() коллизия превращала пакет в одну запись kind=smeta',
+      })
 
       const all = loadClients()
       saveClients(

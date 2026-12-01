@@ -19,6 +19,7 @@ import {
   STANDALONE_SMETA_CLIENT,
   upsertIssuedDoc,
 } from '../../lib/docRegistry'
+import { docLogShape, logDocs } from '../../lib/docsIssueLog'
 import { generateSmetaDoc } from '../../lib/generateDocs'
 import { formatMoney } from '../../lib/moneyRu'
 import CalculatorPanel, {
@@ -48,7 +49,10 @@ export default function SmetaWizardPage() {
   const docIdParam = searchParams.get('docId') || ''
   const hydratedRef = useRef('')
   /** Стабильный id сметы с первого шага — версии калькулятора привязаны к нему. */
-  const sessionIdRef = useRef(docIdParam || `doc-smeta-${Date.now()}`)
+  const sessionIdRef = useRef(
+    docIdParam ||
+      `doc-smeta-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+  )
   const [step, setStep] = useState(1)
   const [date, setDate] = useState(todayIso)
   const [city, setCity] = useState('Москва')
@@ -73,7 +77,24 @@ export default function SmetaWizardPage() {
 
   useEffect(() => {
     document.title = 'Смета без договора — СамоСтрой'
+    logDocs('wizard.start', {
+      wizard: 'smeta',
+      docIdParam: docIdParam || null,
+      sessionId: sessionIdRef.current,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount once
   }, [])
+
+  useEffect(() => {
+    logDocs('wizard.step', {
+      wizard: 'smeta',
+      step,
+      editDocId: editDocId || null,
+      versionId: versionId || null,
+      address: address || null,
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- step transitions
+  }, [step])
 
   useEffect(() => {
     if (!docIdParam || hydratedRef.current === docIdParam) return
@@ -210,6 +231,20 @@ export default function SmetaWizardPage() {
         section: l.section || 'Прочее',
       }))
 
+      logDocs('wizard.issue.start', {
+        wizard: 'smeta',
+        contractNumber: number,
+        kind: 'smeta',
+        status: 'issued',
+        standalone: true,
+        amounts: { total: ver.total, baseTotal: ver.baseTotal, discountPct: ver.discountPct },
+        calcVersion: {
+          id: ver.id,
+          label: ver.label,
+          status: ver.agreed ? 'agreed' : 'draft',
+        },
+      })
+
       await generateSmetaDoc(stub, {
         number,
         date,
@@ -246,6 +281,10 @@ export default function SmetaWizardPage() {
       })
 
       markDocIssued(doc.id)
+      logDocs('wizard.issue.persisted', {
+        wizard: 'smeta',
+        record: docLogShape(doc),
+      })
       setEditDocId(doc.id)
       setLockedNumber(number)
       setIssuedNumber(number)

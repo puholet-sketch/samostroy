@@ -1,5 +1,40 @@
 [
   {
+    "id": "2026-12-01-bz",
+    "at": "2026-12-01T11:50:00+03:00",
+    "title": "Документы · лог выпуска + фикс id пакета ремонта",
+    "items": [
+      {
+        "section": "Документы",
+        "text": "Корневой баг: при выпуске ремонта repair+ТЗ+смета получали один Date.now() id и оставалась только kind=smeta — поэтому Акты не видели договоры"
+      },
+      {
+        "section": "Документы",
+        "text": "newIssuedDocId(): уникальные id (timestamp+seq+random); пакет снова пишет 3 разные записи, Acts: kind=repair+agreed"
+      },
+      {
+        "section": "Документы",
+        "text": "Лог цепочки [samostroy:docs]: wizard.start/step/issue, generateDocs.download, registry.upsert/filter, acts.eligibility (+ буфер localStorage)"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-12-01 · Docs issue chain log + id fix"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-12-01-bz",
+        "href": "/updates/2026-12-01-bz",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-12-01-by",
     "at": "2026-12-01T01:05:00+03:00",
     "title": "Контроль · тулбар и легенда в один ряд",

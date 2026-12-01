@@ -17,6 +17,7 @@ import {
 } from 'docx'
 import type { ClientCard } from './clients'
 import { CONTRACTOR } from './contractor'
+import { logDocs } from './docsIssueLog'
 import {
   getDesignTariff,
   includedDesignStages,
@@ -368,7 +369,11 @@ function docShell(children: FileChild[], headerHint: string): Document {
   })
 }
 
-async function downloadDoc(doc: Document, filename: string) {
+async function downloadDoc(
+  doc: Document,
+  filename: string,
+  meta?: { kind?: string; wizard?: string; contractNumber?: string },
+) {
   const blob = await Packer.toBlob(doc)
   let downloadPdfFromDocxBlob: (typeof import('./docPdf'))['downloadPdfFromDocxBlob']
   let downloadDocxBlob: (typeof import('./docPdf'))['downloadDocxBlob']
@@ -380,6 +385,13 @@ async function downloadDoc(doc: Document, filename: string) {
     )
   }
   const base = filename.replace(/\.(pdf|docx)$/i, '')
+  logDocs('generateDocs.download', {
+    wizard: meta?.wizard ?? 'generateDocs',
+    kind: meta?.kind ?? null,
+    contractNumber: meta?.contractNumber ?? null,
+    filenameBase: base,
+    blobBytes: blob.size,
+  })
   // Word first — filled contract even if PDF rasterization fails in the browser.
   downloadDocxBlob(blob, `${base}.docx`)
   await downloadPdfFromDocxBlob(blob, `${base}.pdf`)
@@ -1240,22 +1252,38 @@ export async function buildSmetaDocument(client: ClientCard, form: SmetaForm): P
 
 export async function generateRemontDoc(client: ClientCard, form: RemontForm) {
   const doc = await buildRemontDocument(client, form)
-  await downloadDoc(doc, `Dogovor_remont_${form.number || client.id}.pdf`)
+  await downloadDoc(doc, `Dogovor_remont_${form.number || client.id}.pdf`, {
+    kind: 'repair',
+    wizard: 'repair',
+    contractNumber: form.number,
+  })
 }
 
 export async function generateDesignDoc(client: ClientCard, form: DesignForm) {
   const doc = await buildDesignDocument(client, form)
-  await downloadDoc(doc, `Dogovor_design_${form.number || client.id}.pdf`)
+  await downloadDoc(doc, `Dogovor_design_${form.number || client.id}.pdf`, {
+    kind: 'design',
+    wizard: 'design',
+    contractNumber: form.number,
+  })
 }
 
 export async function generateAktDoc(client: ClientCard, form: AktForm) {
   const doc = await buildAktDocument(client, form)
-  await downloadDoc(doc, `Akt_${form.number || client.id}.pdf`)
+  await downloadDoc(doc, `Akt_${form.number || client.id}.pdf`, {
+    kind: 'act',
+    wizard: 'acts',
+    contractNumber: form.contractNumber || form.number,
+  })
 }
 
 export async function generateSmetaDoc(client: ClientCard, form: SmetaForm) {
   const doc = await buildSmetaDocument(client, form)
-  await downloadDoc(doc, `Smeta_${form.number || client.id}.pdf`)
+  await downloadDoc(doc, `Smeta_${form.number || client.id}.pdf`, {
+    kind: 'smeta',
+    wizard: 'smeta',
+    contractNumber: form.number,
+  })
 }
 
 export async function generateTzStubDoc(
@@ -1270,5 +1298,13 @@ export async function generateTzStubDoc(
   },
 ) {
   const doc = await buildTzStubDocument(client, form)
-  await downloadDoc(doc, `TZ_stub_remont_${form.contractNumber || form.number || client.id}.pdf`)
+  await downloadDoc(
+    doc,
+    `TZ_stub_remont_${form.contractNumber || form.number || client.id}.pdf`,
+    {
+      kind: 'tz',
+      wizard: 'repair',
+      contractNumber: form.contractNumber || form.number,
+    },
+  )
 }

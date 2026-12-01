@@ -14,6 +14,7 @@ import {
   type IssuedDoc,
   type IssuedDocKind,
 } from './docRegistry'
+import { docLogShape, logDocs } from './docsIssueLog'
 import {
   generateAktDoc,
   generateDesignDoc,
@@ -107,6 +108,12 @@ export async function downloadIssuedDocPdf(doc: IssuedDoc): Promise<void> {
     doc.kind === 'act'
       ? String(doc.actStageNumber ?? doc.contractNumber ?? '')
       : doc.contractNumber || ''
+
+  logDocs('registry.redownload', {
+    wizard: 'registry',
+    record: docLogShape(doc),
+    generateKind: doc.kind,
+  })
 
   if (doc.kind === 'design') {
     const tariffId = designTariffId(doc)
