@@ -177,6 +177,21 @@ export const registryActionMutedCls =
   'inline whitespace-nowrap text-[11px] font-medium text-gray-600 hover:underline'
 export const registryActionSepCls = 'select-none text-[11px] text-gray-300'
 
+/**
+ * Soft sky icon CTA in the sticky «Действия» column — opens DocCardModal.
+ * Compact h-7 twin of {@link btnSoftPrimaryCompactCls}, square for ⋯.
+ */
+export const registryActionIconBtnCls =
+  'inline-flex h-7 w-7 items-center justify-center rounded-md border border-sky-200 bg-sky-100 text-sky-800 transition-colors hover:bg-sky-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300'
+
+/** Sticky-right header cell — corner of sticky thead + sticky actions. */
+export const registryStickyActionThCls =
+  'sticky top-0 right-0 z-30 w-10 min-w-[2.5rem] max-w-[2.5rem] bg-gray-50 px-1.5 py-1.5 text-center font-medium shadow-[-6px_0_8px_-6px_rgba(15,23,42,0.12)]'
+
+/** Sticky-right body cell — pair with row `group` for hover/highlight bg. */
+export const registryStickyActionTdCls =
+  'sticky right-0 z-[1] w-10 min-w-[2.5rem] max-w-[2.5rem] whitespace-nowrap bg-white px-1.5 py-1.5 text-center align-middle shadow-[-6px_0_8px_-6px_rgba(15,23,42,0.12)] group-hover:bg-gray-50/80'
+
 export function Field({
   label,
   children,

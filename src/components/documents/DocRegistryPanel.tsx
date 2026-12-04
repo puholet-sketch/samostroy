@@ -1,10 +1,7 @@
+import { EllipsisHorizontalIcon } from '@heroicons/react/24/outline'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { loadClients } from '../../lib/clients'
-import {
-  downloadIssuedDocPdf,
-  wizardHrefForDoc,
-} from '../../lib/docActions'
 import {
   formatCalcVersionChipLabel,
   getCalcVersion,
@@ -27,13 +24,13 @@ import {
   inputCompactCls,
   panelStripCls,
   panelTabCompactCls,
-  registryActionLinkCls,
-  registryActionMutedCls,
-  registryActionSepCls,
+  registryActionIconBtnCls,
   registryBadgeCls,
   registryLinkCls,
   registryRowCls,
   registryRowHighlightCls,
+  registryStickyActionTdCls,
+  registryStickyActionThCls,
   registryTableCls,
   registryTbodyCls,
   registryTdCls,
@@ -59,7 +56,7 @@ const HIDDEN_KIND_PARAMS = new Set(['tz', 'furniture'])
 const DOCS_STORAGE_KEY = 'samostroy:issued_docs_v1'
 const CLIENTS_STORAGE_KEY = 'samostroy:client_cards_v4'
 
-/** Full contracts registry: filters + table. Row → modal card. */
+/** Full contracts registry: filters + table. Row / ⋯ → modal card. */
 export default function DocRegistryPanel() {
   const [params, setParams] = useSearchParams()
   const location = useLocation()
@@ -70,8 +67,6 @@ export default function DocRegistryPanel() {
   const [clientId, setClientId] = useState(params.get('clientId') || '')
   const [objectId, setObjectId] = useState(params.get('objectId') || '')
   const [tick, setTick] = useState(0)
-  const [busyId, setBusyId] = useState('')
-  const [err, setErr] = useState('')
   const [cardDocId, setCardDocId] = useState('')
   const highlightFromState = (location.state as DocumentsHighlightState | null)?.highlightDocId || ''
   const highlightParam = params.get('highlight') || highlightFromState
@@ -204,20 +199,6 @@ export default function DocRegistryPanel() {
     setCardDocId(d.id)
   }
 
-  async function downloadPdf(d: IssuedDoc, e?: React.MouseEvent) {
-    e?.stopPropagation()
-    setErr('')
-    setBusyId(d.id)
-    try {
-      await downloadIssuedDocPdf(d)
-      refresh()
-    } catch (ex) {
-      setErr(ex instanceof Error ? ex.message : 'Не удалось скачать PDF')
-    } finally {
-      setBusyId('')
-    }
-  }
-
   const tableHead = (
     <thead className={`sticky top-0 z-10 ${registryTheadCls}`}>
       <tr>
@@ -228,7 +209,9 @@ export default function DocRegistryPanel() {
         <th className={registryThCls}>Объект</th>
         <th className={registryThCls}>Статус</th>
         <th className={registryThCls}>Сумма</th>
-        <th className={registryThCls}>Действия</th>
+        <th className={registryStickyActionThCls} aria-label="Действия">
+          <span className="sr-only">Действия</span>
+        </th>
       </tr>
     </thead>
   )
@@ -294,17 +277,11 @@ export default function DocRegistryPanel() {
         </div>
       </div>
 
-      {err && (
-        <p className="shrink-0 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-          {err}
-        </p>
-      )}
-
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
         {docsSorted.length === 0 ? (
           <>
             <div className="shrink-0 overflow-x-auto">
-              <table className={`min-w-[56rem] ${registryTableCls}`}>{tableHead}</table>
+              <table className={`min-w-[44rem] ${registryTableCls}`}>{tableHead}</table>
             </div>
             <div className="flex min-h-0 flex-1 items-center justify-center px-3 py-6 text-center text-xs text-gray-500">
               Нет записей — выпустите первый договор из плитки выше.
@@ -312,12 +289,11 @@ export default function DocRegistryPanel() {
           </>
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className={`min-w-[56rem] ${registryTableCls}`}>
+            <table className={`min-w-[44rem] ${registryTableCls}`}>
               {tableHead}
               <tbody className={registryTbodyCls}>
                 {docsSorted.map((d) => {
                   const c = clients.find((x) => x.id === d.clientId)
-                  const href = wizardHrefForDoc(d)
                   const dirty = isDocDirtyVsIssued(d)
                   const highlighted = highlightId === d.id
                   const calcLabel = d.calcVersionId
@@ -327,14 +303,12 @@ export default function DocRegistryPanel() {
                     : ''
                   const clientName = c?.name?.trim() || ''
                   const objectLabel = d.objectAddress || '—'
-                  const showDownload = d.kind !== 'furniture'
-                  const showEdit = Boolean(href) && d.kind !== 'furniture'
                   return (
                     <tr
                       key={d.id}
                       data-doc-id={d.id}
                       tabIndex={highlighted ? -1 : undefined}
-                      className={`${registryRowCls}${
+                      className={`group ${registryRowCls}${
                         highlighted ? ` ${registryRowHighlightCls}` : ''
                       }`}
                       onClick={() => openCard(d)}
@@ -401,41 +375,21 @@ export default function DocRegistryPanel() {
                           ? `${d.total.toLocaleString('ru-RU')} ₽`
                           : '—'}
                       </td>
-                      <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
-                        <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                          <button
-                            type="button"
-                            className={registryActionLinkCls}
-                            onClick={() => openCard(d)}
-                          >
-                            Открыть
-                          </button>
-                          {showDownload && (
-                            <>
-                              <span className={registryActionSepCls} aria-hidden>
-                                ·
-                              </span>
-                              <button
-                                type="button"
-                                disabled={busyId === d.id}
-                                className={`${registryActionLinkCls} disabled:opacity-40`}
-                                onClick={(e) => void downloadPdf(d, e)}
-                              >
-                                {busyId === d.id ? 'PDF…' : 'Скачать'}
-                              </button>
-                            </>
-                          )}
-                          {showEdit && (
-                            <>
-                              <span className={registryActionSepCls} aria-hidden>
-                                ·
-                              </span>
-                              <Link to={href!} className={registryActionMutedCls}>
-                                Изменить
-                              </Link>
-                            </>
-                          )}
-                        </div>
+                      <td
+                        className={`${registryStickyActionTdCls}${
+                          highlighted ? ' bg-sky-100/90' : ''
+                        }`}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          className={registryActionIconBtnCls}
+                          aria-label="Открыть карточку документа"
+                          title="Карточка документа"
+                          onClick={() => openCard(d)}
+                        >
+                          <EllipsisHorizontalIcon className="h-4 w-4" aria-hidden />
+                        </button>
                       </td>
                     </tr>
                   )
