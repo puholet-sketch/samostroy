@@ -12,6 +12,7 @@ import {
   TableCell,
   TableRow,
   TextRun,
+  UnderlineType,
   WidthType,
   type FileChild,
 } from 'docx'
@@ -88,13 +89,20 @@ function title(text: string): Paragraph {
 }
 
 function sectionHead(text: string): Paragraph {
+  // No paragraph border: docx-preview + html2canvas paints pBdr through mid-glyphs
+  // (red “strikethrough” on «1. ПРЕДМЕТ ДОГОВОРА»). Underline stays on the run only.
   return new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { after: 160, before: 280, line: 276 },
-    border: {
-      bottom: { style: BorderStyle.SINGLE, size: 6, color: BRAND, space: 4 },
-    },
-    children: [run(text, { bold: true, size: 24 })],
+    children: [
+      new TextRun({
+        text,
+        font: FONT,
+        bold: true,
+        size: 24,
+        underline: { type: UnderlineType.SINGLE, color: BRAND },
+      }),
+    ],
   })
 }
 
@@ -334,9 +342,8 @@ function docShell(children: FileChild[], headerHint: string): Document {
             children: [
               new Paragraph({
                 alignment: AlignmentType.RIGHT,
-                border: {
-                  bottom: { style: BorderStyle.SINGLE, size: 6, color: 'E8E4E1', space: 8 },
-                },
+                // No pBdr: html2canvas often draws paragraph borders through header text.
+                spacing: { after: 120 },
                 children: [
                   run('СамоСтрой  ·  ', { size: 16, color: '888888' }),
                   run(headerHint, { size: 16, color: '888888' }),
@@ -1142,13 +1149,20 @@ function smetaRollupTable(
 }
 
 function smetaBanner(text: string): Paragraph {
+  // Same as sectionHead: avoid pBdr (html2canvas mid-glyph strike). Underline on run.
   return new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { after: 120, before: 0 },
-    border: {
-      bottom: { style: BorderStyle.SINGLE, size: 12, color: 'A8C9A0', space: 6 },
-    },
-    children: [run(text, { bold: true, size: 32, color: '1A1A1A' })],
+    children: [
+      new TextRun({
+        text,
+        font: FONT,
+        bold: true,
+        size: 32,
+        color: '1A1A1A',
+        underline: { type: UnderlineType.SINGLE, color: 'A8C9A0' },
+      }),
+    ],
   })
 }
 
