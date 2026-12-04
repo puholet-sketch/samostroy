@@ -193,6 +193,50 @@ function clientHaystack(c: ClientCard): string {
     .toLowerCase()
 }
 
+/** Step-1 «Далее» without client — clickable gate (см. 2026-12-04-cb estimate pattern). */
+export const WIZARD_GATE_NEED_CLIENT =
+  'Выберите клиента — без этого дальнейшее оформление невозможно'
+
+export const WIZARD_GATE_NEED_OBJECT =
+  'Выберите объект — без этого дальнейшее оформление невозможно'
+
+export const WIZARD_GATE_NEED_ADDRESS =
+  'Укажите адрес объекта — без этого дальнейшее оформление невозможно'
+
+export const WIZARD_GATE_NEED_CONTRACT =
+  'Выберите согласованный договор — без этого дальнейшее оформление невозможно'
+
+export const WIZARD_GATE_NEED_ACT_LINES =
+  'Отметьте работы из согласованной сметы — без этого выпуск акта невозможен'
+
+export type ClientObjectStepGate =
+  | { ok: true }
+  | { ok: false; reason: 'need_client' | 'need_object'; message: string }
+
+/** Гейт шага «Клиент и объект» → «Далее»: сначала клиент, затем объект. */
+export function evaluateClientObjectStepGate(opts: {
+  client: unknown | null | undefined
+  objectId: string
+}): ClientObjectStepGate {
+  if (!opts.client) {
+    return { ok: false, reason: 'need_client', message: WIZARD_GATE_NEED_CLIENT }
+  }
+  if (!opts.objectId.trim()) {
+    return { ok: false, reason: 'need_object', message: WIZARD_GATE_NEED_OBJECT }
+  }
+  return { ok: true }
+}
+
+export function isWizardGateMessage(msg: string): boolean {
+  return (
+    msg === WIZARD_GATE_NEED_CLIENT ||
+    msg === WIZARD_GATE_NEED_OBJECT ||
+    msg === WIZARD_GATE_NEED_ADDRESS ||
+    msg === WIZARD_GATE_NEED_CONTRACT ||
+    msg === WIZARD_GATE_NEED_ACT_LINES
+  )
+}
+
 export function useClientObjectPicker(initialClientId = '', initialObjectId = '') {
   const [clients, setClients] = useState(() => loadClients())
   const [q, setQ] = useState('')

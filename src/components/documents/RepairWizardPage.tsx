@@ -47,7 +47,9 @@ import {
   btnSuccessSolidCls,
   calcVersionRowCls,
   documentsRegistryHighlightHref,
+  evaluateClientObjectStepGate,
   inputCls,
+  isWizardGateMessage,
   todayIso,
   useClientObjectPicker,
   wizardFooterActionsCls,
@@ -225,6 +227,19 @@ export default function RepairWizardPage() {
     issueVersion && !bufferMatchesVersion(calcSnap, issueVersion),
   )
   const editing = Boolean(editDocId && lockedNumber)
+
+  function goClientNext() {
+    const gate = evaluateClientObjectStepGate({
+      client: picker.client,
+      objectId: picker.objectId,
+    })
+    if (!gate.ok) {
+      setMsg(gate.message)
+      return
+    }
+    setMsg('')
+    setStep(2)
+  }
 
   function goEstimateNext() {
     const gate = evaluateCalcEstimateStepGate({
@@ -581,9 +596,8 @@ export default function RepairWizardPage() {
             {step === 1 && (
               <button
                 type="button"
-                disabled={!picker.client || !picker.objectId}
                 className={btnPrimaryCls}
-                onClick={() => setStep(2)}
+                onClick={goClientNext}
               >
                 Далее: смета
               </button>
@@ -627,7 +641,9 @@ export default function RepairWizardPage() {
             {msg && (
               <span
                 className={`text-sm ${
-                  msg === CALC_GATE_NEED_SAVE || msg === CALC_GATE_NEED_AGREE
+                  msg === CALC_GATE_NEED_SAVE ||
+                  msg === CALC_GATE_NEED_AGREE ||
+                  isWizardGateMessage(msg)
                     ? 'font-medium text-amber-800'
                     : 'text-gray-600'
                 }`}

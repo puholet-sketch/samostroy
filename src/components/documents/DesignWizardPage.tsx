@@ -28,7 +28,9 @@ import {
   btnSecondaryCls,
   btnSuccessSolidCls,
   documentsRegistryHighlightHref,
+  evaluateClientObjectStepGate,
   inputCls,
+  isWizardGateMessage,
   todayIso,
   useClientObjectPicker,
 } from './docUi'
@@ -165,6 +167,19 @@ export default function DesignWizardPage() {
         ? `/clients/${picker.client.id}/objects?returnTo=${encodeURIComponent(wizardReturnPath())}`
         : ''
 
+  function goClientNext() {
+    const gate = evaluateClientObjectStepGate({
+      client: picker.client,
+      objectId: picker.objectId,
+    })
+    if (!gate.ok) {
+      setMsg(gate.message)
+      return
+    }
+    setMsg('')
+    setStep(2)
+  }
+
   async function issue() {
     setMsg('')
     if (!picker.client || !picker.selectedObject) {
@@ -296,9 +311,8 @@ export default function DesignWizardPage() {
           {step === 1 && (
             <button
               type="button"
-              disabled={!picker.client || !picker.objectId}
               className={btnPrimaryCls}
-              onClick={() => setStep(2)}
+              onClick={goClientNext}
             >
               Далее: тариф
             </button>
@@ -334,7 +348,19 @@ export default function DesignWizardPage() {
               Вернуться в реестр документов
             </Link>
           )}
-          {step === 3 && !area ? areaHint : msg && <span className="text-sm text-gray-600">{msg}</span>}
+          {step === 3 && !area
+            ? areaHint
+            : msg && (
+                <span
+                  className={`text-sm ${
+                    isWizardGateMessage(msg)
+                      ? 'font-medium text-amber-800'
+                      : 'text-gray-600'
+                  }`}
+                >
+                  {msg}
+                </span>
+              )}
         </div>
       }
     >

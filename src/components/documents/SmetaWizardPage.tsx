@@ -41,7 +41,9 @@ import {
   calcVersionRowCls,
   documentsRegistryHighlightHref,
   inputCls,
+  isWizardGateMessage,
   todayIso,
+  WIZARD_GATE_NEED_ADDRESS,
   wizardFooterActionsCls,
   wizardFooterBarCls,
   wizardFooterTotalCls,
@@ -148,6 +150,15 @@ export default function SmetaWizardPage() {
     buffer: calcSnap,
   })
   const editing = Boolean(editDocId && lockedNumber)
+
+  function goAddressNext() {
+    if (!address.trim()) {
+      setMsg(WIZARD_GATE_NEED_ADDRESS)
+      return
+    }
+    setMsg('')
+    setStep(2)
+  }
 
   function goEstimateNext() {
     const gate = evaluateCalcEstimateStepGate({
@@ -371,9 +382,8 @@ export default function SmetaWizardPage() {
             {step === 1 && (
               <button
                 type="button"
-                disabled={!address.trim()}
                 className={btnPrimaryCls}
-                onClick={() => setStep(2)}
+                onClick={goAddressNext}
               >
                 Далее: смета
               </button>
@@ -424,7 +434,9 @@ export default function SmetaWizardPage() {
             {msg && (
               <span
                 className={`text-sm ${
-                  msg === CALC_GATE_NEED_SAVE || msg === CALC_GATE_NEED_AGREE
+                  msg === CALC_GATE_NEED_SAVE ||
+                  msg === CALC_GATE_NEED_AGREE ||
+                  isWizardGateMessage(msg)
                     ? 'font-medium text-amber-800'
                     : 'text-gray-600'
                 }`}

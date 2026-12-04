@@ -32,7 +32,10 @@ import {
   btnSuccessSolidCls,
   documentsRegistryHighlightHref,
   inputCls,
+  isWizardGateMessage,
   todayIso,
+  WIZARD_GATE_NEED_ACT_LINES,
+  WIZARD_GATE_NEED_CONTRACT,
   wizardFooterActionsCls,
 } from './docUi'
 import { SoftDatePicker } from '../ui/SoftDatePicker'
@@ -219,11 +222,11 @@ export default function ActsWizardPage() {
   async function issue() {
     setMsg('')
     if (!contract || !client) {
-      setMsg('Выберите согласованный договор')
+      setMsg(WIZARD_GATE_NEED_CONTRACT)
       return
     }
     if (!picked.length) {
-      setMsg('Отметьте работы из согласованной сметы')
+      setMsg(WIZARD_GATE_NEED_ACT_LINES)
       return
     }
     setBusy(true)
@@ -315,7 +318,7 @@ export default function ActsWizardPage() {
           </Link>
           <button
             type="button"
-            disabled={busy || !contract || !picked.length}
+            disabled={busy}
             className={btnSuccessSolidCls}
             onClick={() => void issue()}
           >
@@ -333,7 +336,17 @@ export default function ActsWizardPage() {
               Вернуться в реестр документов
             </Link>
           )}
-          {msg && <span className="text-sm text-gray-600">{msg}</span>}
+          {msg && (
+            <span
+              className={`text-sm ${
+                isWizardGateMessage(msg)
+                  ? 'font-medium text-amber-800'
+                  : 'text-gray-600'
+              }`}
+            >
+              {msg}
+            </span>
+          )}
         </div>
       }
     >
