@@ -111,20 +111,21 @@ export const wizardFooterTotalCls =
 export const calcVersionRowCls =
   'grid items-center gap-x-2 gap-y-1.5 px-2 py-2 text-sm hover:bg-gray-50 [grid-template-columns:auto_minmax(12rem,18rem)_auto_auto_minmax(0,1fr)_auto_auto]'
 
-/** Shared registry table chrome (Документы / Клиенты). */
-export const registryTableCls = 'min-w-full text-left text-sm'
-export const registryTheadCls = 'bg-gray-50 text-[11px] uppercase text-gray-500'
-export const registryThCls = 'px-3 py-2 font-medium'
-export const registryTdCls = 'px-3 py-2'
+/** Shared registry table chrome (Документы / Клиенты) — compact, no wrap. */
+export const registryTableCls = 'w-full text-left text-xs'
+export const registryTheadCls = 'bg-gray-50 text-[10px] uppercase tracking-wide text-gray-500'
+export const registryThCls = 'whitespace-nowrap px-2.5 py-1.5 font-medium'
+export const registryTdCls = 'whitespace-nowrap px-2.5 py-1.5 align-middle'
 export const registryTbodyCls = 'divide-y divide-gray-100'
 export const registryRowCls = 'cursor-pointer hover:bg-gray-50/80'
 /** Soft sky pastel — wizard «Вернуться в реестр» lands on this row. */
 export const registryRowHighlightCls =
   'registry-row-highlight bg-sky-100/90 ring-1 ring-inset ring-sky-200/80'
-export const registryBadgeCls = 'rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-700'
+export const registryBadgeCls =
+  'inline-block whitespace-nowrap rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-700'
 /** Soft sky pastel — calc version chip on registry rows. */
 export const registryVersionBadgeCls =
-  'rounded border border-sky-200 bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-800'
+  'inline-block whitespace-nowrap rounded border border-sky-200 bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-800'
 
 /** Hub deep-link after issue: `?highlight=<id>` (+ optional kind filter). */
 export function documentsRegistryHighlightHref(
@@ -141,11 +142,12 @@ export function documentsRegistryHighlightHref(
 export type DocumentsHighlightState = {
   highlightDocId?: string
 }
-export const registryLinkCls = 'text-blue-700 hover:underline'
+export const registryLinkCls = 'text-[12px] text-blue-700 hover:underline'
 export const registryActionLinkCls =
-  'text-left text-xs font-medium text-blue-700 hover:underline'
+  'inline whitespace-nowrap text-[11px] font-medium text-blue-700 hover:underline'
 export const registryActionMutedCls =
-  'text-xs font-medium text-gray-600 hover:underline'
+  'inline whitespace-nowrap text-[11px] font-medium text-gray-600 hover:underline'
+export const registryActionSepCls = 'select-none text-[11px] text-gray-300'
 
 export function Field({
   label,

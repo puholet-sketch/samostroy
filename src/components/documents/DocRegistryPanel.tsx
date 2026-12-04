@@ -25,6 +25,7 @@ import {
   panelTabCls,
   registryActionLinkCls,
   registryActionMutedCls,
+  registryActionSepCls,
   registryBadgeCls,
   registryLinkCls,
   registryRowCls,
@@ -217,12 +218,12 @@ export default function DocRegistryPanel() {
     <thead className={`sticky top-0 z-10 ${registryTheadCls}`}>
       <tr>
         <th className={registryThCls}>№</th>
-        <th className={`whitespace-nowrap ${registryThCls}`}>Дата создания</th>
+        <th className={registryThCls}>Дата создания</th>
         <th className={registryThCls}>Тип</th>
         <th className={registryThCls}>Клиент</th>
-        <th className={`hidden md:table-cell ${registryThCls}`}>Объект</th>
+        <th className={registryThCls}>Объект</th>
         <th className={registryThCls}>Статус</th>
-        <th className={`hidden sm:table-cell ${registryThCls}`}>Сумма</th>
+        <th className={registryThCls}>Сумма</th>
         <th className={registryThCls}>Действия</th>
       </tr>
     </thead>
@@ -298,14 +299,16 @@ export default function DocRegistryPanel() {
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
         {docsSorted.length === 0 ? (
           <>
-            <table className={`shrink-0 ${registryTableCls}`}>{tableHead}</table>
-            <div className="flex min-h-0 flex-1 items-center justify-center px-3 py-6 text-center text-sm text-gray-500">
+            <div className="shrink-0 overflow-x-auto">
+              <table className={`min-w-[56rem] ${registryTableCls}`}>{tableHead}</table>
+            </div>
+            <div className="flex min-h-0 flex-1 items-center justify-center px-3 py-6 text-center text-xs text-gray-500">
               Нет записей — выпустите первый договор из плитки выше.
             </div>
           </>
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className={registryTableCls}>
+            <table className={`min-w-[56rem] ${registryTableCls}`}>
               {tableHead}
               <tbody className={registryTbodyCls}>
                 {docsSorted.map((d) => {
@@ -316,6 +319,10 @@ export default function DocRegistryPanel() {
                   const calcLabel = d.calcVersionId
                     ? getCalcVersion(d.calcVersionId)?.label?.trim() || ''
                     : ''
+                  const clientName = c?.name?.trim() || ''
+                  const objectLabel = d.objectAddress || '—'
+                  const showDownload = d.kind !== 'furniture'
+                  const showEdit = Boolean(href) && d.kind !== 'furniture'
                   return (
                     <tr
                       key={d.id}
@@ -331,59 +338,65 @@ export default function DocRegistryPanel() {
                           ? `этап ${d.actStageNumber ?? '—'}`
                           : d.contractNumber || '—'}
                       </td>
-                      <td
-                        className={`whitespace-nowrap text-gray-600 ${registryTdCls}`}
-                        title={d.createdAt}
-                      >
+                      <td className={`text-gray-600 ${registryTdCls}`} title={d.createdAt}>
                         {formatDateRu(d.createdAt)}
                       </td>
                       <td className={`${registryTdCls} font-medium text-gray-900`}>
                         {kindLabel(d.kind)}
                         {isStandaloneSmeta(d) && (
-                          <span className="mt-0.5 block text-[10px] font-normal text-gray-500">
-                            без договора
+                          <span className="ml-1 text-[10px] font-normal text-gray-500">
+                            · без договора
                           </span>
                         )}
                       </td>
                       <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
                         {c ? (
-                          <Link to={`/clients/${c.id}/docs`} className={registryLinkCls}>
-                            {c.name}
+                          <Link
+                            to={`/clients/${c.id}/docs`}
+                            className={`block max-w-[12rem] truncate ${registryLinkCls}`}
+                            title={clientName}
+                          >
+                            {clientName || c.id}
                           </Link>
                         ) : isStandaloneSmeta(d) ? (
                           <span className="text-gray-400">—</span>
                         ) : (
-                          d.clientId
+                          <span className="block max-w-[12rem] truncate" title={d.clientId}>
+                            {d.clientId}
+                          </span>
                         )}
                       </td>
                       <td
-                        className={`hidden max-w-[14rem] truncate text-gray-600 md:table-cell ${registryTdCls}`}
+                        className={`max-w-[14rem] truncate text-gray-600 ${registryTdCls}`}
+                        title={objectLabel}
                       >
-                        {d.objectAddress || '—'}
+                        {objectLabel}
                       </td>
                       <td className={registryTdCls}>
-                        <span className={registryBadgeCls}>{statusLabel(d.status)}</span>
-                        {dirty && (
-                          <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">
-                            изм.
-                          </span>
-                        )}
-                        {calcLabel && (
-                          <span
-                            className={`ml-1 inline-block max-w-[9rem] truncate align-middle ${registryVersionBadgeCls}`}
-                            title={calcLabel}
-                          >
-                            версия {calcLabel}
-                          </span>
-                        )}
+                        <span className="inline-flex items-center gap-1">
+                          <span className={registryBadgeCls}>{statusLabel(d.status)}</span>
+                          {dirty && (
+                            <span className="inline-block whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">
+                              изм.
+                            </span>
+                          )}
+                          {calcLabel && (
+                            <span
+                              className={`max-w-[9rem] truncate ${registryVersionBadgeCls}`}
+                              title={calcLabel}
+                            >
+                              версия {calcLabel}
+                            </span>
+                          )}
+                        </span>
                       </td>
-                      <td className={`hidden text-gray-700 sm:table-cell ${registryTdCls}`}>
+                      <td className={`text-gray-700 ${registryTdCls}`}>
                         {d.total != null
                           ? `${d.total.toLocaleString('ru-RU')} ₽`
                           : '—'}
                       </td>
                       <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
-                        <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-0.5">
+                        <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
                           <button
                             type="button"
                             className={registryActionLinkCls}
@@ -391,23 +404,30 @@ export default function DocRegistryPanel() {
                           >
                             Открыть
                           </button>
-                          {d.kind !== 'furniture' && (
-                            <button
-                              type="button"
-                              disabled={busyId === d.id}
-                              className={`${registryActionLinkCls} disabled:opacity-40`}
-                              onClick={(e) => void downloadPdf(d, e)}
-                            >
-                              {busyId === d.id ? 'PDF…' : 'Скачать'}
-                            </button>
+                          {showDownload && (
+                            <>
+                              <span className={registryActionSepCls} aria-hidden>
+                                ·
+                              </span>
+                              <button
+                                type="button"
+                                disabled={busyId === d.id}
+                                className={`${registryActionLinkCls} disabled:opacity-40`}
+                                onClick={(e) => void downloadPdf(d, e)}
+                              >
+                                {busyId === d.id ? 'PDF…' : 'Скачать'}
+                              </button>
+                            </>
                           )}
-                          {href && d.kind !== 'furniture' && (
-                            <Link
-                              to={href}
-                              className={`hidden sm:inline ${registryActionMutedCls}`}
-                            >
-                              Изменить
-                            </Link>
+                          {showEdit && (
+                            <>
+                              <span className={registryActionSepCls} aria-hidden>
+                                ·
+                              </span>
+                              <Link to={href!} className={registryActionMutedCls}>
+                                Изменить
+                              </Link>
+                            </>
                           )}
                         </div>
                       </td>
