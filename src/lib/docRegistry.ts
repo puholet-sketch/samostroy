@@ -92,6 +92,127 @@ export function newIssuedDocId(): string {
   return `doc-${Date.now()}-${docIdSeq}-${Math.random().toString(36).slice(2, 7)}`
 }
 
+/**
+ * Natural key for logical document identity (PDF/DOCX re-download ≠ new row).
+ *
+ * | kind | key |
+ * |---|---|
+ * | act | parentContractId + actStageNumber |
+ * | design / repair / furniture | clientId + objectId + contractNumber |
+ * | tz | parentContractId (fallback: client+object+№) |
+ * | smeta (package) | parentContractId |
+ * | smeta (standalone) | contractNumber (С-N); else client+object+calcVersionId |
+ *
+ * Different calcVersionId with a new contract/smeta № → new row (badge «версия …»).
+ * Same key → upsert (update timestamps / fields).
+ */
+export function issuedDocNaturalKey(
+  doc: Pick<
+    IssuedDoc,
+    | 'kind'
+    | 'clientId'
+    | 'objectId'
+    | 'contractNumber'
+    | 'actStageNumber'
+    | 'parentContractId'
+    | 'calcVersionId'
+  >,
+): string | null {
+  const kind = doc.kind
+  const cn = (doc.contractNumber || '').trim()
+  if (kind === 'act') {
+    const parent = (doc.parentContractId || '').trim()
+    const stage = doc.actStageNumber
+    if (!parent || stage == null || !Number.isFinite(stage)) return null
+    return `act|${parent}|${stage}`
+  }
+  if (kind === 'design' || kind === 'repair' || kind === 'furniture') {
+    if (!doc.clientId || !doc.objectId || !cn) return null
+    return `${kind}|${doc.clientId}|${doc.objectId}|${cn}`
+  }
+  if (kind === 'tz') {
+    const parent = (doc.parentContractId || '').trim()
+    if (parent) return `tz|${parent}`
+    if (!doc.clientId || !doc.objectId || !cn) return null
+    return `tz|${doc.clientId}|${doc.objectId}|${cn}`
+  }
+  if (kind === 'smeta') {
+    const parent = (doc.parentContractId || '').trim()
+    if (parent) return `smeta|pkg|${parent}`
+    if (cn) return `smeta|solo|${cn}`
+    const ver = (doc.calcVersionId || '').trim()
+    if (!doc.clientId || !doc.objectId || !ver) return null
+    return `smeta|solo|${doc.clientId}|${doc.objectId}|${ver}`
+  }
+  return null
+}
+
+export function findIssuedDocByNaturalKey(
+  partial: Parameters<typeof issuedDocNaturalKey>[0],
+  list?: IssuedDoc[],
+): IssuedDoc | undefined {
+  const key = issuedDocNaturalKey(partial)
+  if (!key) return undefined
+  const rows = list ?? loadAll()
+  return rows.find((d) => issuedDocNaturalKey(d) === key)
+}
+
+/**
+ * One-shot cleanup: merge duplicate natural keys, keep newest by updatedAt.
+ * Returns removed count (0 if nothing to do).
+ */
+export function dedupeIssuedDocsByNaturalKey(): {
+  removed: number
+  keptIds: string[]
+  removedIds: string[]
+} {
+  const list = loadAll()
+  const byKey = new Map<string, IssuedDoc[]>()
+  const noKey: IssuedDoc[] = []
+  for (const d of list) {
+    const key = issuedDocNaturalKey(d)
+    if (!key) {
+      noKey.push(d)
+      continue
+    }
+    const bucket = byKey.get(key) ?? []
+    bucket.push(d)
+    byKey.set(key, bucket)
+  }
+  const kept: IssuedDoc[] = [...noKey]
+  const keptIds: string[] = []
+  const removedIds: string[] = []
+  for (const [, group] of byKey) {
+    if (group.length === 1) {
+      kept.push(group[0])
+      continue
+    }
+    group.sort((a, b) => {
+      const ta = Date.parse(a.updatedAt || a.createdAt) || 0
+      const tb = Date.parse(b.updatedAt || b.createdAt) || 0
+      return tb - ta
+    })
+    kept.push(group[0])
+    keptIds.push(group[0].id)
+    for (const dup of group.slice(1)) removedIds.push(dup.id)
+  }
+  if (removedIds.length === 0) {
+    return { removed: 0, keptIds: [], removedIds: [] }
+  }
+  const keepSet = new Set(kept.map((d) => d.id))
+  const next = list.filter((d) => keepSet.has(d.id))
+  /** Preserve relative order of survivors from original list. */
+  saveAll(next)
+  logDocs('registry.dedupe', {
+    wizard: 'registry',
+    removed: removedIds.length,
+    keptIds: keptIds.slice(0, 20),
+    removedIds: removedIds.slice(0, 40),
+    hint: 'Дубликаты по natural key: оставлен newest updatedAt, остальные удалены.',
+  })
+  return { removed: removedIds.length, keptIds, removedIds }
+}
+
 export function listIssuedDocs(filter?: {
   kind?: IssuedDocKind | IssuedDocKind[]
   clientId?: string
@@ -295,9 +416,12 @@ export function upsertIssuedDoc(
 ): IssuedDoc {
   const now = new Date().toISOString()
   const list = loadAll()
-  const id = partial.id ?? newIssuedDocId()
+  /** Prefer explicit id; else reuse row with the same natural key (no duplicate acts). */
+  const byKey = partial.id ? undefined : findIssuedDocByNaturalKey(partial, list)
+  const id = partial.id ?? byKey?.id ?? newIssuedDocId()
   const idx = list.findIndex((d) => d.id === id)
   const prev = idx >= 0 ? list[idx] : undefined
+  const matchedByKey = Boolean(!partial.id && byKey)
   const row: IssuedDoc = {
     ...partial,
     id,
@@ -312,6 +436,8 @@ export function upsertIssuedDoc(
   logDocs(kindChanged ? 'registry.upsert.kind_change' : 'registry.upsert', {
     wizard: 'registry',
     action: idx >= 0 ? 'update' : 'insert',
+    matchedByNaturalKey: matchedByKey,
+    naturalKey: issuedDocNaturalKey(saved),
     /** kind_change after same-ms id collision used to turn repair → smeta */
     kindChanged,
     previousKind: prev?.kind ?? null,
@@ -438,7 +564,14 @@ export function nextActStageNumber(parentContractId: string): number {
   const acts = listIssuedDocs({ kind: 'act' }).filter(
     (d) => d.parentContractId === parentContractId,
   )
-  const used = acts.map((a) => a.actStageNumber ?? 0)
+  /** Unique stages only — duplicate rows (pre-dedupe) must not inflate N. */
+  const used = [
+    ...new Set(
+      acts
+        .map((a) => a.actStageNumber)
+        .filter((n): n is number => n != null && Number.isFinite(n)),
+    ),
+  ]
   const max = used.length ? Math.max(...used) : 0
   return max + 1
 }

@@ -269,6 +269,7 @@ export default function ActsWizardPage() {
         objectId: contract.objectId,
         title: stageName || `Акт этап ${stageNo}`,
         status: 'issued',
+        calcVersionId: activeVersion?.id,
         total: aktTotal,
         objectAddress: contract.objectAddress,
         city: contract.city,
@@ -289,12 +290,13 @@ export default function ActsWizardPage() {
         record: docLogShape(saved),
       })
       refreshContracts()
+      setEditDocId(saved.id)
       setLockedStage(stageNo)
       setIssuedId(saved.id)
+      setSearchParams({ docId: saved.id }, { replace: true })
+      hydratedRef.current = saved.id
       setMsg(
-        editing
-          ? `Акт этап ${stageNo} обновлён (тот же номер), PDF скачан`
-          : `Акт № ${number} (этап ${stageNo}) скачан и записан`,
+        `Акт этап ${stageNo} ${editing ? 'обновлён' : 'записан'} (тот же № при повторном выпуске), PDF скачан`,
       )
       if (!editing) setSelected({})
     } catch (e) {

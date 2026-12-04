@@ -1,8 +1,8 @@
 [
   {
     "id": "2026-12-04-cd",
-    "at": "2026-12-04T14:55:00+03:00",
-    "title": "Документы · «Вернуться в реестр» с подсветкой строки",
+    "at": "2026-12-04T15:05:00+03:00",
+    "title": "Документы · реестр: подсветка после выпуска + без дублей актов",
     "items": [
       {
         "section": "Документы / мастера",
@@ -10,15 +10,19 @@
       },
       {
         "section": "Документы / реестр",
-        "text": "Переход с ?highlight=<id> (+ kind): scrollIntoView на строку выпущенного документа, мягкая pastel-подсветка sky"
+        "text": "Переход с ?highlight=<id> (+ kind): scrollIntoView на строку, мягкая pastel-подсветка sky"
       },
       {
-        "section": "Договор ремонта",
-        "text": "Пакет из 3 строк — подсвечивается основная запись kind=repair"
+        "section": "Документы / реестр",
+        "text": "Upsert по natural key: повторный выпуск того же акта/договора обновляет строку, а не плодит дубликаты; PDF/DOCX с карточки только markDocIssued"
+      },
+      {
+        "section": "Документы / реестр",
+        "text": "Разовая очистка дублей в localStorage (оставляем newest); чип «версия …» soft sky при calcVersionId"
       },
       {
         "section": "Сборка",
-        "text": "BUILD_STAMP 2026-12-04 · Registry highlight after issue"
+        "text": "BUILD_STAMP 2026-12-04 · Registry highlight + natural-key dedupe"
       }
     ],
     "docs": [

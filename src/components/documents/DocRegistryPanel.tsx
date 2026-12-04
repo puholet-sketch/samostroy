@@ -5,7 +5,9 @@ import {
   downloadIssuedDocPdf,
   wizardHrefForDoc,
 } from '../../lib/docActions'
+import { getCalcVersion } from '../../lib/calcVersions'
 import {
+  dedupeIssuedDocsByNaturalKey,
   isDocDirtyVsIssued,
   isStandaloneSmeta,
   kindLabel,
@@ -31,6 +33,7 @@ import {
   registryTdCls,
   registryThCls,
   registryTheadCls,
+  registryVersionBadgeCls,
   type DocumentsHighlightState,
 } from './docUi'
 
@@ -81,6 +84,13 @@ export default function DocRegistryPanel() {
     if (cid) setClientId(cid)
     if (oid) setObjectId(oid)
   }, [params])
+
+  /** Merge historical duplicates (same natural key) once per hub visit. */
+  useEffect(() => {
+    const result = dedupeIssuedDocsByNaturalKey()
+    if (result.removed > 0) refresh()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot on mount / SPA remount
+  }, [location.key])
 
   /** Auto-refresh: mount, SPA return, focus/visibility, cross-tab storage. */
   useEffect(() => {
@@ -292,6 +302,9 @@ export default function DocRegistryPanel() {
                   const href = wizardHrefForDoc(d)
                   const dirty = isDocDirtyVsIssued(d)
                   const highlighted = highlightId === d.id
+                  const calcLabel = d.calcVersionId
+                    ? getCalcVersion(d.calcVersionId)?.label?.trim() || ''
+                    : ''
                   return (
                     <tr
                       key={d.id}
@@ -336,6 +349,14 @@ export default function DocRegistryPanel() {
                         {dirty && (
                           <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">
                             изм.
+                          </span>
+                        )}
+                        {calcLabel && (
+                          <span
+                            className={`ml-1 inline-block max-w-[9rem] truncate align-middle ${registryVersionBadgeCls}`}
+                            title={calcLabel}
+                          >
+                            версия {calcLabel}
                           </span>
                         )}
                       </td>

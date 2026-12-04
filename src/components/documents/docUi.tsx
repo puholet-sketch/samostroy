@@ -122,6 +122,9 @@ export const registryRowCls = 'cursor-pointer hover:bg-gray-50/80'
 export const registryRowHighlightCls =
   'registry-row-highlight bg-sky-100/90 ring-1 ring-inset ring-sky-200/80'
 export const registryBadgeCls = 'rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-700'
+/** Soft sky pastel — calc version chip on registry rows. */
+export const registryVersionBadgeCls =
+  'rounded border border-sky-200 bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-800'
 
 /** Hub deep-link after issue: `?highlight=<id>` (+ optional kind filter). */
 export function documentsRegistryHighlightHref(
