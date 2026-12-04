@@ -27,7 +27,17 @@ function loadAll(): CalcVersion[] {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const list = JSON.parse(raw) as CalcVersion[]
-      if (Array.isArray(list)) return list
+      if (Array.isArray(list)) {
+        let dirty = false
+        const next = list.map((v) => {
+          const label = normalizeCalcVersionLabel(v.label || '')
+          if (label === v.label) return v
+          dirty = true
+          return { ...v, label }
+        })
+        if (dirty) saveAll(next)
+        return next
+      }
     }
   } catch {
     /* ignore */
@@ -48,14 +58,26 @@ export function versionStatusLabel(v: CalcVersion): string {
 }
 
 /**
- * Registry / chip text: one «Версия …» (titles already use that prefix from save).
- * Avoids «версия Версия 04.12…» when UI used to prepend «версия ».
+ * Strip leading «версия» prefixes (any case/count). Do NOT use JS `\b` —
+ * word boundaries are ASCII-only, so `/^версия\b/i` never matches Cyrillic
+ * and re-prefixing produced «Версия Версия 04.12…» (cj regression).
  */
+export function stripCalcVersionPrefix(label: string): string {
+  return label.trim().replace(/^(версия\s*)+/i, '').trim()
+}
+
+/** Canonical storage/display title: exactly one «Версия » + rest. */
+export function normalizeCalcVersionLabel(label: string): string {
+  const rest = stripCalcVersionPrefix(label)
+  if (!rest) return 'Версия'
+  return `Версия ${rest}`
+}
+
+/** Registry / sky-chip text — same as normalize (one «Версия …»). */
 export function formatCalcVersionChipLabel(label: string): string {
   const t = label.trim()
   if (!t) return ''
-  if (/^версия\b/i.test(t)) return t.replace(/^версия\b/i, 'Версия')
-  return `Версия ${t}`
+  return normalizeCalcVersionLabel(t)
 }
 
 export function listCalcVersions(clientId: string, objectId: string): CalcVersion[] {
@@ -91,7 +113,9 @@ export function saveCalcVersionFromTransfer(opts: {
     id: opts.id ?? `cv-${Date.now()}`,
     clientId: opts.clientId,
     objectId: opts.objectId,
-    label: opts.label?.trim() || `Версия ${new Date().toLocaleString('ru-RU')}`,
+    label: normalizeCalcVersionLabel(
+      opts.label?.trim() || `Версия ${new Date().toLocaleString('ru-RU')}`,
+    ),
     agreed: existingIdx >= 0 ? list[existingIdx].agreed : false,
     discountPct,
     baseTotal: t.baseTotal || t.total,
@@ -137,8 +161,8 @@ export function renameCalcVersion(id: string, label: string): CalcVersion | null
   const list = loadAll()
   const idx = list.findIndex((v) => v.id === id)
   if (idx < 0) return null
-  const nextLabel = label.trim()
-  if (!nextLabel) return list[idx]
+  const nextLabel = normalizeCalcVersionLabel(label)
+  if (!nextLabel || nextLabel === 'Версия') return list[idx]
   list[idx] = { ...list[idx], label: nextLabel, updatedAt: new Date().toISOString() }
   saveAll(list)
   return list[idx]
