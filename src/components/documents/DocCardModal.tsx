@@ -160,7 +160,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
           <div className="min-w-0">
             <h2
               id="doc-card-title"
-              className="truncate text-base font-semibold leading-snug text-gray-900"
+              className="truncate text-sm font-semibold leading-snug text-gray-900"
               title={heading}
             >
               {heading}

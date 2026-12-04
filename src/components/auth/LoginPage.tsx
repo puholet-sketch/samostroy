@@ -31,29 +31,29 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10">
       <Panel className="w-full max-w-md">
         <BrandLogo to={null} size="lg" />
-        <h1 className="mt-4 text-xl font-semibold text-gray-900">Вход</h1>
-        <p className="text-sm text-gray-500">CRM ремонта · стиль Tremor Dashboard</p>
+        <h1 className="mt-4 text-sm font-semibold text-gray-900 sm:text-base">Вход</h1>
+        <p className="text-xs text-gray-500">CRM ремонта · СамоСтрой</p>
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-gray-500">Логин</span>
+            <span className="mb-1 block text-[11px] font-medium text-gray-500">Логин</span>
             <input
-              className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="block h-8 w-full rounded-md border border-gray-300 bg-white px-2 py-0 text-xs text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400"
               value={loginName}
               onChange={(e) => setLoginName(e.target.value)}
               autoComplete="username"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-gray-500">Пароль</span>
+            <span className="mb-1 block text-[11px] font-medium text-gray-500">Пароль</span>
             <input
               type="password"
-              className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="block h-8 w-full rounded-md border border-gray-300 bg-white px-2 py-0 text-xs text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
             />
           </label>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-xs text-red-600">{error}</p>}
           <button
             type="submit"
             disabled={busy || loading}

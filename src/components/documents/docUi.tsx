@@ -429,7 +429,7 @@ export function ClientObjectPicker({
                   {filtered.slice(0, 8).map((c) => (
                     <li
                       key={c.id}
-                      className={`flex items-center gap-2 px-2 py-1.5 text-sm ${
+                      className={`flex items-center gap-2 px-2 py-1.5 text-xs ${
                         clientId === c.id ? 'bg-sky-50' : 'hover:bg-sky-50/60'
                       }`}
                     >
@@ -454,17 +454,17 @@ export function ClientObjectPicker({
           )}
         </div>
         {client && (
-          <div className="flex h-9 min-w-0 w-full items-center gap-1.5 overflow-hidden rounded-md border border-sky-200 bg-sky-100 px-2.5 text-sm text-sky-800">
+          <div className="flex h-8 min-w-0 w-full items-center gap-1.5 overflow-hidden rounded-md border border-sky-200 bg-sky-100 px-2 text-xs text-sky-800">
             <span className="min-w-0 flex-1 truncate font-medium">{client.name}</span>
             <Link
               to={`/clients/${client.id}/docs`}
-              className="shrink-0 whitespace-nowrap text-sm font-medium text-sky-700 hover:underline"
+              className="shrink-0 whitespace-nowrap text-[11px] font-medium text-sky-700 hover:underline"
             >
               Документы КК →
             </Link>
             <button
               type="button"
-              className="shrink-0 px-0.5 text-base leading-none text-sky-600 hover:text-sky-900"
+              className="shrink-0 px-0.5 text-sm leading-none text-sky-600 hover:text-sky-900"
               onClick={clearClient}
               aria-label="Сбросить клиента"
             >
@@ -525,7 +525,7 @@ export function WizardSteps({
   active: number
 }) {
   return (
-    <ol className={`${panelStripCls} flex-wrap text-sm font-medium`} aria-label="Шаги мастера">
+    <ol className={`${panelStripCls} flex-wrap`} aria-label="Шаги мастера">
       {labels.map((label, i) => (
         <li key={label} className={wizardStepCls(active === i + 1)}>
           {i + 1}. {label}

@@ -40,7 +40,7 @@ import {
   btnSuccessSolidCls,
   calcVersionRowCls,
   documentsRegistryHighlightHref,
-  inputCls,
+  inputControlCls,
   isWizardGateMessage,
   todayIso,
   WIZARD_GATE_NEED_ADDRESS,
@@ -433,7 +433,7 @@ export default function SmetaWizardPage() {
             )}
             {msg && (
               <span
-                className={`text-sm ${
+                className={`text-xs ${
                   msg === CALC_GATE_NEED_SAVE ||
                   msg === CALC_GATE_NEED_AGREE ||
                   isWizardGateMessage(msg)
@@ -466,13 +466,13 @@ export default function SmetaWizardPage() {
 
       {step === 1 && (
         <div className="grid gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:grid-cols-2">
-          <p className="sm:col-span-2 text-sm text-gray-600">
+          <p className="sm:col-span-2 text-xs text-gray-600">
             ФИО клиента не требуется — только адрес и параметры объекта для предварительного
             расчёта.
           </p>
           <Field label="Адрес объекта" className="sm:col-span-2">
             <input
-              className={inputCls}
+              className={inputControlCls}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="ул. …, д. …"
@@ -480,19 +480,19 @@ export default function SmetaWizardPage() {
           </Field>
           <Field label="Название объекта (необяз.)">
             <input
-              className={inputCls}
+              className={inputControlCls}
               value={objectTitle}
               onChange={(e) => setObjectTitle(e.target.value)}
               placeholder="Квартира / дом"
             />
           </Field>
           <Field label="Город">
-            <input className={inputCls} value={city} onChange={(e) => setCity(e.target.value)} />
+            <input className={inputControlCls} value={city} onChange={(e) => setCity(e.target.value)} />
           </Field>
           <Field label="Площадь, м²">
             <input
               type="number"
-              className={inputCls}
+              className={inputControlCls}
               value={areaM2 || ''}
               onChange={(e) => setAreaM2(Number(e.target.value) || 0)}
             />
@@ -500,14 +500,14 @@ export default function SmetaWizardPage() {
           <Field label="Срок работ, раб. дней">
             <input
               type="number"
-              className={inputCls}
+              className={inputControlCls}
               value={workDays}
               onChange={(e) => setWorkDays(Number(e.target.value) || 0)}
             />
           </Field>
           <Field label="Дата сметы">
             <SoftDatePicker
-              className={inputCls}
+              className={inputControlCls}
               value={date}
               aria-label="Дата сметы"
               onChange={setDate}
@@ -532,7 +532,7 @@ export default function SmetaWizardPage() {
             }}
           />
           <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-            <p className="text-sm text-gray-600">
+            <p className="text-xs text-gray-600">
               Текущий расчёт в буфере:{' '}
               <strong>{transfer.lines.length}</strong> строк ·{' '}
               <strong>{formatMoney(transfer.total)} ₽</strong>. Сохраните версию и
@@ -555,7 +555,7 @@ export default function SmetaWizardPage() {
               </button>
             </div>
             {versions.length === 0 ? (
-              <p className="text-sm text-amber-700">
+              <p className="text-xs text-amber-700">
                 Версий ещё нет — заполните объёмы выше и сохраните версию.
               </p>
             ) : (
@@ -613,7 +613,7 @@ export default function SmetaWizardPage() {
       )}
 
       {step === 3 && (
-        <div className="rounded-lg border border-gray-200 bg-white p-3 text-sm shadow-sm">
+        <div className="rounded-lg border border-gray-200 bg-white p-3 text-xs shadow-sm">
           <p>
             Адрес: <strong>{address || '—'}</strong>
           </p>
@@ -633,7 +633,7 @@ export default function SmetaWizardPage() {
       )}
 
       {step === 4 && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-950">
           <p className="font-semibold">
             Смета № {issuedNumber} {editing ? 'обновлена' : 'выпущена'}
           </p>

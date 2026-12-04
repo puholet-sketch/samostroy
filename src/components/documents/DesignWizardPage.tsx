@@ -29,7 +29,7 @@ import {
   btnSuccessSolidCls,
   documentsRegistryHighlightHref,
   evaluateClientObjectStepGate,
-  inputCls,
+  inputControlCls,
   isWizardGateMessage,
   todayIso,
   useClientObjectPicker,
@@ -280,7 +280,7 @@ export default function DesignWizardPage() {
 
   const areaHint =
     !area && picker.client && picker.objectId ? (
-      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-amber-800">
+      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-amber-800">
         <span>Укажите площадь объекта в карточке клиента</span>
         <Link
           to={editObjectHref}
@@ -290,7 +290,7 @@ export default function DesignWizardPage() {
         </Link>
       </span>
     ) : msg ? (
-      <span className="text-sm text-gray-600">{msg}</span>
+      <span className="text-xs text-gray-600">{msg}</span>
     ) : null
 
   return (
@@ -363,7 +363,7 @@ export default function DesignWizardPage() {
             ? areaHint
             : msg && (
                 <span
-                  className={`text-sm ${
+                  className={`text-xs ${
                     isWizardGateMessage(msg)
                       ? 'font-medium text-amber-800'
                       : 'text-gray-600'
@@ -388,7 +388,7 @@ export default function DesignWizardPage() {
 
       {step === 2 && (
         <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-          <p className="text-sm text-gray-600">
+          <p className="text-xs text-gray-600">
             Площадь объекта: <strong>{area || '—'} м²</strong>
             {!area && editObjectHref && (
               <span className="text-amber-700">
@@ -414,7 +414,7 @@ export default function DesignWizardPage() {
                 }`}
               >
                 <div className="font-semibold text-gray-900">{t.label}</div>
-                <div className="text-sm text-gray-700">
+                <div className="text-xs text-gray-700">
                   {t.ratePerM2.toLocaleString('ru-RU')} ₽/м²
                 </div>
                 <div className="mt-1 text-[11px] text-gray-500">
@@ -437,16 +437,20 @@ export default function DesignWizardPage() {
         <div className="grid gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:grid-cols-2">
           <Field label="Дата договора">
             <SoftDatePicker
-              className={inputCls}
+              className={inputControlCls}
               value={date}
               aria-label="Дата договора"
               onChange={setDate}
             />
           </Field>
           <Field label="Город">
-            <input className={inputCls} value={city} onChange={(e) => setCity(e.target.value)} />
+            <input
+              className={inputControlCls}
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+            />
           </Field>
-          <div className="sm:col-span-2 rounded-md border border-emerald-100 bg-emerald-50/60 p-3 text-sm text-gray-800">
+          <div className="sm:col-span-2 rounded-md border border-emerald-100 bg-emerald-50/60 p-3 text-xs text-gray-800">
             <p>
               Клиент: <strong>{picker.client?.name}</strong>
             </p>
@@ -478,7 +482,7 @@ export default function DesignWizardPage() {
       )}
 
       {step === 4 && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-950">
           <p className="font-semibold">
             Договор дизайна № {issuedNumber} {editing ? 'обновлён' : 'выпущен'}
           </p>

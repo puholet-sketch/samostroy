@@ -206,7 +206,7 @@ export default function PeriodReportPage() {
       `}</style>
 
       <div className="period-toolbar mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="m-0 min-w-0 flex-1 text-lg font-semibold leading-snug text-gray-900 sm:text-xl">
+        <h1 className="m-0 min-w-0 flex-1 text-sm font-semibold leading-snug text-gray-900 sm:text-base">
           Сводный отчёт
           {scopedObjectLabel ? ` · ${scopedObjectLabel}` : ''} · {formatRuDate(from)} —{' '}
           {formatRuDate(to)}
@@ -278,7 +278,7 @@ export default function PeriodReportPage() {
               <option value="missing">Только без отчёта</option>
             </select>
           </Field>
-          <label className="mb-0.5 flex h-9 cursor-pointer items-center gap-2 text-sm text-gray-700">
+          <label className="mb-0.5 flex h-8 cursor-pointer items-center gap-2 text-xs text-gray-700">
             <input
               type="checkbox"
               className="h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-400"

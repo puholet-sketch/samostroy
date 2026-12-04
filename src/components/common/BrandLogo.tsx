@@ -8,9 +8,9 @@ type BrandLogoProps = {
 
 /** Responsive wordmark sizes: scales down on narrow viewports */
 const SIZE: Record<NonNullable<BrandLogoProps['size']>, string> = {
-  sm: 'text-base sm:text-lg',
-  md: 'text-lg sm:text-xl',
-  lg: 'text-xl sm:text-2xl',
+  sm: 'text-sm sm:text-base',
+  md: 'text-base sm:text-lg',
+  lg: 'text-lg sm:text-xl',
 }
 
 /** Wordmark СамоСтрой: «Само» — primary blue, «Строй» — green. */

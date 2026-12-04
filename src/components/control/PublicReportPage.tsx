@@ -328,7 +328,7 @@ export default function PublicReportPage() {
     >
       <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-2.5">
         <div className="min-w-0">
-          <h2 className="truncate text-base font-semibold leading-snug text-gray-900" title={address}>
+          <h2 className="truncate text-sm font-semibold leading-snug text-gray-900" title={address}>
             {address}
           </h2>
           <p className="mt-0.5 truncate text-xs text-gray-500">{subtitle}</p>
@@ -392,7 +392,7 @@ export default function PublicReportPage() {
                 }
                 aria-label={hasMedia ? `Вложений: ${media.length}` : 'Прикрепить фото или видео'}
                 onClick={() => fileRef.current?.click()}
-                className={`inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md border px-2.5 text-sm font-medium ${
+                className={`inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border px-2.5 text-xs font-medium ${
                   hasMedia
                     ? 'border-blue-300 bg-blue-50 text-blue-700'
                     : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'

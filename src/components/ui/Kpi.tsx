@@ -13,7 +13,7 @@ export function Panel({
     <div className={`rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm sm:p-3 ${className}`}>
       {(title || action) && (
         <div className={`flex flex-wrap items-center justify-between gap-2 ${title || action ? 'mb-2.5' : ''}`}>
-          {title ? <h2 className="text-sm font-semibold text-gray-900">{title}</h2> : <span />}
+          {title ? <h2 className="text-xs font-semibold text-gray-900">{title}</h2> : <span />}
           {action}
         </div>
       )}

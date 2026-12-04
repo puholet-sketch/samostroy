@@ -58,10 +58,10 @@ function splitBlocks(src: string): Block[] {
 
 function Block({ block }: { block: Block }) {
   if (block.type === 'h1') {
-    return <h2 className="text-lg font-semibold text-gray-900">{inlineMd(block.text)}</h2>
+    return <h2 className="text-sm font-semibold text-gray-900">{inlineMd(block.text)}</h2>
   }
   if (block.type === 'h2') {
-    return <h3 className="pt-1 text-base font-semibold text-gray-900">{inlineMd(block.text)}</h3>
+    return <h3 className="pt-1 text-xs font-semibold text-gray-900">{inlineMd(block.text)}</h3>
   }
   if (block.type === 'h3') {
     return <h4 className="text-xs font-semibold text-gray-800">{inlineMd(block.text)}</h4>

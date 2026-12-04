@@ -1,4 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
 
 @tailwind base;
 @tailwind components;
@@ -6,7 +9,7 @@
 
 @layer base {
   html {
-    font-family: Inter, system-ui, sans-serif;
+    @apply font-sans antialiased;
     -webkit-text-size-adjust: 100%;
     color-scheme: light;
   }
@@ -14,7 +17,11 @@
   html,
   body,
   #root {
-    @apply min-h-full bg-gray-50 text-gray-900 antialiased;
+    @apply min-h-full bg-gray-50 font-sans text-gray-900 antialiased;
+  }
+
+  body {
+    font-family: Inter, system-ui, sans-serif;
   }
 }
 

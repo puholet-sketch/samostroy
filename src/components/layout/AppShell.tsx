@@ -223,7 +223,7 @@ function AppShellInner() {
   )
 
   return (
-    <div className="min-h-dvh bg-gray-50">
+    <div className="min-h-dvh bg-gray-50 font-sans">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-gray-200 bg-white lg:block">
         {sidebar}
       </aside>
@@ -250,7 +250,7 @@ function AppShellInner() {
           <div className="flex min-h-14 w-full items-center gap-2 px-4 py-2 sm:h-14 sm:gap-3 sm:px-6 sm:py-0 lg:h-14 lg:border-b lg:border-gray-200 lg:px-8">
             <button
               type="button"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-600 lg:hidden"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-600 lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Открыть меню"
             >

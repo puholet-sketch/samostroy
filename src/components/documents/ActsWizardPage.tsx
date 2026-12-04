@@ -31,7 +31,7 @@ import {
   btnSuccessCls,
   btnSuccessSolidCls,
   documentsRegistryHighlightHref,
-  inputCls,
+  inputControlCls,
   isWizardGateMessage,
   todayIso,
   WIZARD_GATE_NEED_ACT_LINES,
@@ -338,7 +338,7 @@ export default function ActsWizardPage() {
           )}
           {msg && (
             <span
-              className={`text-sm ${
+              className={`text-xs ${
                 isWizardGateMessage(msg)
                   ? 'font-medium text-amber-800'
                   : 'text-gray-600'
@@ -361,7 +361,7 @@ export default function ActsWizardPage() {
         <div className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
           <Field label="Согласованный договор ремонта">
             {contracts.length === 0 ? (
-              <p className="text-sm text-amber-700">
+              <p className="text-xs text-amber-700">
                 Нет согласованных договоров.{' '}
                 <Link to="/documents/repair" className="underline">
                   Выпустить договор ремонта
@@ -369,7 +369,7 @@ export default function ActsWizardPage() {
               </p>
             ) : (
               <select
-                className={inputCls}
+                className={inputControlCls}
                 value={contractId}
                 disabled={editing}
                 onChange={(e) => setContractId(e.target.value)}
@@ -426,7 +426,7 @@ export default function ActsWizardPage() {
                 <ul className="divide-y divide-gray-100 rounded-md border border-gray-200 sm:col-span-2">
                   {versions.map((v) => (
                     <li key={v.id}>
-                      <label className="flex cursor-pointer items-center gap-2 px-2 py-2 text-sm hover:bg-gray-50">
+                      <label className="flex cursor-pointer items-center gap-2 px-2 py-2 text-xs hover:bg-gray-50">
                         <input
                           type="radio"
                           name="act-ver"
@@ -481,7 +481,7 @@ export default function ActsWizardPage() {
                 )
               })}
             </div>
-            <ul className="max-h-64 overflow-y-auto divide-y divide-gray-100 rounded-md border border-gray-100 text-sm">
+            <ul className="max-h-64 overflow-y-auto divide-y divide-gray-100 rounded-md border border-gray-100 text-xs">
               {lines.map((l, i) => (
                 <li key={`${l.name}-${i}`}>
                   <label className="flex cursor-pointer items-start gap-2 px-2 py-1.5 hover:bg-gray-50">
@@ -513,14 +513,14 @@ export default function ActsWizardPage() {
           <div className="grid gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:grid-cols-2">
             <Field label="Название этапа в акте">
               <input
-                className={inputCls}
+                className={inputControlCls}
                 value={stageName}
                 onChange={(e) => setStageName(e.target.value)}
               />
             </Field>
             <Field label="Дата акта">
               <SoftDatePicker
-                className={inputCls}
+                className={inputControlCls}
                 value={date}
                 aria-label="Дата акта"
                 onChange={setDate}
@@ -529,12 +529,12 @@ export default function ActsWizardPage() {
             <Field label="Оплачено, ₽">
               <input
                 type="number"
-                className={inputCls}
+                className={inputControlCls}
                 value={paid || ''}
                 onChange={(e) => setPaid(Number(e.target.value) || 0)}
               />
             </Field>
-            <div className="text-sm text-gray-700 sm:col-span-2">
+            <div className="text-xs text-gray-700 sm:col-span-2">
               <p>
                 Итого по акту: <strong>{formatMoney(aktTotal)} ₽</strong>
               </p>

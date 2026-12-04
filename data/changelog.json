@@ -1,5 +1,45 @@
 [
   {
+    "id": "2026-12-04-ct",
+    "at": "2026-12-04T18:00:00+03:00",
+    "title": "Inter в бандле + компактная типографика",
+    "items": [
+      {
+        "section": "Типографика",
+        "text": "Inter самохостится (@fontsource), без Google Fonts; font-sans на body / AppShell"
+      },
+      {
+        "section": "Мастера документов",
+        "text": "Design/Repair/Acts/Smeta: text-xs, h-8 чип клиента и inputControlCls — одна шкала с cq"
+      },
+      {
+        "section": "Разделы CRM",
+        "text": "Вход, DocCard, отчёты контроля, BrandLogo — без text-base/lg выбросов рядом с компактным UI"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-12-04 · Inter self-host + compact type"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-12-04-ct",
+        "href": "/updates/2026-12-04-ct",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      },
+      {
+        "label": "Релиз cq (шкала)",
+        "href": "/updates/2026-12-04-cq",
+        "kind": "app"
+      }
+    ]
+  },
+  {
     "id": "2026-12-04-cs",
     "at": "2026-12-04T17:20:00+03:00",
     "title": "Клиенты · «В работе» по реестру",

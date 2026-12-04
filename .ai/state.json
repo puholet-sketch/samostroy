@@ -2,13 +2,14 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Clients list «В работе» from registry (cs)",
-  "next": "Commit + deploy Pages cs + verify CDN",
+  "goal": "Inter self-host + compact type (ct)",
+  "next": "Build, commit, push master + gh-pages, verify CDN Inter",
   "blockers": [],
   "hot_files": [
-    "src/components/clients/ClientsListPage.tsx",
+    "src/styles/globals.css",
+    "src/components/documents/docUi.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-04-cs.md",
+    "data/releases/2026-12-04-ct.md",
     "src/lib/buildStamp.ts"
   ]
 }

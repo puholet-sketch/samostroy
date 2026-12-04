@@ -48,7 +48,7 @@ import {
   calcVersionRowCls,
   documentsRegistryHighlightHref,
   evaluateClientObjectStepGate,
-  inputCls,
+  inputControlCls,
   isWizardGateMessage,
   todayIso,
   useClientObjectPicker,
@@ -669,7 +669,7 @@ export default function RepairWizardPage() {
             )}
             {msg && (
               <span
-                className={`text-sm ${
+                className={`text-xs ${
                   msg === CALC_GATE_NEED_SAVE ||
                   msg === CALC_GATE_NEED_AGREE ||
                   isWizardGateMessage(msg)
@@ -713,14 +713,14 @@ export default function RepairWizardPage() {
       {step === 2 && (
         <div className="space-y-3">
           <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-            <p className="text-sm text-gray-600">
+            <p className="text-xs text-gray-600">
               Текущий расчёт в буфере:{' '}
               <strong>{calcSnap.lines.length}</strong> строк ·{' '}
               <strong>{formatMoney(calcSnap.total)} ₽</strong>. Сохраните версию и
               согласуйте её перед выпуском.
             </p>
             {bufferDiverges && issueVersion && (
-              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
                 Буфер ({formatMoney(calcSnap.total)}) ≠ согласованная версия (
                 {formatMoney(issueVersion.total)}) — сохраните и снова пометьте
                 согласованной. Либо «Изменить» у согласованной версии, чтобы загрузить её в
@@ -744,7 +744,7 @@ export default function RepairWizardPage() {
               </button>
             </div>
             {versions.length === 0 ? (
-              <p className="text-sm text-amber-700">
+              <p className="text-xs text-amber-700">
                 Версий ещё нет — заполните объёмы ниже и сохраните версию.
               </p>
             ) : (
@@ -818,32 +818,32 @@ export default function RepairWizardPage() {
         <div className="grid gap-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:grid-cols-2">
           <Field label="Дата договора">
             <SoftDatePicker
-              className={inputCls}
+              className={inputControlCls}
               value={date}
               aria-label="Дата договора"
               onChange={setDate}
             />
           </Field>
           <Field label="Город">
-            <input className={inputCls} value={city} onChange={(e) => setCity(e.target.value)} />
+            <input className={inputControlCls} value={city} onChange={(e) => setCity(e.target.value)} />
           </Field>
           <Field label="Срок работ, раб. дней">
             <input
               type="number"
-              className={inputCls}
+              className={inputControlCls}
               value={workDays}
               onChange={(e) => setWorkDays(Number(e.target.value) || 0)}
             />
           </Field>
           <Field label="Плановая дата начала" hint="Статус договора → согласованный">
             <SoftDatePicker
-              className={inputCls}
+              className={inputControlCls}
               value={plannedStart}
               aria-label="Плановая дата начала"
               onChange={setPlannedStart}
             />
           </Field>
-          <div className="sm:col-span-2 rounded-md bg-gray-50 p-3 text-sm">
+          <div className="sm:col-span-2 rounded-md bg-gray-50 p-3 text-xs">
             <p>
               Смета:{' '}
               <strong>
@@ -867,11 +867,11 @@ export default function RepairWizardPage() {
       )}
 
       {step === 4 && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-950">
           <p className="font-semibold">
             Договор ремонта № {contractNumber} {editing ? 'обновлён' : 'в реестре (согласованный)'}
           </p>
-          <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm">
+          <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs">
             <li>
               <strong>Договор ремонта</strong> — его берут акты
             </li>
