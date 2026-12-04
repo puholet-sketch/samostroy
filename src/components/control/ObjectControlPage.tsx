@@ -1124,7 +1124,7 @@ export default function ObjectControlPage() {
             </div>
 
             {inWorkObjects.length > 0 ? (
-              <div className="flex min-w-0 flex-nowrap items-center gap-1 sm:gap-1.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-1 sm:gap-1.5">
                 {focusedLink ? (
                   <>
                     <button
@@ -1148,7 +1148,7 @@ export default function ObjectControlPage() {
                     type="button"
                     aria-label="Предыдущий год"
                     onClick={() => goYear(-1)}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                   >
                     <RiArrowLeftSLine className="h-4 w-4" />
                   </button>
@@ -1160,13 +1160,13 @@ export default function ObjectControlPage() {
                     aria-label="Следующий год"
                     disabled={!canGoForward}
                     onClick={() => goYear(1)}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <RiArrowRightSLine className="h-4 w-4" />
                   </button>
                 </div>
                 <div
-                  className="flex shrink-0 flex-nowrap items-center gap-0.5"
+                  className="flex shrink-0 flex-wrap items-center gap-0.5"
                   aria-label="Легенда календаря"
                 >
                   <span
@@ -1239,7 +1239,7 @@ export default function ObjectControlPage() {
 
       {/* Phone sticky actions — дубль ключевых кнопок у нижней кромки */}
       {showPhoneSticky ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 p-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur sm:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur sm:hidden">
           <div className="mx-auto grid max-w-lg grid-cols-2 gap-2">
             <button
               type="button"

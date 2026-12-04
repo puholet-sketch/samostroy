@@ -95,7 +95,7 @@ const PAGE_SIZE_MAX = 40
 
 /** AppShell header h-14 + main py-4 top/bottom */
 const VIEWPORT_FILL =
-  'flex h-[calc(100dvh-3.5rem-2rem)] max-h-[calc(100dvh-3.5rem-2rem)] flex-col overflow-hidden'
+  'flex h-[calc(100dvh-3.5rem-2rem-env(safe-area-inset-bottom,0px))] max-h-[calc(100dvh-3.5rem-2rem-env(safe-area-inset-bottom,0px))] flex-col overflow-hidden'
 
 export default function ClientsListPage() {
   const navigate = useNavigate()

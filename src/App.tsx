@@ -1,28 +1,42 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import { NotificationsProvider } from './contexts/NotificationsContext'
 import { ProtectedRoute } from './components/common/ProtectedRoute'
 import { AppShell } from './components/layout/AppShell'
 import LoginPage from './components/auth/LoginPage'
-import ClientsListPage from './components/clients/ClientsListPage'
-import ClientCardPage from './components/clients/ClientCardPage'
-import DocumentsHub from './components/documents/DocumentsHub'
-import DesignWizardPage from './components/documents/DesignWizardPage'
-import RepairWizardPage from './components/documents/RepairWizardPage'
-import ActsWizardPage from './components/documents/ActsWizardPage'
-import FurnitureStubPage from './components/documents/FurnitureStubPage'
-import SmetaWizardPage from './components/documents/SmetaWizardPage'
-import DocRegistryPage from './components/documents/DocRegistryPage'
-import ObjectControlPage from './components/control/ObjectControlPage'
-import PeriodReportPage from './components/control/PeriodReportPage'
-import WeeklyPackPage from './components/control/WeeklyPackPage'
-import PublicReportPage from './components/control/PublicReportPage'
-import SecurityPage from './components/security/SecurityPage'
-import UpdatesPage from './components/updates/UpdatesPage'
-import ReleaseDetailPage from './components/updates/ReleaseDetailPage'
-import FeedbackInboxPage from './components/feedback/FeedbackInboxPage'
 import { useAuth } from './contexts/AuthContext'
 import { homePathForUser } from './components/layout/routes'
+
+const ClientsListPage = lazy(() => import('./components/clients/ClientsListPage'))
+const ClientCardPage = lazy(() => import('./components/clients/ClientCardPage'))
+const DocumentsHub = lazy(() => import('./components/documents/DocumentsHub'))
+const DesignWizardPage = lazy(() => import('./components/documents/DesignWizardPage'))
+const RepairWizardPage = lazy(() => import('./components/documents/RepairWizardPage'))
+const ActsWizardPage = lazy(() => import('./components/documents/ActsWizardPage'))
+const FurnitureStubPage = lazy(() => import('./components/documents/FurnitureStubPage'))
+const SmetaWizardPage = lazy(() => import('./components/documents/SmetaWizardPage'))
+const DocRegistryPage = lazy(() => import('./components/documents/DocRegistryPage'))
+const ObjectControlPage = lazy(() => import('./components/control/ObjectControlPage'))
+const PeriodReportPage = lazy(() => import('./components/control/PeriodReportPage'))
+const WeeklyPackPage = lazy(() => import('./components/control/WeeklyPackPage'))
+const PublicReportPage = lazy(() => import('./components/control/PublicReportPage'))
+const SecurityPage = lazy(() => import('./components/security/SecurityPage'))
+const UpdatesPage = lazy(() => import('./components/updates/UpdatesPage'))
+const ReleaseDetailPage = lazy(() => import('./components/updates/ReleaseDetailPage'))
+const FeedbackInboxPage = lazy(() => import('./components/feedback/FeedbackInboxPage'))
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center px-4 py-10">
+      <p className="text-xs text-gray-500">Загрузка…</p>
+    </div>
+  )
+}
+
+function Lazy({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<PageFallback />}>{children}</Suspense>
+}
 
 function HomeRedirect() {
   const { user } = useAuth()
@@ -45,14 +59,23 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             {/* Публичная форма отчёта — без авторизации */}
-            <Route path="/report/:token" element={<PublicReportPage />} />
+            <Route
+              path="/report/:token"
+              element={
+                <Lazy>
+                  <PublicReportPage />
+                </Lazy>
+              }
+            />
             {/* Сводный отчёт — без AppShell, удобно печатать в PDF */}
             <Route
               path="/control/period-report"
               element={
                 <ProtectedRoute module="object_control">
                   <DenyForeman>
-                    <PeriodReportPage />
+                    <Lazy>
+                      <PeriodReportPage />
+                    </Lazy>
                   </DenyForeman>
                 </ProtectedRoute>
               }
@@ -62,7 +85,9 @@ export default function App() {
               element={
                 <ProtectedRoute module="object_control">
                   <DenyForeman>
-                    <WeeklyPackPage />
+                    <Lazy>
+                      <WeeklyPackPage />
+                    </Lazy>
                   </DenyForeman>
                 </ProtectedRoute>
               }
@@ -79,7 +104,9 @@ export default function App() {
                 path="/clients"
                 element={
                   <ProtectedRoute module="clients">
-                    <ClientsListPage />
+                    <Lazy>
+                      <ClientsListPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -87,7 +114,9 @@ export default function App() {
                 path="/clients/:id"
                 element={
                   <ProtectedRoute module="clients">
-                    <ClientCardPage />
+                    <Lazy>
+                      <ClientCardPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -95,7 +124,9 @@ export default function App() {
                 path="/clients/:id/:section"
                 element={
                   <ProtectedRoute module="clients">
-                    <ClientCardPage />
+                    <Lazy>
+                      <ClientCardPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -107,7 +138,9 @@ export default function App() {
                 path="/documents"
                 element={
                   <ProtectedRoute module="documents">
-                    <DocumentsHub />
+                    <Lazy>
+                      <DocumentsHub />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -115,7 +148,9 @@ export default function App() {
                 path="/documents/design"
                 element={
                   <ProtectedRoute module="documents">
-                    <DesignWizardPage />
+                    <Lazy>
+                      <DesignWizardPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -123,7 +158,9 @@ export default function App() {
                 path="/documents/repair"
                 element={
                   <ProtectedRoute module="documents">
-                    <RepairWizardPage />
+                    <Lazy>
+                      <RepairWizardPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -131,7 +168,9 @@ export default function App() {
                 path="/documents/acts"
                 element={
                   <ProtectedRoute module="documents">
-                    <ActsWizardPage />
+                    <Lazy>
+                      <ActsWizardPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -139,7 +178,9 @@ export default function App() {
                 path="/documents/smeta"
                 element={
                   <ProtectedRoute module="documents">
-                    <SmetaWizardPage />
+                    <Lazy>
+                      <SmetaWizardPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -147,7 +188,9 @@ export default function App() {
                 path="/documents/furniture"
                 element={
                   <ProtectedRoute module="documents">
-                    <FurnitureStubPage />
+                    <Lazy>
+                      <FurnitureStubPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -155,7 +198,9 @@ export default function App() {
                 path="/documents/registry"
                 element={
                   <ProtectedRoute module="documents">
-                    <DocRegistryPage />
+                    <Lazy>
+                      <DocRegistryPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -163,7 +208,9 @@ export default function App() {
                 path="/control"
                 element={
                   <ProtectedRoute module="object_control">
-                    <ObjectControlPage />
+                    <Lazy>
+                      <ObjectControlPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -171,7 +218,9 @@ export default function App() {
                 path="/control/report/:token"
                 element={
                   <ProtectedRoute module="object_control">
-                    <PublicReportPage />
+                    <Lazy>
+                      <PublicReportPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -179,7 +228,9 @@ export default function App() {
                 path="/feedback"
                 element={
                   <ProtectedRoute module="feedback">
-                    <FeedbackInboxPage />
+                    <Lazy>
+                      <FeedbackInboxPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -187,7 +238,9 @@ export default function App() {
                 path="/updates"
                 element={
                   <ProtectedRoute module="updates">
-                    <UpdatesPage />
+                    <Lazy>
+                      <UpdatesPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -195,7 +248,9 @@ export default function App() {
                 path="/updates/:releaseId"
                 element={
                   <ProtectedRoute module="updates">
-                    <ReleaseDetailPage />
+                    <Lazy>
+                      <ReleaseDetailPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />
@@ -204,7 +259,9 @@ export default function App() {
                 path="/settings/security"
                 element={
                   <ProtectedRoute module="security">
-                    <SecurityPage />
+                    <Lazy>
+                      <SecurityPage />
+                    </Lazy>
                   </ProtectedRoute>
                 }
               />

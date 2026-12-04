@@ -1,8 +1,8 @@
 [
   {
     "id": "2026-12-04-ct",
-    "at": "2026-12-04T18:00:00+03:00",
-    "title": "Inter в бандле + компактная типографика",
+    "at": "2026-12-04T18:15:00+03:00",
+    "title": "Inter + мобильный polish CRM",
     "items": [
       {
         "section": "Типографика",
@@ -10,15 +10,19 @@
       },
       {
         "section": "Мастера документов",
-        "text": "Design/Repair/Acts/Smeta: text-xs, h-8 чип клиента и inputControlCls — одна шкала с cq"
+        "text": "Design/Repair/Acts/Smeta: text-xs, h-8 чип/поля; sticky футер с safe-area"
       },
       {
-        "section": "Разделы CRM",
-        "text": "Вход, DocCard, отчёты контроля, BrandLogo — без text-base/lg выбросов рядом с компактным UI"
+        "section": "Мобильный",
+        "text": "Реестр: скрыты лишние колонки на узком; КК/виды — scroll-вкладки; Контроль wrap + sticky safe-area; overflow-x clip"
+      },
+      {
+        "section": "Скорость",
+        "text": "React.lazy по маршрутам CRM (логин eager); PDF по-прежнему dynamic import"
       },
       {
         "section": "Сборка",
-        "text": "BUILD_STAMP 2026-12-04 · Inter self-host + compact type"
+        "text": "BUILD_STAMP 2026-12-04 · Inter + mobile polish"
       }
     ],
     "docs": [

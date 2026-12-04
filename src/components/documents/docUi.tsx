@@ -546,13 +546,13 @@ export function WizardShell({
   footer?: React.ReactNode
 }) {
   return (
-    <div className="space-y-3 pb-28">
-      {steps && <div className="min-w-0">{steps}</div>}
+    <div className="min-w-0 space-y-3 pb-28">
+      {steps && <div className="min-w-0 overflow-x-auto">{steps}</div>}
       {children}
       {footer && (
         <div
           data-sticky-footer
-          className="sticky bottom-0 z-10 -mx-4 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+          className="sticky bottom-0 z-10 -mx-4 border-t border-gray-200 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
         >
           {footer}
         </div>

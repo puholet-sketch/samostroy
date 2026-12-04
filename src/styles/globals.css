@@ -12,6 +12,7 @@
     @apply font-sans antialiased;
     -webkit-text-size-adjust: 100%;
     color-scheme: light;
+    overflow-x: clip;
   }
 
   html,
@@ -22,6 +23,17 @@
 
   body {
     font-family: Inter, system-ui, sans-serif;
+    overflow-x: clip;
+  }
+
+  /* Visible focus for keyboard / a11y without changing mouse chrome */
+  :focus-visible {
+    outline: 2px solid rgb(56 189 248); /* sky-400 */
+    outline-offset: 2px;
+  }
+
+  body.samostroy-nav-lock {
+    overflow: hidden;
   }
 }
 

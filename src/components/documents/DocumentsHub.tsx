@@ -36,9 +36,9 @@ const TILES: {
   },
 ]
 
-/** AppShell header h-14 + main py-4 top/bottom — same as ClientsListPage. */
+/** AppShell header h-14 + main py-4 — leave room for mobile safe-area. */
 const VIEWPORT_FILL =
-  'flex h-[calc(100dvh-3.5rem-2rem)] max-h-[calc(100dvh-3.5rem-2rem)] flex-col overflow-hidden'
+  'flex h-[calc(100dvh-3.5rem-2rem-env(safe-area-inset-bottom,0px))] max-h-[calc(100dvh-3.5rem-2rem-env(safe-area-inset-bottom,0px))] flex-col overflow-hidden'
 
 export default function DocumentsHub() {
   useEffect(() => {

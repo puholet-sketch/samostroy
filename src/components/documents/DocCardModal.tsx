@@ -265,7 +265,7 @@ export default function DocCardModal({ docId, onClose }: Props) {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5 border-t border-gray-100 px-4 py-2 sm:flex sm:flex-wrap">
+        <div className="grid grid-cols-2 gap-1.5 border-t border-gray-100 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:flex sm:flex-wrap sm:pb-2">
           {canPdf && (
             <button
               type="button"

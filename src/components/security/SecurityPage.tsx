@@ -39,7 +39,7 @@ import { Panel } from '../ui/Kpi'
  * Shared action width across Settings (Учётки + API).
  * Sized for the longest label «Проверить и отправить»; h-8 from btnBaseCls.
  */
-const settingsActionBtnCls = 'min-w-[13rem] shrink-0'
+const settingsActionBtnCls = 'w-full shrink-0 sm:w-auto sm:min-w-[13rem]'
 
 type SecurityTab = 'accounts' | 'integrations'
 

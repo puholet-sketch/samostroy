@@ -2,14 +2,14 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Inter self-host + compact type (ct)",
-  "next": "Build, commit, push master + gh-pages, verify CDN Inter",
+  "goal": "Inter + mobile polish (ct) ship",
+  "next": "Build, commit, push master + gh-pages, verify CDN",
   "blockers": [],
   "hot_files": [
+    "src/App.tsx",
     "src/styles/globals.css",
-    "src/components/documents/docUi.tsx",
+    "src/components/documents/DocRegistryPanel.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-04-ct.md",
     "src/lib/buildStamp.ts"
   ]
 }

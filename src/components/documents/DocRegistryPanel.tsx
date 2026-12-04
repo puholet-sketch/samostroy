@@ -203,12 +203,12 @@ export default function DocRegistryPanel() {
     <thead className={`sticky top-0 z-10 ${registryTheadCls}`}>
       <tr>
         <th className={registryThCls}>№</th>
-        <th className={registryThCls}>Дата создания</th>
+        <th className={`hidden md:table-cell ${registryThCls}`}>Дата создания</th>
         <th className={registryThCls}>Тип</th>
         <th className={registryThCls}>Клиент</th>
-        <th className={registryThCls}>Объект</th>
+        <th className={`hidden lg:table-cell ${registryThCls}`}>Объект</th>
         <th className={registryThCls}>Статус</th>
-        <th className={registryThCls}>Сумма</th>
+        <th className={`hidden sm:table-cell ${registryThCls}`}>Сумма</th>
         <th className={registryStickyActionThCls} aria-label="Действия">
           <span className="sr-only">Действия</span>
         </th>
@@ -218,18 +218,20 @@ export default function DocRegistryPanel() {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-3">
-      {/* Kind filters — shared panel strip (same language as wizard steps) */}
-      <div className={`shrink-0 ${panelStripCls}`}>
-        {KINDS.map((k) => (
-          <button
-            key={k.id || 'all'}
-            type="button"
-            onClick={() => setKind(k.id)}
-            className={panelTabCompactCls(kind === k.id, true)}
-          >
-            {k.label}
-          </button>
-        ))}
+      {/* Kind filters — scroll on narrow; equal grow from sm */}
+      <div className="shrink-0 overflow-x-auto">
+        <div className={`min-w-max sm:min-w-0 ${panelStripCls}`}>
+          {KINDS.map((k) => (
+            <button
+              key={k.id || 'all'}
+              type="button"
+              onClick={() => setKind(k.id)}
+              className={`${panelTabCompactCls(kind === k.id, true)} shrink-0 sm:shrink`}
+            >
+              {k.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className={hubFiltersPanelCls}>
@@ -281,7 +283,9 @@ export default function DocRegistryPanel() {
         {docsSorted.length === 0 ? (
           <>
             <div className="shrink-0 overflow-x-auto">
-              <table className={`min-w-[44rem] ${registryTableCls}`}>{tableHead}</table>
+              <table className={`min-w-[20rem] sm:min-w-[32rem] md:min-w-[44rem] ${registryTableCls}`}>
+                {tableHead}
+              </table>
             </div>
             <div className="flex min-h-0 flex-1 items-center justify-center px-3 py-6 text-center text-xs text-gray-500">
               Нет записей — выпустите первый договор из плитки выше.
@@ -289,7 +293,7 @@ export default function DocRegistryPanel() {
           </>
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className={`min-w-[44rem] ${registryTableCls}`}>
+            <table className={`min-w-[20rem] sm:min-w-[32rem] md:min-w-[44rem] ${registryTableCls}`}>
               {tableHead}
               <tbody className={registryTbodyCls}>
                 {docsSorted.map((d) => {
@@ -318,7 +322,10 @@ export default function DocRegistryPanel() {
                           ? `этап ${d.actStageNumber ?? '—'}`
                           : d.contractNumber || '—'}
                       </td>
-                      <td className={`text-gray-600 ${registryTdCls}`} title={d.createdAt}>
+                      <td
+                        className={`hidden text-gray-600 md:table-cell ${registryTdCls}`}
+                        title={d.createdAt}
+                      >
                         {formatDateRu(d.createdAt)}
                       </td>
                       <td className={`${registryTdCls} font-medium text-gray-900`}>
@@ -333,7 +340,7 @@ export default function DocRegistryPanel() {
                         {c ? (
                           <Link
                             to={`/clients/${c.id}/docs`}
-                            className={`block max-w-[12rem] truncate ${registryLinkCls}`}
+                            className={`block max-w-[8rem] truncate sm:max-w-[12rem] ${registryLinkCls}`}
                             title={clientName}
                           >
                             {clientName || c.id}
@@ -341,19 +348,19 @@ export default function DocRegistryPanel() {
                         ) : isStandaloneSmeta(d) ? (
                           <span className="text-gray-400">—</span>
                         ) : (
-                          <span className="block max-w-[12rem] truncate" title={d.clientId}>
+                          <span className="block max-w-[8rem] truncate sm:max-w-[12rem]" title={d.clientId}>
                             {d.clientId}
                           </span>
                         )}
                       </td>
                       <td
-                        className={`max-w-[14rem] truncate text-gray-600 ${registryTdCls}`}
+                        className={`hidden max-w-[14rem] truncate text-gray-600 lg:table-cell ${registryTdCls}`}
                         title={objectLabel}
                       >
                         {objectLabel}
                       </td>
                       <td className={registryTdCls}>
-                        <span className="inline-flex items-center gap-1">
+                        <span className="inline-flex max-w-full flex-wrap items-center gap-1">
                           <span className={registryBadgeCls}>{statusLabel(d.status)}</span>
                           {dirty && (
                             <span className="inline-block whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">
@@ -370,7 +377,7 @@ export default function DocRegistryPanel() {
                           )}
                         </span>
                       </td>
-                      <td className={`text-gray-700 ${registryTdCls}`}>
+                      <td className={`hidden text-gray-700 sm:table-cell ${registryTdCls}`}>
                         {d.total != null
                           ? `${d.total.toLocaleString('ru-RU')} ₽`
                           : '—'}

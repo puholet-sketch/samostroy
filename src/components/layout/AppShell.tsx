@@ -26,7 +26,7 @@ import {
 import type { ModuleKey } from '../../services/types'
 import { loadClients } from '../../lib/clients'
 import { BrandLogo } from '../common/BrandLogo'
-import { CLIENT_SECTIONS } from '../clients/ClientCardPage'
+import { CLIENT_SECTIONS } from '../clients/clientSections'
 import { uiPageTitleCls } from '../documents/docUi'
 import { homePathForUser, MVP_ROUTES, parseClientCardPath, routeTitle } from './routes'
 
@@ -169,6 +169,11 @@ function AppShellInner() {
   }, [location.pathname])
 
   useEffect(() => {
+    document.body.classList.toggle('samostroy-nav-lock', mobileOpen)
+    return () => document.body.classList.remove('samostroy-nav-lock')
+  }, [mobileOpen])
+
+  useEffect(() => {
     if (!card) {
       setClientName('')
       return
@@ -236,11 +241,13 @@ function AppShellInner() {
             aria-label="Закрыть меню"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-white shadow-xl">{sidebar}</aside>
+          <aside className="absolute inset-y-0 left-0 flex w-[min(18rem,100vw)] max-w-full flex-col bg-white shadow-xl pt-[env(safe-area-inset-top)]">
+            {sidebar}
+          </aside>
         </div>
       )}
 
-      <div className="lg:pl-64">
+      <div className="min-w-0 lg:pl-64">
         {/*
           Desktop cross: sidebar brand + this row both use border-box h-14 with border-b
           *inside* the 56px box. Outer header border-b sat 1px lower → stair-step.
@@ -277,7 +284,7 @@ function AppShellInner() {
           )}
         </header>
 
-        <main className="px-4 py-4 sm:px-6 lg:px-8">
+        <main className="min-w-0 overflow-x-clip px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
           <Outlet />
         </main>
       </div>

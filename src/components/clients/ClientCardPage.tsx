@@ -48,16 +48,13 @@ import { Panel } from '../ui/Kpi'
 import { SoftDatePicker } from '../ui/SoftDatePicker'
 import { PhoneActions } from '../ui/PhoneActions'
 
-export type ClientSection = 'main' | 'passport' | 'legal' | 'objects' | 'team' | 'docs'
+import {
+  CLIENT_SECTIONS,
+  type ClientSection,
+} from './clientSections'
 
-export const CLIENT_SECTIONS: { id: ClientSection; label: string }[] = [
-  { id: 'main', label: 'Контакты' },
-  { id: 'passport', label: 'Паспорт' },
-  { id: 'legal', label: 'Юрлицо' },
-  { id: 'objects', label: 'Объекты' },
-  { id: 'team', label: 'Команда' },
-  { id: 'docs', label: 'Документы' },
-]
+export type { ClientSection }
+export { CLIENT_SECTIONS }
 
 function Field({
   label,
@@ -472,18 +469,20 @@ export default function ClientCardPage() {
         </div>
       )}
 
-      {/* Section tabs — full width, evenly distributed (same language as DocRegistry kind strip) */}
-      <div className="flex w-full gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5">
-        {CLIENT_SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => goSection(s.id)}
-            className={tabBtnCls(active === s.id)}
-          >
-            {s.label}
-          </button>
-        ))}
+      {/* Section tabs — scroll on narrow screens; equal grow from sm */}
+      <div className="-mx-1 overflow-x-auto px-1">
+        <div className="flex w-full min-w-max gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5 sm:min-w-0">
+          {CLIENT_SECTIONS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => goSection(s.id)}
+              className={`${tabBtnCls(active === s.id)} shrink-0 sm:shrink`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className={shellCls}>
