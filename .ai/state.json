@@ -2,13 +2,14 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Registry columns № + date; deploy cf",
-  "next": "Ctrl+F5 documents registry — № first, date second, newest on top",
+  "goal": "PDF smeta clean (cg); Ctrl+F5 re-issue",
+  "next": "Ctrl+F5; re-issue Smeta → check no mid-glyph strike / no slice bars",
   "blockers": [],
   "hot_files": [
-    "src/components/documents/DocRegistryPanel.tsx",
+    "src/lib/docPdf.ts",
+    "src/lib/generateDocs.ts",
     "data/changelog.json",
-    "data/releases/2026-12-04-cf.md",
+    "data/releases/2026-12-04-cg.md",
     "src/lib/buildStamp.ts"
   ]
 }

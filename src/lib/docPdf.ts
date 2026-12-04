@@ -1,10 +1,10 @@
 import { renderAsync } from 'docx-preview'
-import html2canvas from 'html2canvas'
+import { toCanvas } from 'html-to-image'
 import { jsPDF } from 'jspdf'
 
 const A4_MM_W = 210
 const A4_MM_H = 297
-/** Capture scale — keep in sync with sliceHeight calc. */
+/** Capture scale — keep in sync with page height calc. */
 const CAPTURE_SCALE = 2
 
 function triggerBlobDownload(blob: Blob, filename: string): void {
@@ -16,7 +16,6 @@ function triggerBlobDownload(blob: Blob, filename: string): void {
   document.body.appendChild(a)
   a.click()
   a.remove()
-  // Revoke after the browser has a chance to start the download.
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
 }
 
@@ -35,7 +34,6 @@ function pageElements(host: HTMLElement): HTMLElement[] {
     (el) => el.tagName === 'SECTION' || el.classList.contains('docx-pdf-preview'),
   )
   if (legacy.length > 0) return legacy
-  // Fallback: whole host when docx-preview did not split pages.
   return host.innerText.trim() ? [host] : []
 }
 
@@ -58,68 +56,111 @@ function a4PageHeightPx(pageEl: HTMLElement): number {
 }
 
 /**
- * docx-preview often emits one tall <section> (no lastRenderedPageBreak in
- * programmatic DOCX). Slice the canvas into A4-tall tiles for multi-page PDF.
+ * Live-DOM prep before rasterize.
+ * Strip text-decoration (mid-glyph strike), shadows, and force opaque white chrome.
  */
-function sliceCanvasToA4Pages(
-  canvas: HTMLCanvasElement,
-  pageHeightCssPx: number,
-  scale: number,
-): HTMLCanvasElement[] {
-  const sliceH = Math.max(64, Math.round(pageHeightCssPx * scale))
-  if (canvas.height <= sliceH * 1.08) return [canvas]
+function prepareDomForCapture(root: HTMLElement): void {
+  root.style.opacity = '1'
+  root.style.background = '#ffffff'
+  root.style.boxShadow = 'none'
+  root.style.textShadow = 'none'
+  root.style.setProperty('font-synthesis', 'none')
 
-  const out: HTMLCanvasElement[] = []
-  for (let y = 0; y < canvas.height; y += sliceH) {
-    const h = Math.min(sliceH, canvas.height - y)
-    if (h < 12) break
-    const tile = document.createElement('canvas')
-    tile.width = canvas.width
-    tile.height = h
-    const ctx = tile.getContext('2d')
-    if (!ctx) continue
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, tile.width, tile.height)
-    ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h)
-    out.push(tile)
+  for (const node of root.querySelectorAll<HTMLElement>('*')) {
+    node.style.boxShadow = 'none'
+    node.style.textShadow = 'none'
+    node.style.textDecoration = 'none'
+    node.style.textDecorationLine = 'none'
+    node.style.setProperty('-webkit-text-stroke', '0')
+    node.style.setProperty('font-synthesis', 'none')
   }
-  return out.length > 0 ? out : [canvas]
-}
 
-function hardenCloneForCapture(clonedDoc: Document): void {
-  const clonedHost = clonedDoc.querySelector('[data-docx-pdf-host="1"]') as HTMLElement | null
-  if (clonedHost) clonedHost.style.opacity = '1'
-
-  const root = clonedHost ?? clonedDoc.body
   for (const sec of root.querySelectorAll('section')) {
     const s = sec as HTMLElement
     s.style.boxShadow = 'none'
     s.style.background = '#ffffff'
   }
+}
 
-  // Extra padding under any leftover paragraph borders (headers, etc.).
-  const view = clonedDoc.defaultView
-  if (!view) return
-  for (const p of root.querySelectorAll('p')) {
-    const el = p as HTMLElement
-    const cs = view.getComputedStyle(el)
-    const bw = parseFloat(cs.borderBottomWidth || '0')
-    if (!(bw > 0) || cs.borderBottomStyle === 'none') continue
-    const pb = parseFloat(cs.paddingBottom || '0')
-    if (pb < bw + 8) el.style.paddingBottom = `${bw + 10}px`
+function clonePageChrome(source: HTMLElement, tag: 'HEADER' | 'FOOTER'): HTMLElement | null {
+  const el = source.querySelector(tag.toLowerCase())
+  if (!el) return null
+  return el.cloneNode(true) as HTMLElement
+}
+
+/**
+ * docx-preview emits one tall <section> (header + article + footer).
+ * Split article children into A4-tall page sections so we never canvas-slice
+ * through table rows (thick black cut lines / half cells).
+ */
+function paginateTallSection(section: HTMLElement, pageHeightCssPx: number): HTMLElement[] {
+  if (section.scrollHeight <= pageHeightCssPx * 1.08) return [section]
+
+  const article = section.querySelector('article')
+  if (!article || article.children.length === 0) return [section]
+
+  const headerClone = clonePageChrome(section, 'HEADER')
+  const footerClone = clonePageChrome(section, 'FOOTER')
+  const headerH = (section.querySelector('header') as HTMLElement | null)?.offsetHeight ?? 0
+  const footerH = (section.querySelector('footer') as HTMLElement | null)?.offsetHeight ?? 0
+  const bodyBudget = Math.max(200, pageHeightCssPx - headerH - footerH - 8)
+
+  const blocks = [...article.children] as HTMLElement[]
+  const parent = section.parentElement
+  if (!parent) return [section]
+
+  const className = section.className
+  const width = section.style.width || `${section.clientWidth}px`
+  const pages: HTMLElement[] = []
+
+  let pageSec: HTMLElement | null = null
+  let pageArticle: HTMLElement | null = null
+  let used = 0
+
+  const startPage = () => {
+    pageSec = document.createElement('section')
+    pageSec.className = className
+    pageSec.style.cssText = [
+      `width:${width}`,
+      `min-height:${pageHeightCssPx}px`,
+      'background:#ffffff',
+      'box-shadow:none',
+      'overflow:hidden',
+    ].join(';')
+    if (headerClone) pageSec.appendChild(headerClone.cloneNode(true))
+    pageArticle = document.createElement('article')
+    pageSec.appendChild(pageArticle)
+    if (footerClone) pageSec.appendChild(footerClone.cloneNode(true))
+    parent.insertBefore(pageSec, section)
+    pages.push(pageSec)
+    used = 0
   }
+
+  startPage()
+  for (const block of blocks) {
+    const h = Math.max(block.offsetHeight, 12)
+    // Keep oversized blocks on their own page rather than canvas-slicing mid-table.
+    if (used > 0 && used + h > bodyBudget) {
+      startPage()
+    }
+    pageArticle!.appendChild(block)
+    used += h
+  }
+
+  section.remove()
+  return pages.length > 0 ? pages : [section]
 }
 
 /**
  * DOCX blob → multi-page A4 portrait PDF.
- * Renders with docx-preview, then captures each `.docx` page (avoids blank PDFs from
- * off-screen html2canvas / single huge canvas limits). Tall continuous sections are
- * sliced into A4-height tiles so the PDF stays book (portrait) format.
+ * Renders with docx-preview, paginates tall sections in the DOM, then captures
+ * each page via html-to-image (SVG foreignObject — avoids html2canvas
+ * synthetic-bold / opacity double-draw and mid-glyph underline strike).
  */
 export async function downloadPdfFromDocxBlob(docxBlob: Blob, filename: string): Promise<void> {
   const host = document.createElement('div')
   host.setAttribute('data-docx-pdf-host', '1')
-  // Must stay in the painted viewport: left:-NNpx / z-index:-1 often yields blank canvases.
+  // Fully opaque in the painted viewport. White veil hides the flash from the user.
   host.style.cssText = [
     'position:fixed',
     'left:0',
@@ -128,12 +169,25 @@ export async function downloadPdfFromDocxBlob(docxBlob: Blob, filename: string):
     'max-width:794px',
     'background:#ffffff',
     'color:#111111',
-    'opacity:0.02',
+    'opacity:1',
     'pointer-events:none',
-    'z-index:2147483646',
+    'z-index:2147483645',
     'overflow:visible',
   ].join(';')
+
+  const veil = document.createElement('div')
+  veil.setAttribute('data-docx-pdf-veil', '1')
+  veil.style.cssText = [
+    'position:fixed',
+    'inset:0',
+    'background:#ffffff',
+    'opacity:1',
+    'pointer-events:none',
+    'z-index:2147483646',
+  ].join(';')
+
   document.body.appendChild(host)
+  document.body.appendChild(veil)
 
   try {
     await renderAsync(await docxBlob.arrayBuffer(), host, undefined, {
@@ -142,11 +196,10 @@ export async function downloadPdfFromDocxBlob(docxBlob: Blob, filename: string):
       ignoreWidth: false,
       ignoreHeight: false,
       breakPages: true,
-      // Programmatic DOCX has no lastRenderedPageBreak; keep default ignore.
-      // We slice tall sections into A4 tiles below instead.
       ignoreLastRenderedPageBreak: true,
     })
     await waitForPaint()
+    prepareDomForCapture(host)
 
     const text = (host.innerText || '').replace(/\s+/g, ' ').trim()
     if (text.length < 40) {
@@ -155,10 +208,20 @@ export async function downloadPdfFromDocxBlob(docxBlob: Blob, filename: string):
       )
     }
 
-    const pages = pageElements(host)
+    let pages = pageElements(host)
     if (pages.length === 0) {
       throw new Error('Не удалось отрисовать страницы договора для PDF')
     }
+
+    // Expand tall continuous sections into real A4 page sections (block-aware).
+    const expanded: HTMLElement[] = []
+    for (const el of pages) {
+      const pageHpx = a4PageHeightPx(el)
+      expanded.push(...paginateTallSection(el, pageHpx))
+    }
+    pages = expanded
+    await waitForPaint()
+    prepareDomForCapture(host)
 
     const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
     const pageW = pdf.internal.pageSize.getWidth()
@@ -171,35 +234,36 @@ export async function downloadPdfFromDocxBlob(docxBlob: Blob, filename: string):
 
     for (const el of pages) {
       el.style.background = '#ffffff'
-      const pageHpx = a4PageHeightPx(el)
-      const canvas = await html2canvas(el, {
-        scale: CAPTURE_SCALE,
-        useCORS: true,
-        logging: false,
+      el.style.opacity = '1'
+      el.style.boxShadow = 'none'
+
+      const canvas = await toCanvas(el, {
+        pixelRatio: CAPTURE_SCALE,
         backgroundColor: '#ffffff',
-        // Parent host uses low opacity; force opaque clone for capture.
-        onclone: (doc) => hardenCloneForCapture(doc),
+        cacheBust: true,
+        preferredFontFormat: 'woff2',
+        style: {
+          opacity: '1',
+          backgroundColor: '#ffffff',
+          boxShadow: 'none',
+          textShadow: 'none',
+        },
       })
-      const imgW = canvas.width
-      const imgH = canvas.height
-      if (imgW < 8 || imgH < 8) {
+
+      if (canvas.width < 8 || canvas.height < 8) {
         throw new Error('Пустой кадр страницы PDF — попробуйте снова или откройте скачанный .docx')
       }
 
-      const tiles = sliceCanvasToA4Pages(canvas, pageHpx, CAPTURE_SCALE)
-      for (const tile of tiles) {
-        const tw = tile.width
-        const th = tile.height
-        // Fit into printable A4 portrait area (prefer readable width).
-        const fit = Math.min(usableW / tw, usableH / th)
-        const drawW = tw * fit
-        const drawH = th * fit
-        const img = tile.toDataURL('image/jpeg', 0.95)
+      const tw = canvas.width
+      const th = canvas.height
+      const fit = Math.min(usableW / tw, usableH / th)
+      const drawW = tw * fit
+      const drawH = th * fit
+      const img = canvas.toDataURL('image/png')
 
-        if (pdfPageIndex > 0) pdf.addPage('a4', 'portrait')
-        pdf.addImage(img, 'JPEG', margin, margin, drawW, drawH, undefined, 'FAST')
-        pdfPageIndex += 1
-      }
+      if (pdfPageIndex > 0) pdf.addPage('a4', 'portrait')
+      pdf.addImage(img, 'PNG', margin, margin, drawW, drawH, undefined, 'FAST')
+      pdfPageIndex += 1
     }
 
     if (pdfPageIndex === 0) {
@@ -209,6 +273,7 @@ export async function downloadPdfFromDocxBlob(docxBlob: Blob, filename: string):
     const pdfName = filename.replace(/\.docx$/i, '.pdf')
     pdf.save(pdfName)
   } finally {
+    veil.remove()
     host.remove()
   }
 }

@@ -12,7 +12,6 @@ import {
   TableCell,
   TableRow,
   TextRun,
-  UnderlineType,
   WidthType,
   type FileChild,
 } from 'docx'
@@ -33,7 +32,7 @@ const MARGIN = 850
 const CONTENT_W = PAGE_W - MARGIN * 2
 
 /** Шапки всех таблиц — едва заметный пастельный зелёный (как штриховка) */
-const BRAND = 'C00000' // только подчёркивание разделов в тексте
+const BRAND = 'C00000' // цвет заголовков разделов (без underline/pBdr — ломают PDF)
 const TABLE_HEAD = 'F8FCF6'
 const TABLE_HEAD_TEXT = '1A1A1A'
 const ZEBRA = 'FAFDF9'
@@ -89,8 +88,8 @@ function title(text: string): Paragraph {
 }
 
 function sectionHead(text: string): Paragraph {
-  // No paragraph border: docx-preview + html2canvas paints pBdr through mid-glyphs
-  // (red “strikethrough” on «1. ПРЕДМЕТ ДОГОВОРА»). Underline stays on the run only.
+  // No pBdr and no run underline: both are painted mid-glyph by HTML→canvas/SVG
+  // rasterizers (red/green “strikethrough” / ghost). Accent = brand color + bold.
   return new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { after: 160, before: 280, line: 276 },
@@ -100,7 +99,7 @@ function sectionHead(text: string): Paragraph {
         font: FONT,
         bold: true,
         size: 24,
-        underline: { type: UnderlineType.SINGLE, color: BRAND },
+        color: BRAND,
       }),
     ],
   })
@@ -1149,7 +1148,7 @@ function smetaRollupTable(
 }
 
 function smetaBanner(text: string): Paragraph {
-  // Same as sectionHead: avoid pBdr (html2canvas mid-glyph strike). Underline on run.
+  // No underline / pBdr — same mid-glyph strike risk as sectionHead in PDF rasterize.
   return new Paragraph({
     alignment: AlignmentType.CENTER,
     spacing: { after: 120, before: 0 },
@@ -1160,7 +1159,6 @@ function smetaBanner(text: string): Paragraph {
         bold: true,
         size: 32,
         color: '1A1A1A',
-        underline: { type: UnderlineType.SINGLE, color: 'A8C9A0' },
       }),
     ],
   })
