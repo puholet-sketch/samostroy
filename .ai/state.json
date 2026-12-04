@@ -2,14 +2,13 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Control carousel: registry repair-only filter (ci)",
-  "next": "Ctrl+F5 Control; confirm N/M drops to clients with kind=repair",
+  "goal": "Clients list filter «С договорами» (ck)",
+  "next": "Ctrl+F5 /clients; toggle «С договорами»; CDN warm",
   "blockers": [],
   "hot_files": [
-    "src/components/control/ObjectControlPage.tsx",
-    "src/lib/docRegistry.ts",
+    "src/components/clients/ClientsListPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-04-ci.md",
+    "data/releases/2026-12-04-ck.md",
     "src/lib/buildStamp.ts"
   ]
 }

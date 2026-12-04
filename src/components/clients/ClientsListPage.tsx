@@ -11,6 +11,7 @@ import {
   sortClientsRecentFirst,
   type ClientCard,
 } from '../../lib/clients'
+import { listIssuedDocs, type IssuedDocKind } from '../../lib/docRegistry'
 import {
   btnSoftPrimaryCls,
   registryLinkCls,
@@ -22,6 +23,15 @@ import {
   registryTheadCls,
 } from '../documents/docUi'
 import { PhoneActions } from '../ui/PhoneActions'
+
+/** Kinds that count as «с договорами» for the clients list filter. */
+const CONTRACT_DOC_KINDS: IssuedDocKind[] = [
+  'design',
+  'repair',
+  'smeta',
+  'act',
+  'tz',
+]
 
 /** Fallback if no data row is mounted yet (py-2 + ~20px line ≈ 41). */
 const ROW_H_FALLBACK = 41
@@ -43,6 +53,8 @@ export default function ClientsListPage() {
   const [qChannel, setQChannel] = useState('')
   /** Клиенты с ≥1 объектом «в работе» */
   const [onlyInWork, setOnlyInWork] = useState(false)
+  /** Клиенты с ≥1 выданным документом (design/repair/smeta/act/tz) */
+  const [onlyWithDocs, setOnlyWithDocs] = useState(false)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
 
@@ -97,17 +109,27 @@ export default function ClientsListPage() {
   usePageHeaderActions(headerBtn)
 
   const filtered = useMemo(() => {
+    const withDocs = onlyWithDocs
+      ? new Set(
+          listIssuedDocs({ kind: CONTRACT_DOC_KINDS })
+            .map((d) => d.clientId)
+            .filter(Boolean),
+        )
+      : null
     const matched = clients.filter((c) => {
       if (!matchClientFilters(c, { name: qName, phone: qPhone, channel: qChannel })) {
         return false
       }
-      if (onlyInWork) {
-        return (c.objects ?? []).some((o) => o.inWork)
+      if (onlyInWork && !(c.objects ?? []).some((o) => o.inWork)) {
+        return false
+      }
+      if (withDocs && !withDocs.has(c.id)) {
+        return false
       }
       return true
     })
     return sortClientsRecentFirst(matched)
-  }, [clients, qName, qPhone, qChannel, onlyInWork])
+  }, [clients, qName, qPhone, qChannel, onlyInWork, onlyWithDocs])
 
   /** Сколько строк помещается в высоту скролл-контейнера (ResizeObserver). */
   useEffect(() => {
@@ -137,7 +159,7 @@ export default function ClientsListPage() {
 
   useEffect(() => {
     setPage(1)
-  }, [qName, qPhone, qChannel, onlyInWork])
+  }, [qName, qPhone, qChannel, onlyInWork, onlyWithDocs])
 
   useEffect(() => {
     if (page > totalPages) setPage(totalPages)
@@ -191,7 +213,7 @@ export default function ClientsListPage() {
                 </option>
               ))}
             </select>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:contents">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 sm:contents">
               <label className="inline-flex h-[34px] items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 text-sm text-gray-800 shadow-sm">
                 <input
                   type="checkbox"
@@ -199,6 +221,14 @@ export default function ClientsListPage() {
                   onChange={(e) => setOnlyInWork(e.target.checked)}
                 />
                 <span className="whitespace-nowrap">В работе</span>
+              </label>
+              <label className="inline-flex h-[34px] items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 text-sm text-gray-800 shadow-sm">
+                <input
+                  type="checkbox"
+                  checked={onlyWithDocs}
+                  onChange={(e) => setOnlyWithDocs(e.target.checked)}
+                />
+                <span className="whitespace-nowrap">С договорами</span>
               </label>
               <button
                 type="submit"
