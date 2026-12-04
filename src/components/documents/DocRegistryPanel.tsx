@@ -16,6 +16,7 @@ import {
   type IssuedDoc,
   type IssuedDocKind,
 } from '../../lib/docRegistry'
+import { formatDateRu } from '../../lib/userDisplay'
 import DocCardModal from './DocCardModal'
 import {
   Field,
@@ -162,9 +163,18 @@ export default function DocRegistryPanel() {
     )
   }, [docs, q])
 
+  /** Newest creation first (createdAt), independent of docDate / kind rank from listIssuedDocs. */
+  const docsSorted = useMemo(() => {
+    return [...docsFiltered].sort((a, b) => {
+      const ta = Date.parse(a.createdAt) || 0
+      const tb = Date.parse(b.createdAt) || 0
+      return tb - ta
+    })
+  }, [docsFiltered])
+
   useEffect(() => {
     if (!highlightId) return
-    if (!docsFiltered.some((d) => d.id === highlightId)) return
+    if (!docsSorted.some((d) => d.id === highlightId)) return
     const frame = window.requestAnimationFrame(() => {
       const el = document.querySelector(
         `[data-doc-id="${CSS.escape(highlightId)}"]`,
@@ -173,7 +183,7 @@ export default function DocRegistryPanel() {
       el?.focus({ preventScroll: true })
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [highlightId, docsFiltered, tick])
+  }, [highlightId, docsSorted, tick])
 
   const client = clients.find((c) => c.id === clientId)
   const objects = client?.objects ?? []
@@ -206,8 +216,9 @@ export default function DocRegistryPanel() {
   const tableHead = (
     <thead className={`sticky top-0 z-10 ${registryTheadCls}`}>
       <tr>
-        <th className={registryThCls}>Тип</th>
         <th className={registryThCls}>№</th>
+        <th className={`whitespace-nowrap ${registryThCls}`}>Дата создания</th>
+        <th className={registryThCls}>Тип</th>
         <th className={registryThCls}>Клиент</th>
         <th className={`hidden md:table-cell ${registryThCls}`}>Объект</th>
         <th className={registryThCls}>Статус</th>
@@ -285,7 +296,7 @@ export default function DocRegistryPanel() {
       )}
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-        {docsFiltered.length === 0 ? (
+        {docsSorted.length === 0 ? (
           <>
             <table className={`shrink-0 ${registryTableCls}`}>{tableHead}</table>
             <div className="flex min-h-0 flex-1 items-center justify-center px-3 py-6 text-center text-sm text-gray-500">
@@ -297,7 +308,7 @@ export default function DocRegistryPanel() {
             <table className={registryTableCls}>
               {tableHead}
               <tbody className={registryTbodyCls}>
-                {docsFiltered.map((d) => {
+                {docsSorted.map((d) => {
                   const c = clients.find((x) => x.id === d.clientId)
                   const href = wizardHrefForDoc(d)
                   const dirty = isDocDirtyVsIssued(d)
@@ -315,6 +326,17 @@ export default function DocRegistryPanel() {
                       }`}
                       onClick={() => openCard(d)}
                     >
+                      <td className={`${registryTdCls} text-gray-700`}>
+                        {d.kind === 'act'
+                          ? `этап ${d.actStageNumber ?? '—'}`
+                          : d.contractNumber || '—'}
+                      </td>
+                      <td
+                        className={`whitespace-nowrap text-gray-600 ${registryTdCls}`}
+                        title={d.createdAt}
+                      >
+                        {formatDateRu(d.createdAt)}
+                      </td>
                       <td className={`${registryTdCls} font-medium text-gray-900`}>
                         {kindLabel(d.kind)}
                         {isStandaloneSmeta(d) && (
@@ -322,11 +344,6 @@ export default function DocRegistryPanel() {
                             без договора
                           </span>
                         )}
-                      </td>
-                      <td className={`${registryTdCls} text-gray-700`}>
-                        {d.kind === 'act'
-                          ? `этап ${d.actStageNumber ?? '—'}`
-                          : d.contractNumber || '—'}
                       </td>
                       <td className={registryTdCls} onClick={(e) => e.stopPropagation()}>
                         {c ? (

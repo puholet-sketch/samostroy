@@ -2,14 +2,13 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Registry highlight + natural-key dedupe; deploy cd",
-  "next": "Ctrl+F5; re-issue act twice → one row; return → highlight",
+  "goal": "Registry columns № + date; deploy cf",
+  "next": "Ctrl+F5 documents registry — № first, date second, newest on top",
   "blockers": [],
   "hot_files": [
-    "src/lib/docRegistry.ts",
     "src/components/documents/DocRegistryPanel.tsx",
-    "src/components/documents/ActsWizardPage.tsx",
     "data/changelog.json",
+    "data/releases/2026-12-04-cf.md",
     "src/lib/buildStamp.ts"
   ]
 }
