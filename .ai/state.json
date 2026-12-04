@@ -2,14 +2,14 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Diagnose registry Тип=Смета; ship ca orphan diag",
-  "next": "Commit+deploy ca; Ctrl+F5; check registry.filter orphanPackageSmeta",
+  "goal": "Gate Далее on estimate: save then agree; deploy cb",
+  "next": "Commit/push master → GITHUB_PAGES build → gh-pages → CDN",
   "blockers": [],
   "hot_files": [
-    "src/lib/docRegistry.ts",
-    "src/lib/docsIssueLog.ts",
-    "src/lib/buildStamp.ts",
+    "src/lib/calcVersions.ts",
+    "src/components/documents/RepairWizardPage.tsx",
+    "src/components/documents/SmetaWizardPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-04-ca.md"
+    "src/lib/buildStamp.ts"
   ]
 }

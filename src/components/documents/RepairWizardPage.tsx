@@ -4,7 +4,10 @@ import {
   agreeCalcVersion,
   applyVersionToTransfer,
   bufferMatchesVersion,
+  CALC_GATE_NEED_AGREE,
+  CALC_GATE_NEED_SAVE,
   deleteCalcVersion,
+  evaluateCalcEstimateStepGate,
   getCalcVersion,
   listCalcVersions,
   saveCalcVersionFromTransfer,
@@ -208,12 +211,32 @@ export default function RepairWizardPage() {
 
   const activeVersion = versions.find((v) => v.id === versionId)
   const agreed = versions.find((v) => v.agreed)
-  const issueVersion =
-    (activeVersion?.agreed ? activeVersion : undefined) ?? agreed ?? null
+  const estimateGate = evaluateCalcEstimateStepGate({
+    versions,
+    versionId,
+    buffer: calcSnap,
+  })
+  const issueVersion = estimateGate.ok
+    ? estimateGate.issueVersion
+    : (activeVersion?.agreed ? activeVersion : undefined) ?? agreed ?? null
   const bufferDiverges = Boolean(
     issueVersion && !bufferMatchesVersion(calcSnap, issueVersion),
   )
   const editing = Boolean(editDocId && lockedNumber)
+
+  function goEstimateNext() {
+    const gate = evaluateCalcEstimateStepGate({
+      versions,
+      versionId,
+      buffer: calcSnap,
+    })
+    if (!gate.ok) {
+      setMsg(gate.message)
+      return
+    }
+    setMsg('')
+    setStep(3)
+  }
 
   useEffect(() => {
     logDocs('wizard.step', {
@@ -566,16 +589,13 @@ export default function RepairWizardPage() {
             {step === 2 && (
               <button
                 type="button"
-                disabled={!issueVersion || bufferDiverges}
                 title={
-                  bufferDiverges
-                    ? 'Буфер отличается от согласованной версии — сохраните и снова пометьте согласованной'
-                    : !issueVersion
-                      ? 'Нужна согласованная версия сметы'
-                      : undefined
+                  !estimateGate.ok
+                    ? estimateGate.message
+                    : undefined
                 }
                 className={btnPrimaryCls}
-                onClick={() => setStep(3)}
+                onClick={goEstimateNext}
               >
                 Далее: согласование и выпуск
               </button>
@@ -594,7 +614,17 @@ export default function RepairWizardPage() {
                     : 'Выпустить договор + скачать PDF'}
               </button>
             )}
-            {msg && <span className="text-sm text-gray-600">{msg}</span>}
+            {msg && (
+              <span
+                className={`text-sm ${
+                  msg === CALC_GATE_NEED_SAVE || msg === CALC_GATE_NEED_AGREE
+                    ? 'font-medium text-amber-800'
+                    : 'text-gray-600'
+                }`}
+              >
+                {msg}
+              </span>
+            )}
           </div>
           {step === 2 && (
             <div className={wizardFooterTotalCls}>

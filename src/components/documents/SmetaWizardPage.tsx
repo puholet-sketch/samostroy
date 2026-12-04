@@ -3,7 +3,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   agreeCalcVersion,
   applyVersionToTransfer,
+  CALC_GATE_NEED_AGREE,
+  CALC_GATE_NEED_SAVE,
   deleteCalcVersion,
+  evaluateCalcEstimateStepGate,
   listCalcVersions,
   saveCalcVersionFromTransfer,
   versionStatusLabel,
@@ -67,9 +70,14 @@ export default function SmetaWizardPage() {
   const [editDocId, setEditDocId] = useState(docIdParam || sessionIdRef.current)
   const [lockedNumber, setLockedNumber] = useState('')
   const [issuedNumber, setIssuedNumber] = useState('')
-  const [calcTotal, setCalcTotal] = useState(() => {
+  const [calcSnap, setCalcSnap] = useState(() => {
     const t = loadCalcTransfer()
-    return { total: t.total, discountPct: t.discountPct }
+    return {
+      total: t.total,
+      baseTotal: t.baseTotal,
+      discountPct: t.discountPct,
+      lines: t.lines,
+    }
   })
   const [calcEpoch, setCalcEpoch] = useState(0)
 
@@ -129,10 +137,29 @@ export default function SmetaWizardPage() {
     if (cur !== want) setSearchParams(next, { replace: true })
   }, [editDocId, step, searchParams, setSearchParams])
 
-  const transfer = useMemo(() => loadCalcTransfer(), [step, msg])
+  const transfer = useMemo(() => loadCalcTransfer(), [step, msg, calcSnap])
   const activeVersion = versions.find((v) => v.id === versionId)
   const agreed = versions.find((v) => v.agreed)
+  const estimateGate = evaluateCalcEstimateStepGate({
+    versions,
+    versionId,
+    buffer: calcSnap,
+  })
   const editing = Boolean(editDocId && lockedNumber)
+
+  function goEstimateNext() {
+    const gate = evaluateCalcEstimateStepGate({
+      versions,
+      versionId,
+      buffer: calcSnap,
+    })
+    if (!gate.ok) {
+      setMsg(gate.message)
+      return
+    }
+    setMsg('')
+    setStep(3)
+  }
 
   function refreshVersions() {
     setVersions(listCalcVersions(STANDALONE_SMETA_CLIENT, calcObjectId))
@@ -174,7 +201,12 @@ export default function SmetaWizardPage() {
     applyVersionToTransfer(v)
     hydrateCalculatorFromLines(v.lines, v.discountPct)
     setVersionId(v.id)
-    setCalcTotal({ total: v.total, discountPct: v.discountPct })
+    setCalcSnap({
+      total: v.total,
+      baseTotal: v.baseTotal,
+      discountPct: v.discountPct,
+      lines: v.lines,
+    })
     setCalcEpoch((n) => n + 1)
     setMsg(`В буфер загружена «${v.label}» — правьте объёмы выше`)
   }
@@ -347,9 +379,9 @@ export default function SmetaWizardPage() {
             {step === 2 && (
               <button
                 type="button"
-                disabled={!agreed && !(activeVersion?.agreed)}
+                title={!estimateGate.ok ? estimateGate.message : undefined}
                 className={btnPrimaryCls}
-                onClick={() => setStep(3)}
+                onClick={goEstimateNext}
               >
                 Далее: выпуск
               </button>
@@ -377,14 +409,24 @@ export default function SmetaWizardPage() {
                 Перенести в договор
               </button>
             )}
-            {msg && <span className="text-sm text-gray-600">{msg}</span>}
+            {msg && (
+              <span
+                className={`text-sm ${
+                  msg === CALC_GATE_NEED_SAVE || msg === CALC_GATE_NEED_AGREE
+                    ? 'font-medium text-amber-800'
+                    : 'text-gray-600'
+                }`}
+              >
+                {msg}
+              </span>
+            )}
           </div>
           {step === 2 && (
             <div className={wizardFooterTotalCls}>
-              {calcTotal.discountPct > 0
-                ? `Итого (−${calcTotal.discountPct}%) `
+              {calcSnap.discountPct > 0
+                ? `Итого (−${calcSnap.discountPct}%) `
                 : 'Итого по смете '}
-              <span className="font-semibold">{formatMoney(calcTotal.total)} ₽</span>
+              <span className="font-semibold">{formatMoney(calcSnap.total)} ₽</span>
             </div>
           )}
         </div>
@@ -457,7 +499,12 @@ export default function SmetaWizardPage() {
             embedded
             compact
             onChange={(snap) => {
-              setCalcTotal({ total: snap.total, discountPct: snap.discountPct })
+              setCalcSnap({
+                total: snap.total,
+                baseTotal: snap.baseTotal,
+                discountPct: snap.discountPct,
+                lines: snap.lines,
+              })
             }}
           />
           <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">

@@ -194,3 +194,50 @@ export function bufferMatchesVersion(
 ): boolean {
   return calcContentFingerprint(buffer) === calcContentFingerprint(version)
 }
+
+export const CALC_GATE_NEED_SAVE =
+  'Сначала сохраните текущую версию расчёта'
+export const CALC_GATE_NEED_AGREE =
+  'Необходимо выбрать одну из версий расчёта согласованной'
+
+export type CalcEstimateStepGate =
+  | { ok: true; issueVersion: CalcVersion }
+  | { ok: false; reason: 'need_save' | 'need_agree'; message: string }
+
+/**
+ * Гейт шага «Смета» → «Далее»:
+ * 1) нет версии / буфер грязный относительно выбранной (или последней) → сохранить;
+ * 2) буфер совпадает с версией, но она не согласована → пометить согласованной;
+ * 3) иначе можно идти дальше.
+ */
+export function evaluateCalcEstimateStepGate(opts: {
+  versions: CalcVersion[]
+  versionId: string
+  buffer: {
+    discountPct: number
+    baseTotal: number
+    total: number
+    lines: CalcSmetaLine[]
+  }
+}): CalcEstimateStepGate {
+  const { versions, versionId, buffer } = opts
+  if (versions.length === 0) {
+    return { ok: false, reason: 'need_save', message: CALC_GATE_NEED_SAVE }
+  }
+
+  const selected = versionId
+    ? versions.find((v) => v.id === versionId)
+    : undefined
+  const agreed = versions.find((v) => v.agreed)
+  const reference = selected ?? agreed ?? versions[0]
+
+  if (!bufferMatchesVersion(buffer, reference)) {
+    return { ok: false, reason: 'need_save', message: CALC_GATE_NEED_SAVE }
+  }
+
+  if (!reference.agreed) {
+    return { ok: false, reason: 'need_agree', message: CALC_GATE_NEED_AGREE }
+  }
+
+  return { ok: true, issueVersion: reference }
+}
