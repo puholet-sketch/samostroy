@@ -103,7 +103,7 @@ export function newIssuedDocId(): string {
  * | smeta (package) | parentContractId |
  * | smeta (standalone) | contractNumber (С-N); else client+object+calcVersionId |
  *
- * Different calcVersionId with a new contract/smeta № → new row (badge «версия …»).
+ * Different calcVersionId with a new contract/smeta № → new row (badge «Версия …»).
  * Same key → upsert (update timestamps / fields).
  */
 export function issuedDocNaturalKey(

@@ -2,7 +2,12 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { logDocs } from '../../lib/docsIssueLog'
 import DocRegistryPanel from './DocRegistryPanel'
-import { btnSoftPrimaryCls } from './docUi'
+import {
+  btnSoftPrimaryCompactCls,
+  hubTileCls,
+  hubTileDescCls,
+  hubTileTitleCls,
+} from './docUi'
 
 const TILES: {
   to: string
@@ -48,14 +53,10 @@ export default function DocumentsHub() {
     <div className={`${VIEWPORT_FILL} gap-4`}>
       <div className="grid shrink-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {TILES.map((t) => (
-          <Link
-            key={t.to}
-            to={t.to}
-            className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition hover:border-blue-300 hover:shadow"
-          >
-            <h2 className="text-sm font-semibold leading-snug text-gray-900">{t.title}</h2>
-            <p className="mt-1 text-xs leading-snug text-gray-500">{t.desc}</p>
-            <span className={`${btnSoftPrimaryCls} mt-2`}>
+          <Link key={t.to} to={t.to} className={hubTileCls}>
+            <h2 className={hubTileTitleCls}>{t.title}</h2>
+            <p className={hubTileDescCls}>{t.desc}</p>
+            <span className={`${btnSoftPrimaryCompactCls} mt-1.5`}>
               Начать →
             </span>
           </Link>

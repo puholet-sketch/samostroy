@@ -47,6 +47,17 @@ export function versionStatusLabel(v: CalcVersion): string {
   return v.agreed ? 'согласованный' : 'расчёт'
 }
 
+/**
+ * Registry / chip text: one «Версия …» (titles already use that prefix from save).
+ * Avoids «версия Версия 04.12…» when UI used to prepend «версия ».
+ */
+export function formatCalcVersionChipLabel(label: string): string {
+  const t = label.trim()
+  if (!t) return ''
+  if (/^версия\b/i.test(t)) return t.replace(/^версия\b/i, 'Версия')
+  return `Версия ${t}`
+}
+
 export function listCalcVersions(clientId: string, objectId: string): CalcVersion[] {
   return loadAll()
     .filter((v) => v.clientId === clientId && v.objectId === objectId)

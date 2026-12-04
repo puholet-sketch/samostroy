@@ -27,6 +27,7 @@ import type { ModuleKey } from '../../services/types'
 import { loadClients } from '../../lib/clients'
 import { BrandLogo } from '../common/BrandLogo'
 import { CLIENT_SECTIONS } from '../clients/ClientCardPage'
+import { hubPageTitleCls } from '../documents/docUi'
 import { homePathForUser, MVP_ROUTES, parseClientCardPath, routeTitle } from './routes'
 
 type NavIcon = {
@@ -256,7 +257,13 @@ function AppShellInner() {
               {mobileOpen ? <RiCloseLine className="h-5 w-5" /> : <RiMenuLine className="h-5 w-5" />}
             </button>
             <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-              <h1 className="truncate text-base font-semibold leading-none text-gray-900 sm:text-lg">
+              <h1
+                className={
+                  location.pathname === '/documents'
+                    ? hubPageTitleCls
+                    : 'truncate text-base font-semibold leading-none text-gray-900 sm:text-lg'
+                }
+              >
                 {title}
               </h1>
               {headerMeta && (

@@ -5,7 +5,10 @@ import {
   downloadIssuedDocPdf,
   wizardHrefForDoc,
 } from '../../lib/docActions'
-import { getCalcVersion } from '../../lib/calcVersions'
+import {
+  formatCalcVersionChipLabel,
+  getCalcVersion,
+} from '../../lib/calcVersions'
 import {
   dedupeIssuedDocsByNaturalKey,
   isDocDirtyVsIssued,
@@ -20,9 +23,10 @@ import { formatDateRu } from '../../lib/userDisplay'
 import DocCardModal from './DocCardModal'
 import {
   Field,
-  inputCls,
+  hubFiltersPanelCls,
+  inputCompactCls,
   panelStripCls,
-  panelTabCls,
+  panelTabCompactCls,
   registryActionLinkCls,
   registryActionMutedCls,
   registryActionSepCls,
@@ -238,18 +242,18 @@ export default function DocRegistryPanel() {
             key={k.id || 'all'}
             type="button"
             onClick={() => setKind(k.id)}
-            className={panelTabCls(kind === k.id, true)}
+            className={panelTabCompactCls(kind === k.id, true)}
           >
             {k.label}
           </button>
         ))}
       </div>
 
-      <div className="shrink-0 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
+      <div className={hubFiltersPanelCls}>
         <div className="grid gap-2 sm:grid-cols-3">
           <Field label="Поиск">
             <input
-              className={inputCls}
+              className={inputCompactCls}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="№, адрес, название…"
@@ -257,7 +261,7 @@ export default function DocRegistryPanel() {
           </Field>
           <Field label="Клиент">
             <select
-              className={inputCls}
+              className={inputCompactCls}
               value={clientId}
               onChange={(e) => {
                 setClientId(e.target.value)
@@ -274,7 +278,7 @@ export default function DocRegistryPanel() {
           </Field>
           <Field label="Объект">
             <select
-              className={inputCls}
+              className={inputCompactCls}
               value={objectId}
               disabled={!clientId}
               onChange={(e) => setObjectId(e.target.value)}
@@ -317,7 +321,9 @@ export default function DocRegistryPanel() {
                   const dirty = isDocDirtyVsIssued(d)
                   const highlighted = highlightId === d.id
                   const calcLabel = d.calcVersionId
-                    ? getCalcVersion(d.calcVersionId)?.label?.trim() || ''
+                    ? formatCalcVersionChipLabel(
+                        getCalcVersion(d.calcVersionId)?.label || '',
+                      )
                     : ''
                   const clientName = c?.name?.trim() || ''
                   const objectLabel = d.objectAddress || '—'
@@ -385,7 +391,7 @@ export default function DocRegistryPanel() {
                               className={`max-w-[9rem] truncate ${registryVersionBadgeCls}`}
                               title={calcLabel}
                             >
-                              версия {calcLabel}
+                              {calcLabel}
                             </span>
                           )}
                         </span>

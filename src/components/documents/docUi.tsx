@@ -85,6 +85,34 @@ export function panelTabCls(active: boolean, grow = false): string {
     : `${base} border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900`
 }
 
+/**
+ * Documents hub density (aligned with registry `text-xs` / ~10–12px from ch).
+ * Wizards keep h-9 / text-sm; hub title · tiles · kind tabs · filters use these.
+ */
+export const hubPageTitleCls =
+  'truncate text-sm font-semibold leading-none text-gray-900 sm:text-base'
+export const hubTileCls =
+  'rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm transition hover:border-sky-300 hover:shadow'
+export const hubTileTitleCls = 'text-xs font-semibold leading-snug text-gray-900'
+export const hubTileDescCls = 'mt-0.5 text-[10px] leading-snug text-gray-500'
+/** Soft sky CTA on hub tiles — shorter than wizard h-9. */
+export const btnSoftPrimaryCompactCls =
+  'inline-flex h-7 items-center justify-center rounded-md border border-sky-200 bg-sky-100 px-2 text-[11px] font-medium text-sky-800 transition-colors hover:bg-sky-200'
+export const inputCompactCls =
+  'block h-8 w-full rounded-md border border-gray-300 bg-white px-2 py-0 text-xs leading-normal text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
+export const hubFiltersPanelCls =
+  'shrink-0 rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm'
+
+/** Kind tabs on Documents hub — compact twin of {@link panelTabCls}. */
+export function panelTabCompactCls(active: boolean, grow = false): string {
+  const base = `inline-flex h-7 min-w-0 items-center justify-center rounded-md px-2 text-xs font-medium transition-colors ${
+    grow ? 'flex-1' : 'shrink-0'
+  }`
+  return active
+    ? `${base} border border-sky-200 bg-sky-100 text-sky-800`
+    : `${base} border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900`
+}
+
 /** Wizard step chips — same soft sky segment language as hub kind tabs. */
 export function wizardStepCls(active: boolean): string {
   return panelTabCls(active, false)
