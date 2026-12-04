@@ -2,13 +2,13 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Control client picker repair-contract hint (cl)",
-  "next": "Ctrl+F5 /control; open «Выбор клиента»; CDN warm",
+  "goal": "Wizard multi-object muted hint (cm)",
+  "next": "Ctrl+F5 repair/design step 1; CDN warm",
   "blockers": [],
   "hot_files": [
-    "src/components/control/ObjectControlPage.tsx",
+    "src/components/documents/docUi.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-04-cl.md",
+    "data/releases/2026-12-04-cm.md",
     "src/lib/buildStamp.ts"
   ]
 }

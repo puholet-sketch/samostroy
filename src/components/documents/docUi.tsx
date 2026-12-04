@@ -410,7 +410,14 @@ export function ClientObjectPicker({
         )}
       </div>
       {client && (
-        <Field label="Объект">
+        <Field
+          label="Объект"
+          hint={
+            objects.length > 1
+              ? 'У клиента несколько объектов — выберите конкретный'
+              : undefined
+          }
+        >
           {objects.length === 0 ? (
             <p className="text-xs text-amber-700">
               Нет объектов — добавьте адрес в{' '}
