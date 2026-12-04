@@ -11,7 +11,11 @@ import {
   sortClientsRecentFirst,
   type ClientCard,
 } from '../../lib/clients'
-import { listIssuedDocs, type IssuedDocKind } from '../../lib/docRegistry'
+import {
+  listIssuedDocs,
+  type IssuedDoc,
+  type IssuedDocKind,
+} from '../../lib/docRegistry'
 import {
   btnSecondaryCls,
   btnSoftPrimaryCls,
@@ -37,6 +41,53 @@ const CONTRACT_DOC_KINDS: IssuedDocKind[] = [
   'tz',
 ]
 
+/** Registry kinds that can put a client «в работе». */
+const IN_WORK_DOC_KINDS: IssuedDocKind[] = ['repair', 'act', 'design']
+
+const IN_WORK_FILTER_HINT =
+  'Договор ремонта в работе, акты или согласованный дизайн'
+const WITH_DOCS_FILTER_HINT =
+  'Есть выпущенные документы в реестре: дизайн, ремонт, смета, акт, ТЗ'
+
+/**
+ * «В работе» по реестру (SoT), не по mock-флагу объекта:
+ * repair со статусом issued|agreed, любой act, design со статусом agreed.
+ */
+function isInWorkIssuedDoc(d: IssuedDoc): boolean {
+  if (d.kind === 'act') return true
+  if (d.kind === 'design') return d.status === 'agreed'
+  if (d.kind === 'repair') return d.status === 'issued' || d.status === 'agreed'
+  return false
+}
+
+/** clientId → число уникальных объектов по in-work документам реестра. */
+function buildInWorkObjectCounts(): Map<string, number> {
+  const docs = listIssuedDocs({ kind: IN_WORK_DOC_KINDS }).filter(isInWorkIssuedDoc)
+  const objectsByClient = new Map<string, Set<string>>()
+  const bareClient = new Set<string>()
+  for (const d of docs) {
+    if (!d.clientId) continue
+    if (d.objectId) {
+      let set = objectsByClient.get(d.clientId)
+      if (!set) {
+        set = new Set()
+        objectsByClient.set(d.clientId, set)
+      }
+      set.add(d.objectId)
+    } else {
+      bareClient.add(d.clientId)
+    }
+  }
+  const counts = new Map<string, number>()
+  for (const [id, set] of objectsByClient) {
+    counts.set(id, set.size)
+  }
+  for (const id of bareClient) {
+    if (!counts.has(id)) counts.set(id, 1)
+  }
+  return counts
+}
+
 /** Fallback if no data row is mounted yet (py-2 + ~20px line ≈ 41). */
 const ROW_H_FALLBACK = 41
 const PAGE_SIZE_MIN = 3
@@ -52,7 +103,7 @@ export default function ClientsListPage() {
   const [qName, setQName] = useState('')
   const [qPhone, setQPhone] = useState('')
   const [qChannel, setQChannel] = useState('')
-  /** Клиенты с ≥1 объектом «в работе» */
+  /** Клиенты «в работе» по реестру: repair issued|agreed, act, design agreed */
   const [onlyInWork, setOnlyInWork] = useState(false)
   /** Клиенты с ≥1 выданным документом (design/repair/smeta/act/tz) */
   const [onlyWithDocs, setOnlyWithDocs] = useState(false)
@@ -109,6 +160,8 @@ export default function ClientsListPage() {
   )
   usePageHeaderActions(headerBtn)
 
+  const inWorkObjectCounts = useMemo(() => buildInWorkObjectCounts(), [clients])
+
   const filtered = useMemo(() => {
     const withDocs = onlyWithDocs
       ? new Set(
@@ -121,7 +174,7 @@ export default function ClientsListPage() {
       if (!matchClientFilters(c, { name: qName, phone: qPhone, channel: qChannel })) {
         return false
       }
-      if (onlyInWork && !(c.objects ?? []).some((o) => o.inWork)) {
+      if (onlyInWork && !inWorkObjectCounts.has(c.id)) {
         return false
       }
       if (withDocs && !withDocs.has(c.id)) {
@@ -130,7 +183,7 @@ export default function ClientsListPage() {
       return true
     })
     return sortClientsRecentFirst(matched)
-  }, [clients, qName, qPhone, qChannel, onlyInWork, onlyWithDocs])
+  }, [clients, qName, qPhone, qChannel, onlyInWork, onlyWithDocs, inWorkObjectCounts])
 
   /** Сколько строк помещается в высоту скролл-контейнера (ResizeObserver). */
   useEffect(() => {
@@ -215,7 +268,10 @@ export default function ClientsListPage() {
               ))}
             </select>
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-1.5 sm:contents">
-              <label className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-800 shadow-sm">
+              <label
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-800 shadow-sm"
+                title={IN_WORK_FILTER_HINT}
+              >
                 <input
                   type="checkbox"
                   checked={onlyInWork}
@@ -223,7 +279,10 @@ export default function ClientsListPage() {
                 />
                 <span className="whitespace-nowrap">В работе</span>
               </label>
-              <label className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-800 shadow-sm">
+              <label
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-800 shadow-sm"
+                title={WITH_DOCS_FILTER_HINT}
+              >
                 <input
                   type="checkbox"
                   checked={onlyWithDocs}
@@ -239,6 +298,12 @@ export default function ClientsListPage() {
               </button>
             </div>
           </div>
+          <p className="col-span-full hidden text-[10px] leading-snug text-gray-400 sm:block sm:basis-full sm:w-full">
+            <span title={IN_WORK_FILTER_HINT}>В работе</span>
+            {' — ремонт в работе / акты / согласованный дизайн · '}
+            <span title={WITH_DOCS_FILTER_HINT}>С договорами</span>
+            {' — любой выпущенный док в реестре'}
+          </p>
         </form>
 
         <div
@@ -270,7 +335,7 @@ export default function ClientsListPage() {
                 </tr>
               )}
               {pageRows.map((c) => {
-                const inWorkCount = (c.objects ?? []).filter((o) => o.inWork).length
+                const inWorkCount = inWorkObjectCounts.get(c.id) ?? 0
                 return (
                   <tr
                     key={c.id}
@@ -306,7 +371,10 @@ export default function ClientsListPage() {
                     </td>
                     <td className={`whitespace-nowrap ${registryTdCls}`}>
                       {inWorkCount > 0 ? (
-                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] text-emerald-800">
+                        <span
+                          className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] text-emerald-800"
+                          title={IN_WORK_FILTER_HINT}
+                        >
                           {inWorkCount} об.
                         </span>
                       ) : (

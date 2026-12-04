@@ -2,13 +2,13 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Compact phone typography in PhoneActions (cr)",
-  "next": "CDN verify BUILD_STAMP Compact phone",
+  "goal": "Clients list «В работе» from registry (cs)",
+  "next": "Commit + deploy Pages cs + verify CDN",
   "blockers": [],
   "hot_files": [
-    "src/components/ui/PhoneActions.tsx",
+    "src/components/clients/ClientsListPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-04-cr.md",
+    "data/releases/2026-12-04-cs.md",
     "src/lib/buildStamp.ts"
   ]
 }
