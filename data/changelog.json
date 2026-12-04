@@ -1,5 +1,41 @@
 [
   {
+    "id": "2026-12-04-ca",
+    "at": "2026-12-04T14:28:00+03:00",
+    "title": "Документы · диагноз «Тип = Смета» в реестре",
+    "items": [
+      {
+        "section": "Документы",
+        "text": "Подтверждено: bz (newIssuedDocId) в исходниках и на live CDN; колонка «Тип» = kindLabel(kind), title не подменяет тип"
+      },
+      {
+        "section": "Документы",
+        "text": "registry.filter: orphanPackageSmeta + legacyIdCount — в Console видно, это пакетная смета без Договор ремонта (старый localStorage) или нормальная строка пакета"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-12-04 · Registry orphan-smeta diag"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-12-04-ca",
+        "href": "/updates/2026-12-04-ca",
+        "kind": "app"
+      },
+      {
+        "label": "Релиз 2026-12-01-bz (фикс id)",
+        "href": "/updates/2026-12-01-bz",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-12-01-bz",
     "at": "2026-12-01T11:50:00+03:00",
     "title": "Документы · лог выпуска + фикс id пакета ремонта",

@@ -1,2 +1,2 @@
 /** Visible in Updates + feedback metadata; bump on every Pages deploy. */
-export const BUILD_STAMP = '2026-12-01 · Docs issue chain log + id fix'
+export const BUILD_STAMP = '2026-12-04 · Registry orphan-smeta diag'

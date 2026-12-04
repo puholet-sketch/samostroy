@@ -1,15 +1,15 @@
 {
   "v": 4,
-  "updated": "2026-12-01",
+  "updated": "2026-12-04",
   "status": "active",
-  "goal": "Docs issue logging + fix repair id collision → deploy bz",
-  "next": "Ctrl+F5; re-issue repair; confirm 3 registry rows + Acts list; Console filter samostroy:docs",
+  "goal": "Diagnose registry Тип=Смета; ship ca orphan diag",
+  "next": "Commit+deploy ca; Ctrl+F5; check registry.filter orphanPackageSmeta",
   "blockers": [],
   "hot_files": [
     "src/lib/docRegistry.ts",
     "src/lib/docsIssueLog.ts",
-    "src/components/documents/RepairWizardPage.tsx",
+    "src/lib/buildStamp.ts",
     "data/changelog.json",
-    "src/lib/buildStamp.ts"
+    "data/releases/2026-12-04-ca.md"
   ]
 }

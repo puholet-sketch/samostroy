@@ -141,6 +141,31 @@ export function listIssuedDocs(filter?: {
   if (filter?.log) {
     const byKind: Record<string, number> = {}
     for (const d of before) byKind[d.kind] = (byKind[d.kind] || 0) + 1
+    /** Pre-bz ids were `doc-${Date.now()}` only — collision survivors often look like this. */
+    const legacyIdRe = /^doc-\d+$/
+    const legacyIds = before.filter((d) => legacyIdRe.test(d.id))
+    /**
+     * Package child smeta (or collision leftover) without a living repair sibling:
+     * UI type column shows «Смета» because kind===smeta — not a title mislabel.
+     */
+    const orphanPackageSmeta = before.filter((d) => {
+      if (d.kind !== 'smeta') return false
+      const looksPackage =
+        Boolean(d.parentContractId) ||
+        /смет[аы]\s+к\s+дог/i.test(d.title || '') ||
+        Boolean(d.contractNumber && !/^С-/i.test(d.contractNumber))
+      if (!looksPackage) return false
+      const parentRepair = d.parentContractId
+        ? before.some((x) => x.id === d.parentContractId && x.kind === 'repair')
+        : false
+      const siblingRepair = Boolean(
+        d.contractNumber &&
+          before.some(
+            (x) => x.kind === 'repair' && x.contractNumber === d.contractNumber,
+          ),
+      )
+      return !parentRepair && !siblingRepair
+    })
     logDocs('registry.filter', {
       wizard: 'registry',
       filter: {
@@ -153,6 +178,11 @@ export function listIssuedDocs(filter?: {
       totalInStorage: before.length,
       matched: sorted.length,
       byKind,
+      legacyIdCount: legacyIds.length,
+      orphanPackageSmetaCount: orphanPackageSmeta.length,
+      orphanPackageSmeta: orphanPackageSmeta.slice(0, 12).map(docLogShape),
+      typeColumnHint:
+        'Колонка «Тип» = kindLabel(kind). «Смета» ⇒ kind=smeta (не title). Пакет ремонта после bz: 3 строки (repair+tz+smeta). orphanPackageSmeta — старая коллизия id без Договор ремонта.',
       sample: sorted.slice(0, 8).map(docLogShape),
     })
   }
