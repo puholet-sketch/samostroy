@@ -1,2 +1,2 @@
 /** Visible in Updates + feedback metadata; bump on every Pages deploy. */
-export const BUILD_STAMP = '2026-12-04 · Inter + mobile polish'
+export const BUILD_STAMP = '2026-12-04 · Inter + heights + mobile'

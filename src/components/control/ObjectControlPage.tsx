@@ -374,7 +374,7 @@ function ControlClientPickerModal({
       >
         <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-3 py-2.5">
           <div className="min-w-0">
-            <h2 id="control-client-search-title" className="text-sm font-semibold text-gray-900">
+            <h2 id="control-client-search-title" className="text-xs font-semibold text-gray-900">
               Выбор клиента
             </h2>
             <p className={`mt-0.5 ${uiMutedCls}`}>
@@ -834,7 +834,7 @@ export default function ObjectControlPage() {
               aria-label="Справка по периоду"
               aria-expanded={helpOpen}
               onClick={() => setHelpOpen((v) => !v)}
-              className={`inline-flex h-7 w-7 items-center justify-center rounded-md border text-sm font-semibold ${
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-md border text-xs font-semibold ${
                 helpOpen
                   ? 'border-indigo-300 bg-indigo-50 text-indigo-800'
                   : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-50'

@@ -23,7 +23,7 @@ export const inputCls =
 
 /** Single-line fields (text / date / select) — same h-8 as primary/secondary actions. */
 export const inputControlCls =
-  'block h-8 w-full rounded-md border border-gray-300 bg-white px-2 py-0 text-xs leading-normal text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
+  'box-border block h-8 max-h-8 min-h-8 w-full rounded-md border border-gray-300 bg-white px-2 py-0 text-xs leading-normal text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
 
 /**
  * Shared control chrome — pastel palette, fixed h-8, rounded-md.
@@ -409,8 +409,8 @@ export function ClientObjectPicker({
   return (
     <div className="space-y-2 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
       <div
-        className={`grid gap-2 sm:items-start ${
-          client ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+        className={`grid gap-2 ${
+          client ? 'grid-cols-1 sm:grid-cols-2 sm:items-start' : 'grid-cols-1'
         }`}
       >
         <div className="min-w-0 space-y-1.5">
@@ -454,17 +454,22 @@ export function ClientObjectPicker({
           )}
         </div>
         {client && (
-          <div className="flex h-8 min-w-0 w-full items-center gap-1.5 overflow-hidden rounded-md border border-sky-200 bg-sky-100 px-2 text-xs text-sky-800">
-            <span className="min-w-0 flex-1 truncate font-medium">{client.name}</span>
+          <div
+            className="box-border flex h-8 max-h-8 min-h-8 min-w-0 w-full items-center gap-1 overflow-hidden rounded-md border border-sky-200 bg-sky-100 px-2 text-xs leading-none text-sky-800 shadow-sm"
+            title={client.name}
+          >
+            <span className="min-w-0 flex-1 truncate font-medium leading-none">
+              {client.name}
+            </span>
             <Link
               to={`/clients/${client.id}/docs`}
-              className="shrink-0 whitespace-nowrap text-[11px] font-medium text-sky-700 hover:underline"
+              className="inline-flex h-full shrink-0 items-center whitespace-nowrap text-[11px] font-medium leading-none text-sky-700 hover:underline"
             >
               Документы КК →
             </Link>
             <button
               type="button"
-              className="shrink-0 px-0.5 text-sm leading-none text-sky-600 hover:text-sky-900"
+              className="inline-flex h-full shrink-0 items-center px-0.5 text-xs leading-none text-sky-600 hover:text-sky-900"
               onClick={clearClient}
               aria-label="Сбросить клиента"
             >

@@ -36,7 +36,7 @@ import {
   btnSecondaryCls,
   btnSoftAmberCls,
   btnSoftPrimaryCls,
-  inputCls as sharedInputCls,
+  inputControlCls as sharedInputCls,
   panelTabCls,
   safeAppReturnPath,
   uiBodyCls,
@@ -855,7 +855,7 @@ export default function ClientCardPage() {
                         : ''
                     }`}
                   >
-                    <div className="mb-2 flex min-h-9 flex-wrap items-center justify-between gap-2">
+                    <div className="mb-2 flex min-h-8 flex-wrap items-center justify-between gap-2">
                       <p className="min-w-0 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                         Объект {idx + 1}
                         {o.inWork ? (

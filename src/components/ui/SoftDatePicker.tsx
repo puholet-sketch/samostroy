@@ -170,12 +170,12 @@ export function SoftDatePicker({
 
   const display = value ? formatDateRu(value) : ''
   const defaultFieldCls =
-    'block h-8 w-full rounded-md border border-gray-300 bg-white px-2 shadow-sm transition-colors hover:border-sky-300 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-50'
+    'inline-flex h-8 max-h-8 min-h-8 w-full items-center rounded-md border border-gray-300 bg-white px-2 text-xs leading-none shadow-sm transition-colors hover:border-sky-300 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-50'
   const triggerCls = bare
-    ? `w-full min-w-0 border-0 bg-transparent p-0 text-left text-xs tabular-nums outline-none ${
+    ? `inline-flex h-8 max-h-8 min-h-8 w-full min-w-0 items-center border-0 bg-transparent p-0 text-left text-xs leading-none tabular-nums outline-none ${
         display ? 'text-gray-900' : 'text-gray-400'
       } ${className}`
-    : `${defaultFieldCls} text-left text-xs tabular-nums ${
+    : `${defaultFieldCls} text-left tabular-nums ${
         display ? 'text-gray-900' : 'text-gray-400'
       } ${className}`
 

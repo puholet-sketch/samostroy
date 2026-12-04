@@ -1,28 +1,32 @@
 [
   {
     "id": "2026-12-04-ct",
-    "at": "2026-12-04T18:15:00+03:00",
-    "title": "Inter + мобильный polish CRM",
+    "at": "2026-12-04T19:00:00+03:00",
+    "title": "Inter + высоты контролов + mobile",
     "items": [
       {
         "section": "Типографика",
-        "text": "Inter самохостится (@fontsource), без Google Fonts; font-sans на body / AppShell"
+        "text": "Inter самохостится (@fontsource); font-sans на body / AppShell"
       },
       {
-        "section": "Мастера документов",
-        "text": "Design/Repair/Acts/Smeta: text-xs, h-8 чип/поля; sticky футер с safe-area"
+        "section": "Мастера",
+        "text": "Чип клиента = h-8 рядом с поиском; калькулятор сметы h-8 / text-xs; SoftDatePicker h-8"
+      },
+      {
+        "section": "Контроль / КК",
+        "text": "Справка периода h-8; поля карточки inputControlCls; min-h объекта h-8"
       },
       {
         "section": "Мобильный",
-        "text": "Реестр: скрыты лишние колонки на узком; КК/виды — scroll-вкладки; Контроль wrap + sticky safe-area; overflow-x clip"
+        "text": "Реестр колонки на узком; scroll-вкладки; safe-area; overflow-x clip"
       },
       {
         "section": "Скорость",
-        "text": "React.lazy по маршрутам CRM (логин eager); PDF по-прежнему dynamic import"
+        "text": "React.lazy по маршрутам; ClientCard вынесен из main chunk"
       },
       {
         "section": "Сборка",
-        "text": "BUILD_STAMP 2026-12-04 · Inter + mobile polish"
+        "text": "BUILD_STAMP 2026-12-04 · Inter + heights + mobile"
       }
     ],
     "docs": [

@@ -164,9 +164,9 @@ function matchesKind(itemKind: FinishKind, mode: SectionMode): boolean {
 }
 
 const inputCls =
-  'w-24 rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+  'box-border h-8 w-24 rounded-md border border-gray-300 bg-white px-2 py-0 text-xs leading-normal text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
 const discountInputCls =
-  'w-16 rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+  'box-border h-8 w-16 rounded-md border border-gray-300 bg-white px-2 py-0 text-xs leading-normal text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
 
 export type CalculatorSnapshot = {
   total: number
@@ -383,7 +383,7 @@ export default function CalculatorPanel({
             })}
           </div>
 
-          <label className="inline-flex shrink-0 items-center gap-1.5 text-sm text-gray-600">
+          <label className="inline-flex shrink-0 items-center gap-1.5 text-xs text-gray-600">
             <span className="whitespace-nowrap">Скидка %</span>
             <input
               type="number"
@@ -399,7 +399,7 @@ export default function CalculatorPanel({
             />
           </label>
 
-          <label className="inline-flex shrink-0 items-center gap-1.5 text-sm text-gray-600">
+          <label className="inline-flex shrink-0 items-center gap-1.5 text-xs text-gray-600">
             <input
               type="checkbox"
               checked={onlyFilled}
@@ -426,7 +426,7 @@ export default function CalculatorPanel({
             className="shrink-0 border-b border-gray-200 bg-gray-50 lg:w-44 lg:border-b-0 lg:border-r"
             aria-label="Разделы сметы"
           >
-            <div className="flex h-11 items-center border-b border-gray-200 px-3">
+            <div className="flex h-8 items-center border-b border-gray-200 px-3">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">
                 Разделы
               </p>
@@ -441,7 +441,7 @@ export default function CalculatorPanel({
                     <button
                       type="button"
                       onClick={() => setActiveSection(name)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-left text-sm font-medium transition-colors ${
+                      className={`flex h-8 w-full items-center justify-between gap-2 rounded-md border px-2 text-left text-xs font-medium transition-colors ${
                         active
                           ? 'border-sky-200 bg-sky-100 text-sky-800'
                           : 'border-transparent text-gray-700 hover:bg-white hover:text-gray-900'
@@ -465,16 +465,16 @@ export default function CalculatorPanel({
 
           <div className="min-w-0 flex-1">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200 text-sm">
-                <thead className="border-b border-gray-200 bg-white text-left text-xs uppercase text-gray-500">
-                  <tr className="h-11">
-                    <th className="px-4 py-0 font-medium">
-                      <div className="flex min-w-0 items-center gap-3">
+              <table className="min-w-full divide-y divide-gray-200 text-xs">
+                <thead className="border-b border-gray-200 bg-white text-left text-[10px] uppercase text-gray-500">
+                  <tr className="h-8">
+                    <th className="px-3 py-0 font-medium">
+                      <div className="flex min-w-0 items-center gap-2">
                         <span className="shrink-0 text-[11px] font-semibold tracking-wide text-gray-400">
                           Работа
                         </span>
                         <input
-                          className="w-40 min-w-0 shrink rounded-md border border-gray-300 bg-white px-2.5 py-1 text-sm font-normal normal-case tracking-normal text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-52"
+                          className="box-border h-8 w-40 min-w-0 shrink rounded-md border border-gray-300 bg-white px-2 py-0 text-xs font-normal normal-case tracking-normal text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 sm:w-52"
                           placeholder="Поиск…"
                           value={q}
                           onChange={(e) => setQ(e.target.value)}
@@ -497,7 +497,7 @@ export default function CalculatorPanel({
                     <tr>
                       <td
                         colSpan={5}
-                        className="px-4 py-10 text-center text-sm normal-case text-gray-500"
+                        className="px-4 py-8 text-center text-xs normal-case text-gray-500"
                       >
                         Ничего не найдено
                       </td>
@@ -511,14 +511,14 @@ export default function CalculatorPanel({
                       const line = n * it.price
                       return (
                         <tr key={key} className={n > 0 ? 'bg-emerald-50/60' : 'bg-white'}>
-                          <td className="max-w-xl px-4 py-2.5 text-gray-800">{it.name}</td>
-                          <td className="whitespace-nowrap px-3 py-2.5 text-gray-500">
+                          <td className="max-w-xl px-3 py-1.5 text-gray-800">{it.name}</td>
+                          <td className="whitespace-nowrap px-2 py-1.5 text-gray-500">
                             {it.unit}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-gray-700">
+                          <td className="whitespace-nowrap px-2 py-1.5 text-right tabular-nums text-gray-700">
                             {money(it.price)} ₽
                           </td>
-                          <td className="px-3 py-2">
+                          <td className="px-2 py-1">
                             <div className="flex items-center gap-1.5">
                               <input
                                 type="number"
@@ -530,12 +530,12 @@ export default function CalculatorPanel({
                                 placeholder="0"
                                 onChange={(e) => setItemQty(key, e.target.value)}
                               />
-                              <span className="whitespace-nowrap text-xs text-gray-400">
+                              <span className="whitespace-nowrap text-[11px] text-gray-400">
                                 {it.unit}
                               </span>
                             </div>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums text-gray-900">
+                          <td className="whitespace-nowrap px-3 py-1.5 text-right font-semibold tabular-nums text-gray-900">
                             {n > 0 ? `${money(line)} ₽` : '—'}
                           </td>
                         </tr>
@@ -561,9 +561,9 @@ export default function CalculatorPanel({
                 <p className="text-xs text-gray-500">
                   {discountPct > 0 ? `Итого (−${discountPct}%)` : 'Итого по смете'}
                 </p>
-                <p className="text-lg font-semibold text-gray-900">{money(total)} ₽</p>
+                <p className="text-sm font-semibold text-gray-900">{money(total)} ₽</p>
               </div>
-              <label className="inline-flex items-center gap-2 text-sm text-gray-700">
+              <label className="inline-flex items-center gap-2 text-xs text-gray-700">
                 <input
                   type="checkbox"
                   className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
@@ -577,7 +577,7 @@ export default function CalculatorPanel({
                 перенести сумму в договор на ремонт
               </label>
               <label
-                className={`inline-flex items-center gap-2 text-sm ${
+                className={`inline-flex items-center gap-2 text-xs ${
                   transferToRemont ? 'text-gray-700' : 'text-gray-400'
                 }`}
               >
@@ -595,7 +595,7 @@ export default function CalculatorPanel({
                 перенести с детализацией
               </label>
             </div>
-            <p className="text-sm text-gray-500">
+            <p className="text-xs text-gray-500">
               Заполнено: {filledCount} из {items.length}
             </p>
           </div>
