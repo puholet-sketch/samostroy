@@ -2,14 +2,14 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "PDF smeta clean (cg); Ctrl+F5 re-issue",
-  "next": "Ctrl+F5; re-issue Smeta → check no mid-glyph strike / no slice bars",
+  "goal": "Control carousel: registry repair-only filter (ci)",
+  "next": "Ctrl+F5 Control; confirm N/M drops to clients with kind=repair",
   "blockers": [],
   "hot_files": [
-    "src/lib/docPdf.ts",
-    "src/lib/generateDocs.ts",
+    "src/components/control/ObjectControlPage.tsx",
+    "src/lib/docRegistry.ts",
     "data/changelog.json",
-    "data/releases/2026-12-04-cg.md",
+    "data/releases/2026-12-04-ci.md",
     "src/lib/buildStamp.ts"
   ]
 }

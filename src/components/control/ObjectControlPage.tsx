@@ -26,6 +26,7 @@ import {
   shiftWeekSatFri,
 } from '../../lib/weekRange'
 import { listIssuedDocs } from '../../lib/docRegistry'
+import { logDocs } from '../../lib/docsIssueLog'
 import { useAuth } from '../../contexts/AuthContext'
 import {
   btnSecondaryCls,
@@ -72,50 +73,31 @@ function repairContractDocDate(
   return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : undefined
 }
 
+/** Выпущенные договоры ремонта клиента — SoT для карусели Контроля. */
+function issuedRepairDocs(clientId: string) {
+  return listIssuedDocs({ kind: 'repair', clientId })
+}
+
 /**
- * Объект «в работе» на живом ремонте: inWork + связь с договором ремонта
- * (issued kind=repair, dogovor_otdelka, либо № объекта = ремонтный, не design-only).
+ * Клиент в карусели «в работе»: ≥1 документ kind=repair в issued_docs.
+ * Карточка (dogovor_otdelka / mock inWork) сама по себе не даёт попасть в список.
  */
-function objectInWorkUnderRepair(client: ClientCard, object: ClientObject): boolean {
-  if (!object.inWork) return false
-
-  const byObject = listIssuedDocs({
-    kind: 'repair',
-    clientId: client.id,
-    objectId: object.id,
-  })
-  if (byObject.length > 0) return true
-
-  const cn = normalizeContractNum(object.contractNumber || '')
-  if (cn) {
-    const byClient = listIssuedDocs({ kind: 'repair', clientId: client.id })
-    if (byClient.some((d) => normalizeContractNum(d.contractNumber || '') === cn)) {
-      return true
-    }
-  }
-
-  const otdRaw = (client.dogovor_otdelka || '').trim()
-  const otd = normalizeContractNum(otdRaw)
-  const des = normalizeContractNum(client.dogovor_design || '')
-
-  // Только дизайн на карточке / на объекте — не в карусель Контроля
-  if (cn && des && cn === des && (!otd || cn !== otd)) return false
-
-  if (otd) {
-    if (!cn || cn === otd) return true
-    if (des && cn === des) return false
-    return true
-  }
-
-  return false
+function clientHasIssuedRepair(client: ClientCard): boolean {
+  return issuedRepairDocs(client.id).length > 0
 }
 
-function clientHasRepairInWork(client: ClientCard): boolean {
-  return (client.objects ?? []).some((o) => objectInWorkUnderRepair(client, o))
-}
-
-function repairInWorkObjects(client: ClientCard): ClientObject[] {
-  return (client.objects ?? []).filter((o) => objectInWorkUnderRepair(client, o))
+/**
+ * Объекты клиента для Контроля: только привязанные к repair-докам в реестре.
+ * Среди них предпочитаем inWork; если таких нет — всё равно показываем
+ * registry-linked (не выдумываем объекты из mock-договоров на карточке).
+ */
+function repairRegistryObjects(client: ClientCard): ClientObject[] {
+  const docs = issuedRepairDocs(client.id)
+  if (docs.length === 0) return []
+  const objectIds = new Set(docs.map((d) => d.objectId).filter(Boolean))
+  const linked = (client.objects ?? []).filter((o) => objectIds.has(o.id))
+  const inWork = linked.filter((o) => o.inWork)
+  return inWork.length > 0 ? inWork : linked
 }
 
 /**
@@ -412,7 +394,7 @@ function ControlClientPickerModal({
             <li className="px-4 py-6 text-center text-sm text-gray-500">{emptyMessage}</li>
           ) : (
             filtered.map((c) => {
-              const workCount = repairInWorkObjects(c).length
+              const workCount = repairRegistryObjects(c).length
               const selected = selectedId === c.id
               return (
                 <li key={c.id}>
@@ -604,18 +586,32 @@ export default function ObjectControlPage() {
     setPeriodTo(next.to > today ? today : next.to)
   }
 
-  /** Клиенты с ≥1 объектом «в работе» по договору ремонта; у прораба — только свои. */
+  /** Клиенты с ≥1 issued repair в реестре; у прораба — только свои. */
   const inWorkClients = useMemo(() => {
-    const base = clients.filter(clientHasRepairInWork)
-    if (!isForeman) return base
-    return base.filter((c) => clientMatchesForeman(c, user))
+    const withRepair = clients.filter(clientHasIssuedRepair)
+    const excluded = clients.length - withRepair.length
+    if (excluded > 0) {
+      const sample = clients
+        .filter((c) => !clientHasIssuedRepair(c))
+        .slice(0, 5)
+        .map((c) => ({ id: c.id, name: c.name || '' }))
+      logDocs('control.carousel.filter', {
+        totalClients: clients.length,
+        withIssuedRepair: withRepair.length,
+        excluded,
+        reason: 'no kind=repair in issued_docs registry',
+        excludedSample: sample,
+      })
+    }
+    if (!isForeman) return withRepair
+    return withRepair.filter((c) => clientMatchesForeman(c, user))
   }, [clients, isForeman, user])
 
   function clientPickerEmptyMessage(): string {
     if (inWorkClients.length === 0) {
       return isForeman
-        ? 'Нет объектов ремонта, закреплённых за вами (поле «Прораб» у клиента)'
-        : 'Нет клиентов с объектами ремонта «в работе»'
+        ? 'Нет объектов ремонта в реестре, закреплённых за вами (поле «Прораб» у клиента)'
+        : 'Нет клиентов с выпущенным договором ремонта в реестре'
     }
     return 'Ничего не найдено'
   }
@@ -628,7 +624,7 @@ export default function ObjectControlPage() {
   }, [inWorkClients, clientId])
 
   const inWorkObjects: ClientObject[] = useMemo(
-    () => (client ? repairInWorkObjects(client) : []),
+    () => (client ? repairRegistryObjects(client) : []),
     [client],
   )
 
@@ -698,7 +694,7 @@ export default function ObjectControlPage() {
     if (!clientId || !inWorkClients.some((c) => c.id === clientId)) {
       const first = inWorkClients[0]
       setClientId(first.id)
-      const firstObj = repairInWorkObjects(first)[0]
+      const firstObj = repairRegistryObjects(first)[0]
       setObjectId(firstObj?.id ?? '')
     }
   }, [clientId, inWorkClients])
@@ -713,8 +709,8 @@ export default function ObjectControlPage() {
 
   function pickClient(c: ClientCard) {
     setClientId(c.id)
-    const firstInWork = repairInWorkObjects(c)[0] ?? c.objects[0]
-    setObjectId(firstInWork?.id ?? '')
+    const firstLinked = repairRegistryObjects(c)[0]
+    setObjectId(firstLinked?.id ?? '')
   }
 
   function goClientSlide(delta: number) {
@@ -977,7 +973,7 @@ export default function ObjectControlPage() {
                 ) : null}
                 <span
                   className="shrink-0 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-emerald-700"
-                  title="Объекты ремонта «в работе»"
+                  title="Объекты с договором ремонта в реестре"
                 >
                   объекты: {inWorkObjects.length}
                 </span>
@@ -1055,9 +1051,9 @@ export default function ObjectControlPage() {
               {inWorkObjects.length === 0 ? (
                 <div
                   className={`${btnSecondaryCls} max-w-full min-w-0 flex-1 cursor-default truncate border-dashed text-left text-gray-400`}
-                  title="Нет объектов ремонта «в работе»"
+                  title="Нет объектов, привязанных к договору ремонта в реестре"
                 >
-                  Нет объектов ремонта «в работе»
+                  Нет объектов по договорам ремонта в реестре
                   <Link
                     to={`/clients/${client.id}/main`}
                     className="ml-1 font-medium text-sky-700 hover:underline"
