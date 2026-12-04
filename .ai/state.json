@@ -2,13 +2,13 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "App-wide compact density (cq)",
-  "next": "Ctrl+F5 control/clients after CDN",
+  "goal": "Compact phone typography in PhoneActions (cr)",
+  "next": "CDN verify BUILD_STAMP Compact phone",
   "blockers": [],
   "hot_files": [
-    "src/components/documents/docUi.tsx",
-    "src/components/control/ObjectControlPage.tsx",
+    "src/components/ui/PhoneActions.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-04-cq.md"
+    "data/releases/2026-12-04-cr.md",
+    "src/lib/buildStamp.ts"
   ]
 }

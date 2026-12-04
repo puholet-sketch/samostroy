@@ -1,5 +1,32 @@
 [
   {
+    "id": "2026-12-04-cr",
+    "at": "2026-12-04T16:45:00+03:00",
+    "title": "PhoneActions · компактный номер телефона",
+    "items": [
+      {
+        "section": "UI / телефон",
+        "text": "Номер в PhoneActions: text-xs leading-snug tracking-tight (как uiBodyCls), везде: Контроль, Клиенты, карточка, пикеры"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-12-04 · Compact phone in PhoneActions"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-12-04-cr",
+        "href": "/updates/2026-12-04-cr",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-12-04-cq",
     "at": "2026-12-04T15:55:00+03:00",
     "title": "CRM · единая компактная типографика",

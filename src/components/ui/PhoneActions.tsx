@@ -62,7 +62,7 @@ export function PhoneActions({
   size = 'md',
   active,
 }: Props) {
-  if (!phone.trim()) return showNumber ? <span className="text-gray-400">—</span> : null
+  if (!phone.trim()) return showNumber ? <span className="text-xs text-gray-400">—</span> : null
 
   const icon = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'
   const btn = size === 'sm' ? btnSm : btnMd
@@ -135,7 +135,7 @@ export function PhoneActions({
         </a>
       )}
       {showNumber && (
-        <span className="ml-0.5 max-w-[9.5rem] truncate tabular-nums text-gray-700 sm:max-w-none">
+        <span className="ml-0.5 max-w-[9.5rem] truncate text-xs leading-snug tracking-tight tabular-nums text-gray-700 sm:max-w-none">
           {formatRuPhone(phone) || phone}
         </span>
       )}
