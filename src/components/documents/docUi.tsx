@@ -3,15 +3,30 @@ import { Link } from 'react-router-dom'
 import { loadClients, type ClientCard, type ClientObject } from '../../lib/clients'
 import { PhoneActions } from '../ui/PhoneActions'
 
-export const inputCls =
-  'block w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
+/**
+ * App-wide compact density (registry `ch` / hub `cj`).
+ * Hierarchy: page title (`uiPageTitleCls`) > card title (`uiCardTitleCls`) >
+ * body (`uiBodyCls`) > muted/label (`uiMutedCls` / `uiLabelCls`).
+ * Controls: h-8 / text-xs; hub tiles/kind tabs stay one step denser (h-7).
+ */
+export const uiPageTitleCls =
+  'truncate text-sm font-semibold leading-none text-gray-900 sm:text-base'
+export const uiCardTitleCls = 'text-xs font-semibold leading-snug text-gray-900'
+export const uiBodyCls = 'text-xs leading-snug text-gray-700'
+export const uiMutedCls = 'text-[11px] leading-snug text-gray-500'
+export const uiLabelCls = 'text-[11px] font-medium leading-tight text-gray-500'
+export const uiPanelCls =
+  'rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm'
 
-/** Single-line fields (text / date / select) — same h-9 as primary/secondary actions. */
+export const inputCls =
+  'block w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
+
+/** Single-line fields (text / date / select) — same h-8 as primary/secondary actions. */
 export const inputControlCls =
-  'block h-9 w-full rounded-md border border-gray-300 bg-white px-2.5 py-0 text-sm leading-normal text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
+  'block h-8 w-full rounded-md border border-gray-300 bg-white px-2 py-0 text-xs leading-normal text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
 
 /**
- * Shared control chrome — pastel palette, fixed h-9, rounded-md.
+ * Shared control chrome — pastel palette, fixed h-8, rounded-md.
  * Prefer these over ad-hoc bg-blue-600 / py-0.5 one-offs on labeled buttons.
  *
  * Color roles:
@@ -21,7 +36,7 @@ export const inputControlCls =
  * Never use solid sky-400 + white for labeled soft actions.
  */
 export const btnBaseCls =
-  'inline-flex h-9 items-center justify-center rounded-md px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40'
+  'inline-flex h-8 items-center justify-center rounded-md px-2.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40'
 
 /** Soft primary tint — chips / secondary CTAs (matches active wizard step). */
 export const btnSoftPrimaryCls = `${btnBaseCls} border border-sky-200 bg-sky-100 text-sky-800 hover:bg-sky-200`
@@ -55,10 +70,10 @@ export const btnSuccessSolidCls = `${btnBaseCls} bg-emerald-400 text-white hover
 
 /**
  * Filter / segment chips — soft pastel active (client-card tabs language),
- * not solid sky-400 + white. Same h-9 / rounded-md as labeled buttons.
+ * not solid sky-400 + white. Same h-8 / rounded-md as labeled buttons.
  */
 export function filterChipCls(active: boolean): string {
-  return `${btnBaseCls} border px-2.5 ${
+  return `${btnBaseCls} border px-2 ${
     active
       ? 'border-sky-200 bg-sky-100 text-sky-800'
       : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
@@ -77,7 +92,7 @@ export const panelStripCls =
  * Pass `grow` for equal-width hub tabs; wizard steps stay content-sized.
  */
 export function panelTabCls(active: boolean, grow = false): string {
-  const base = `inline-flex h-9 min-w-0 items-center justify-center rounded-md px-2.5 text-sm font-medium transition-colors ${
+  const base = `inline-flex h-8 min-w-0 items-center justify-center rounded-md px-2 text-xs font-medium transition-colors ${
     grow ? 'flex-1' : 'shrink-0'
   }`
   return active
@@ -86,20 +101,19 @@ export function panelTabCls(active: boolean, grow = false): string {
 }
 
 /**
- * Documents hub density (aligned with registry `text-xs` / ~10–12px from ch).
- * Wizards keep h-9 / text-sm; hub title · tiles · kind tabs · filters use these.
+ * Documents hub density — same compact scale as {@link uiPageTitleCls} /
+ * registry `text-xs`; hub tiles/kind tabs stay one step denser (h-7).
  */
-export const hubPageTitleCls =
-  'truncate text-sm font-semibold leading-none text-gray-900 sm:text-base'
+export const hubPageTitleCls = uiPageTitleCls
 export const hubTileCls =
   'rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm transition hover:border-sky-300 hover:shadow'
-export const hubTileTitleCls = 'text-xs font-semibold leading-snug text-gray-900'
+export const hubTileTitleCls = uiCardTitleCls
 export const hubTileDescCls = 'mt-0.5 text-[10px] leading-snug text-gray-500'
-/** Soft sky CTA on hub tiles — shorter than wizard h-9. */
+/** Soft sky CTA on hub tiles — one step denser than app h-8 buttons. */
 export const btnSoftPrimaryCompactCls =
   'inline-flex h-7 items-center justify-center rounded-md border border-sky-200 bg-sky-100 px-2 text-[11px] font-medium text-sky-800 transition-colors hover:bg-sky-200'
-export const inputCompactCls =
-  'block h-8 w-full rounded-md border border-gray-300 bg-white px-2 py-0 text-xs leading-normal text-gray-900 shadow-sm focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400'
+/** Alias of {@link inputControlCls} — kept for hub/filter call sites. */
+export const inputCompactCls = inputControlCls
 export const hubFiltersPanelCls =
   'shrink-0 rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm'
 
@@ -130,14 +144,14 @@ export const wizardFooterBarCls =
 
 /** Right slot for Итого — matches CalculatorPanel «Сумма» cell (text-right + px-4). */
 export const wizardFooterTotalCls =
-  'shrink-0 whitespace-nowrap px-4 text-right text-sm font-medium tabular-nums text-gray-800'
+  'shrink-0 whitespace-nowrap px-4 text-right text-xs font-medium tabular-nums text-gray-800'
 
 /**
  * Calc version list row — fixed label column so Изменить/Удалить share one left edge:
  * [radio] [Версия…] [Изменить] [Удалить] …… [сумма] [статус]
  */
 export const calcVersionRowCls =
-  'grid items-center gap-x-2 gap-y-1.5 px-2 py-2 text-sm hover:bg-gray-50 [grid-template-columns:auto_minmax(12rem,18rem)_auto_auto_minmax(0,1fr)_auto_auto]'
+  'grid items-center gap-x-2 gap-y-1 px-2 py-1.5 text-xs hover:bg-gray-50 [grid-template-columns:auto_minmax(12rem,18rem)_auto_auto_minmax(0,1fr)_auto_auto]'
 
 /** Shared registry table chrome (Документы / Клиенты) — compact, no wrap. */
 export const registryTableCls = 'w-full text-left text-xs'

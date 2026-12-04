@@ -2,6 +2,12 @@ import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { getReleaseById, type ReleaseDocLink } from '../../lib/changelog'
 import { getReleaseNarrative } from '../../lib/releaseNarratives'
+import {
+  uiBodyCls,
+  uiMutedCls,
+  uiPageTitleCls,
+  uiPanelCls,
+} from '../documents/docUi'
 import { MarkdownBody } from './MarkdownBody'
 
 function formatAt(iso: string) {
@@ -55,27 +61,27 @@ export default function ReleaseDetailPage() {
   const docs = release.docs ?? []
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-3xl space-y-4">
       <div>
-        <Link to="/updates" className="text-sm font-medium text-blue-700 hover:underline">
+        <Link to="/updates" className="text-xs font-medium text-blue-700 hover:underline">
           ← Все обновления
         </Link>
       </div>
 
-      <header className="space-y-1 border-b border-gray-200 pb-4">
-        <h1 className="text-xl font-semibold text-gray-900">{release.title}</h1>
-        <p className="text-xs tabular-nums text-gray-400">
+      <header className="space-y-1 border-b border-gray-200 pb-3">
+        <h1 className={uiPageTitleCls}>{release.title}</h1>
+        <p className="text-[11px] tabular-nums text-gray-400">
           <time dateTime={release.at}>{formatAt(release.at)}</time>
           <span className="mx-1.5 text-gray-300">·</span>
           <span className="font-mono">{release.id}</span>
         </p>
       </header>
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Кратко</h2>
-        <ul className="space-y-1.5 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+      <section className="space-y-1.5">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Кратко</h2>
+        <ul className={`${uiPanelCls} space-y-1`}>
           {release.items.map((it, i) => (
-            <li key={i} className="text-sm text-gray-700">
+            <li key={i} className={uiBodyCls}>
               <span className="font-medium text-blue-700">{it.section}</span>
               <span className="text-gray-400"> — </span>
               {it.text}
@@ -84,15 +90,15 @@ export default function ReleaseDetailPage() {
         </ul>
       </section>
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
+      <section className="space-y-1.5">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
           Возможности для бизнеса
         </h2>
-        <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className={uiPanelCls}>
           {narrative ? (
             <MarkdownBody source={narrative} />
           ) : (
-            <p className="text-sm text-gray-600">
+            <p className={uiBodyCls}>
               Развёрнутое описание для этого релиза ещё не добавлено. Краткие пункты — выше; системная
               документация — в блоке ниже (если указана).
             </p>
@@ -100,25 +106,25 @@ export default function ReleaseDetailPage() {
         </div>
       </section>
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
+      <section className="space-y-1.5">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
           Системная документация
         </h2>
-        <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+        <div className={uiPanelCls}>
           {docs.length === 0 ? (
-            <p className="text-sm text-gray-600">
+            <p className={uiBodyCls}>
               Ссылки на docs для этого релиза не заданы. Общая карта:{' '}
-              <span className="font-mono text-[12px] text-gray-500">docs/architecture.md</span>,{' '}
-              <span className="font-mono text-[12px] text-gray-500">docs/modules/README.md</span>.
+              <span className="font-mono text-[11px] text-gray-500">docs/architecture.md</span>,{' '}
+              <span className="font-mono text-[11px] text-gray-500">docs/modules/README.md</span>.
             </p>
           ) : (
-            <ul className="space-y-2 text-sm text-gray-700">
+            <ul className={`space-y-1.5 ${uiBodyCls}`}>
               {docs.map((d, i) => (
                 <DocLinkRow key={i} link={d} />
               ))}
             </ul>
           )}
-          <p className="mt-3 text-[11px] text-gray-400">
+          <p className={`mt-2.5 ${uiMutedCls}`}>
             Файлы `docs/…` живут в репозитории проекта (не открываются как страницы CRM). Маршруты
             `/…` — разделы приложения.
           </p>

@@ -27,7 +27,7 @@ import type { ModuleKey } from '../../services/types'
 import { loadClients } from '../../lib/clients'
 import { BrandLogo } from '../common/BrandLogo'
 import { CLIENT_SECTIONS } from '../clients/ClientCardPage'
-import { hubPageTitleCls } from '../documents/docUi'
+import { uiPageTitleCls } from '../documents/docUi'
 import { homePathForUser, MVP_ROUTES, parseClientCardPath, routeTitle } from './routes'
 
 type NavIcon = {
@@ -68,7 +68,7 @@ const ROLE_LABEL: Record<string, string> = {
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
   [
-    'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+    'flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
     isActive ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
   ].join(' ')
 
@@ -207,13 +207,13 @@ function AppShellInner() {
       </div>
       <div className="border-t border-gray-200 p-4">
         <div className="mb-3">
-          <p className="truncate text-sm font-semibold text-gray-900">{user?.name}</p>
+          <p className="truncate text-xs font-semibold text-gray-900">{user?.name}</p>
           <p className="text-xs text-gray-500">{user ? ROLE_LABEL[user.role] ?? user.role : ''}</p>
         </div>
         <button
           type="button"
           onClick={logout}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="inline-flex h-8 w-full items-center justify-center gap-2 rounded-md border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
         >
           <RiLogoutBoxRLine className="h-4 w-4" />
           Выйти
@@ -257,13 +257,7 @@ function AppShellInner() {
               {mobileOpen ? <RiCloseLine className="h-5 w-5" /> : <RiMenuLine className="h-5 w-5" />}
             </button>
             <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-              <h1
-                className={
-                  location.pathname === '/documents'
-                    ? hubPageTitleCls
-                    : 'truncate text-base font-semibold leading-none text-gray-900 sm:text-lg'
-                }
-              >
+              <h1 className={uiPageTitleCls}>
                 {title}
               </h1>
               {headerMeta && (

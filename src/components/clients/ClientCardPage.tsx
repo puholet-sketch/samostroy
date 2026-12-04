@@ -36,7 +36,12 @@ import {
   btnSecondaryCls,
   btnSoftAmberCls,
   btnSoftPrimaryCls,
+  inputCls as sharedInputCls,
+  panelTabCls,
   safeAppReturnPath,
+  uiBodyCls,
+  uiMutedCls,
+  uiPanelCls,
   withReturnQuery,
 } from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
@@ -88,7 +93,7 @@ function Section({
 }) {
   return (
     <section className="space-y-2">
-      <div className="flex min-h-9 flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-1">
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-1">
         <h3 className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{title}</h3>
         {action}
       </div>
@@ -97,28 +102,21 @@ function Section({
   )
 }
 
-const inputCls =
-  'block w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm leading-tight text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+const inputCls = `${sharedInputCls} leading-tight placeholder:text-gray-400`
 
 /** Soft pastel tabs — full-width strip; active soft sky like registry kind tabs. */
-const tabBtnCls = (on: boolean) => {
-  const base =
-    'inline-flex h-9 min-w-0 flex-1 items-center justify-center rounded-md px-2 text-sm font-medium transition-colors'
-  return on
-    ? `${base} border border-sky-200 bg-sky-100 text-sky-800`
-    : `${base} border border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900`
-}
+const tabBtnCls = (on: boolean) => panelTabCls(on, true)
 
 const docRowCls = (on: boolean) =>
   [
-    'flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md border px-2 py-1.5 text-left transition-colors',
+    'flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md border px-2 py-1 text-xs text-left transition-colors',
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300',
     on
       ? 'border-sky-200 bg-sky-100 text-sky-900'
       : 'border-transparent hover:bg-sky-50/80',
   ].join(' ')
 
-const shellCls = 'rounded-lg border border-gray-200 bg-white p-3 shadow-sm space-y-4'
+const shellCls = `${uiPanelCls} space-y-3`
 
 function ScanAttachField({
   label,
@@ -334,7 +332,7 @@ export default function ClientCardPage() {
   const headerMeta = useMemo(() => {
     if (!client) return null
     return (
-      <p className="inline-flex max-w-full items-center gap-1.5 text-sm text-gray-500">
+      <p className={`inline-flex max-w-full items-center gap-1.5 ${uiMutedCls}`}>
         {client.mobile ? (
           <PhoneActions phone={client.mobile} size="sm" active={client.messengers} />
         ) : (
@@ -403,8 +401,8 @@ export default function ClientCardPage() {
   if (!client) {
     return (
       <Panel>
-        <p className="text-sm text-gray-600">Клиент не найден.</p>
-        <Link to="/clients" className="mt-3 inline-block text-sm font-medium text-blue-700 hover:underline">
+        <p className={uiBodyCls}>Клиент не найден.</p>
+        <Link to="/clients" className="mt-3 inline-block text-xs font-medium text-blue-700 hover:underline">
           ← К реестру
         </Link>
       </Panel>
@@ -462,7 +460,7 @@ export default function ClientCardPage() {
   return (
     <div className="space-y-2">
       {returnHref && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-sm text-sky-950">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs text-sky-950">
           <span>
             {focusObjectId
               ? 'Заполните адрес (и площадь) объекта, затем вернитесь к документу.'
@@ -569,7 +567,7 @@ export default function ClientCardPage() {
                       return (
                         <label
                           key={key}
-                          className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-gray-800"
+                          className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-gray-800"
                         >
                           <input
                             type="checkbox"
@@ -842,7 +840,7 @@ export default function ClientCardPage() {
             }
           >
             {client.objects.length === 0 ? (
-              <p className="text-sm text-amber-800">
+              <p className="text-xs text-amber-800">
                 Нет объектов — добавьте точный адрес (улица, дом, квартира) для контроля и
                 документов.
               </p>
@@ -936,7 +934,7 @@ export default function ClientCardPage() {
                         />
                       </Field>
                       <Field label="Статус">
-                        <label className="mt-1.5 inline-flex cursor-pointer items-center gap-2 text-sm text-gray-800">
+                        <label className="mt-1.5 inline-flex cursor-pointer items-center gap-2 text-xs text-gray-800">
                           <input
                             type="checkbox"
                             className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
@@ -1054,18 +1052,18 @@ export default function ClientCardPage() {
               }
             >
               {client.objects.length === 0 ? (
-                <p className="text-sm text-amber-800">Нет объектов — некуда привязать документы.</p>
+                <p className="text-xs text-amber-800">Нет объектов — некуда привязать документы.</p>
               ) : (
                 <div className="divide-y divide-gray-100">
                   {client.objects.map((o) => {
                     const docs = listIssuedDocs({ clientId: client.id, objectId: o.id })
                     return (
-                      <div key={o.id} className="py-2.5 first:pt-0 last:pb-0">
+                      <div key={o.id} className="py-2 first:pt-0 last:pb-0">
                         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-sm font-medium text-gray-900">
+                          <p className="text-xs font-medium text-gray-900">
                             {o.address || o.title || 'Объект'}
                             {o.contractNumber ? (
-                              <span className="ml-1 text-xs font-normal text-gray-500">
+                              <span className="ml-1 text-[11px] font-normal text-gray-500">
                                 · дог. {o.contractNumber}
                               </span>
                             ) : null}
@@ -1083,7 +1081,7 @@ export default function ClientCardPage() {
                             объекта
                           </p>
                         ) : (
-                          <ul className="space-y-0.5 text-sm">
+                          <ul className="space-y-0.5 text-xs">
                             {docs.map((d) => {
                               const selected = cardDocId === d.id
                               return (

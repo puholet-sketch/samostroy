@@ -7,7 +7,7 @@ type Props = { source: string; className?: string }
 export function MarkdownBody({ source, className }: Props) {
   const blocks = splitBlocks(source.trim())
   return (
-    <div className={className ?? 'space-y-3 text-sm leading-relaxed text-gray-700'}>
+    <div className={className ?? 'space-y-2.5 text-xs leading-relaxed text-gray-700'}>
       {blocks.map((b, i) => (
         <Block key={i} block={b} />
       ))}
@@ -64,7 +64,7 @@ function Block({ block }: { block: Block }) {
     return <h3 className="pt-1 text-base font-semibold text-gray-900">{inlineMd(block.text)}</h3>
   }
   if (block.type === 'h3') {
-    return <h4 className="text-sm font-semibold text-gray-800">{inlineMd(block.text)}</h4>
+    return <h4 className="text-xs font-semibold text-gray-800">{inlineMd(block.text)}</h4>
   }
   if (block.type === 'ul') {
     return (

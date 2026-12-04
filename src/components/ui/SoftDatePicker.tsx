@@ -170,12 +170,12 @@ export function SoftDatePicker({
 
   const display = value ? formatDateRu(value) : ''
   const defaultFieldCls =
-    'block h-9 w-full rounded-md border border-gray-300 bg-white px-2.5 shadow-sm transition-colors hover:border-sky-300 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-50'
+    'block h-8 w-full rounded-md border border-gray-300 bg-white px-2 shadow-sm transition-colors hover:border-sky-300 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-50'
   const triggerCls = bare
-    ? `w-full min-w-0 border-0 bg-transparent p-0 text-left text-sm tabular-nums outline-none ${
+    ? `w-full min-w-0 border-0 bg-transparent p-0 text-left text-xs tabular-nums outline-none ${
         display ? 'text-gray-900' : 'text-gray-400'
       } ${className}`
-    : `${defaultFieldCls} text-left text-sm tabular-nums ${
+    : `${defaultFieldCls} text-left text-xs tabular-nums ${
         display ? 'text-gray-900' : 'text-gray-400'
       } ${className}`
 
@@ -215,7 +215,7 @@ export function SoftDatePicker({
             >
               ‹
             </button>
-            <p className="text-sm font-semibold capitalize text-gray-800">{monthLabel(viewY, viewM)}</p>
+            <p className="text-xs font-semibold capitalize text-gray-800">{monthLabel(viewY, viewM)}</p>
             <button
               type="button"
               aria-label="Следующий месяц"
@@ -257,7 +257,7 @@ export function SoftDatePicker({
                   disabled={c.disabled}
                   title={c.iso}
                   onClick={() => pick(c.iso)}
-                  className={`flex h-8 w-full items-center justify-center rounded-md text-sm font-semibold tabular-nums leading-none ${dayCls}`}
+                  className={`flex h-7 w-full items-center justify-center rounded-md text-xs font-semibold tabular-nums leading-none ${dayCls}`}
                 >
                   {c.day}
                 </button>

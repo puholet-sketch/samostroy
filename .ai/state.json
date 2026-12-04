@@ -2,13 +2,13 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Wizard add-object return-to-doc (cn)",
-  "next": "Ctrl+F5 repair step1 → +Добавить объект → return",
+  "goal": "App-wide compact density (cq)",
+  "next": "Ctrl+F5 control/clients after CDN",
   "blockers": [],
   "hot_files": [
     "src/components/documents/docUi.tsx",
-    "src/components/clients/ClientCardPage.tsx",
+    "src/components/control/ObjectControlPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-04-cn.md"
+    "data/releases/2026-12-04-cq.md"
   ]
 }

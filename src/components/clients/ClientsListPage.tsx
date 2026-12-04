@@ -13,7 +13,9 @@ import {
 } from '../../lib/clients'
 import { listIssuedDocs, type IssuedDocKind } from '../../lib/docRegistry'
 import {
+  btnSecondaryCls,
   btnSoftPrimaryCls,
+  inputCompactCls,
   registryLinkCls,
   registryRowCls,
   registryTableCls,
@@ -21,6 +23,8 @@ import {
   registryTdCls,
   registryThCls,
   registryTheadCls,
+  uiBodyCls,
+  uiPanelCls,
 } from '../documents/docUi'
 import { PhoneActions } from '../ui/PhoneActions'
 
@@ -41,9 +45,6 @@ const PAGE_SIZE_MAX = 40
 /** AppShell header h-14 + main py-4 top/bottom */
 const VIEWPORT_FILL =
   'flex h-[calc(100dvh-3.5rem-2rem)] max-h-[calc(100dvh-3.5rem-2rem)] flex-col overflow-hidden'
-
-const filterCls =
-  'rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
 
 export default function ClientsListPage() {
   const navigate = useNavigate()
@@ -175,9 +176,9 @@ export default function ClientsListPage() {
 
   return (
     <div className={VIEWPORT_FILL}>
-      <div className="flex min-h-0 flex-1 flex-col rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+      <div className={`flex min-h-0 flex-1 flex-col ${uiPanelCls}`}>
         <form
-          className="mb-3 grid shrink-0 grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center"
+          className="mb-2.5 grid shrink-0 grid-cols-1 gap-1.5 sm:flex sm:flex-wrap sm:items-center"
           onSubmit={(e) => {
             e.preventDefault()
             // Enter / «Найти»: зафиксировать trim; список уже фильтруется live по onChange.
@@ -186,23 +187,23 @@ export default function ClientsListPage() {
           }}
         >
           <input
-            className={`${filterCls} h-[34px] w-full sm:w-44`}
+            className={`${inputCompactCls} w-full sm:w-44`}
             placeholder="ФИО"
             value={qName}
             onChange={(e) => setQName(e.target.value)}
             autoComplete="off"
           />
           <input
-            className={`${filterCls} h-[34px] w-full tabular-nums sm:w-40`}
+            className={`${inputCompactCls} w-full tabular-nums sm:w-40`}
             placeholder="Телефон"
             inputMode="tel"
             value={qPhone}
             onChange={(e) => setQPhone(e.target.value)}
             autoComplete="off"
           />
-          <div className="grid grid-cols-1 gap-2 sm:contents">
+          <div className="grid grid-cols-1 gap-1.5 sm:contents">
             <select
-              className={`${filterCls} h-[34px] w-full sm:max-w-xs sm:flex-1`}
+              className={`${inputCompactCls} w-full sm:max-w-xs sm:flex-1`}
               value={qChannel}
               onChange={(e) => setQChannel(e.target.value)}
             >
@@ -213,8 +214,8 @@ export default function ClientsListPage() {
                 </option>
               ))}
             </select>
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 sm:contents">
-              <label className="inline-flex h-[34px] items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 text-sm text-gray-800 shadow-sm">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-1.5 sm:contents">
+              <label className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-800 shadow-sm">
                 <input
                   type="checkbox"
                   checked={onlyInWork}
@@ -222,7 +223,7 @@ export default function ClientsListPage() {
                 />
                 <span className="whitespace-nowrap">В работе</span>
               </label>
-              <label className="inline-flex h-[34px] items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 text-sm text-gray-800 shadow-sm">
+              <label className="inline-flex h-8 items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-800 shadow-sm">
                 <input
                   type="checkbox"
                   checked={onlyWithDocs}
@@ -232,7 +233,7 @@ export default function ClientsListPage() {
               </label>
               <button
                 type="submit"
-                className="inline-flex h-[34px] min-w-[5.5rem] items-center justify-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 shadow-sm hover:bg-gray-50"
+                className={`${btnSecondaryCls} min-w-[5.5rem]`}
               >
                 Найти
               </button>
@@ -320,10 +321,10 @@ export default function ClientsListPage() {
         </div>
 
         {filtered.length > 0 && (
-          <div className="mt-3 flex shrink-0 flex-wrap items-center justify-between gap-2 text-sm text-gray-600">
+          <div className={`mt-2.5 flex shrink-0 flex-wrap items-center justify-between gap-2 ${uiBodyCls}`}>
             <p>
               {from}–{to} из {filtered.length}
-              <span className="ml-1 text-xs text-gray-400">
+              <span className="ml-1 text-[11px] text-gray-400">
                 (по {pageSize} на экран, новые сверху)
               </span>
             </p>
@@ -332,18 +333,18 @@ export default function ClientsListPage() {
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="rounded-md border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className={btnSecondaryCls}
               >
                 ← Назад
               </button>
-              <span className="tabular-nums px-2 text-xs text-gray-500">
+              <span className="tabular-nums px-2 text-[11px] text-gray-500">
                 {safePage} / {totalPages}
               </span>
               <button
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="rounded-md border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className={btnSecondaryCls}
               >
                 Вперёд →
               </button>

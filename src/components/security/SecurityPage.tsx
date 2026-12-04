@@ -28,12 +28,16 @@ import {
   btnDangerCls,
   btnSecondaryCls,
   btnSoftPrimaryCls,
+  inputCompactCls,
+  uiBodyCls,
+  uiLabelCls,
+  uiMutedCls,
 } from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
 
 /**
  * Shared action width across Settings (Учётки + API).
- * Sized for the longest label «Проверить и отправить»; h-9 from btnBaseCls.
+ * Sized for the longest label «Проверить и отправить»; h-8 from btnBaseCls.
  */
 const settingsActionBtnCls = 'min-w-[13rem] shrink-0'
 
@@ -112,7 +116,7 @@ export default function SecurityPage() {
   if (me?.role !== 'owner' && !can('security', 'write')) {
     return (
       <Panel>
-        <p className="text-sm text-gray-600">Раздел доступен только владельцу.</p>
+        <p className={uiBodyCls}>Раздел доступен только владельцу.</p>
       </Panel>
     )
   }
@@ -220,12 +224,11 @@ export default function SecurityPage() {
     setMsg('Удалено')
   }
 
-  const inputCls =
-    'block w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+  const inputCls = inputCompactCls
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-gray-500">
+    <div className="space-y-3">
+      <p className={uiMutedCls}>
         Роли: владелец (полный контур), разработчик (обновления / контроль, без PII клиентов),
         прораб (контроль объекта).
       </p>
@@ -236,7 +239,7 @@ export default function SecurityPage() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`-mb-px border-b-2 px-2.5 py-1.5 text-sm font-medium ${
+            className={`-mb-px border-b-2 px-2 py-1.5 text-xs font-medium ${
               tab === t.id
                 ? 'border-sky-300 text-sky-800'
                 : 'border-transparent text-gray-500 hover:text-gray-800'
@@ -283,13 +286,13 @@ export default function SecurityPage() {
                           : 'hover:bg-gray-50'
                       }`}
                     >
-                      <p className="truncate text-sm text-gray-900">
+                      <p className="truncate text-xs text-gray-900">
                         <span className="font-medium">
                           {u.name} ({role})
                         </span>
                         <span className="ml-1.5 font-normal text-gray-400">@{u.login}</span>
                         {!u.active ? (
-                          <span className="ml-1.5 text-xs text-amber-600">откл.</span>
+                          <span className="ml-1.5 text-[11px] text-amber-600">откл.</span>
                         ) : null}
                       </p>
                     </button>
@@ -311,12 +314,12 @@ export default function SecurityPage() {
 
           <Panel className="!p-3 sm:!p-3">
             {pane === 'idle' && (
-              <p className="py-8 text-center text-sm text-gray-500">выберите УЗ</p>
+              <p className={`py-6 text-center ${uiBodyCls} text-gray-500`}>выберите УЗ</p>
             )}
             {(pane === 'create' || pane === 'edit') && (
               <form onSubmit={onSubmit} className="space-y-2">
                 <label className="block">
-                  <span className="mb-0.5 block text-xs text-gray-500">Имя</span>
+                  <span className={`mb-0.5 block ${uiLabelCls}`}>Имя</span>
                   <input
                     className={inputCls}
                     value={form.name}
@@ -325,7 +328,7 @@ export default function SecurityPage() {
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   <label className="block">
-                    <span className="mb-0.5 block text-xs text-gray-500">Логин</span>
+                    <span className={`mb-0.5 block ${uiLabelCls}`}>Логин</span>
                     <input
                       className={inputCls}
                       value={form.login}
@@ -334,7 +337,7 @@ export default function SecurityPage() {
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-0.5 block text-xs text-gray-500">Пароль</span>
+                    <span className={`mb-0.5 block ${uiLabelCls}`}>Пароль</span>
                     <input
                       className={inputCls}
                       value={form.password}
@@ -344,7 +347,7 @@ export default function SecurityPage() {
                   </label>
                 </div>
                 <label className="block">
-                  <span className="mb-0.5 block text-xs text-gray-500">
+                  <span className={`mb-0.5 block ${uiLabelCls}`}>
                     Телефон (Telegram / уведомления)
                   </span>
                   <input
@@ -361,7 +364,7 @@ export default function SecurityPage() {
                   </span>
                 </label>
                 <label className="block">
-                  <span className="mb-0.5 block text-xs text-gray-500">Роль</span>
+                  <span className={`mb-0.5 block ${uiLabelCls}`}>Роль</span>
                   <select
                     className={inputCls}
                     value={normalizeSecurityRole(form.role)}
@@ -386,7 +389,7 @@ export default function SecurityPage() {
                       return (
                         <label
                           key={mod}
-                          className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-sm ${
+                          className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs ${
                             locked
                               ? 'border-gray-100 text-gray-400'
                               : 'border-gray-200 text-gray-800'
@@ -405,7 +408,7 @@ export default function SecurityPage() {
                   </div>
                 </fieldset>
 
-                <label className="inline-flex items-center gap-2 text-sm text-gray-700">
+                <label className="inline-flex items-center gap-2 text-xs text-gray-700">
                   <input
                     type="checkbox"
                     checked={form.active}
@@ -430,11 +433,11 @@ export default function SecurityPage() {
                     Отмена
                   </button>
                 </div>
-                {msg && <p className="text-sm text-emerald-700">{msg}</p>}
+                {msg && <p className="text-xs text-emerald-700">{msg}</p>}
               </form>
             )}
             {pane === 'idle' && msg && (
-              <p className="mt-2 text-center text-sm text-emerald-700">{msg}</p>
+              <p className="mt-2 text-center text-xs text-emerald-700">{msg}</p>
             )}
           </Panel>
         </div>
@@ -478,7 +481,7 @@ function DeadlineNotifyPanel() {
 
   return (
     <Panel title="Дедлайны этапов → email + Telegram">
-      <p className="mb-2 text-sm text-gray-600">
+      <p className={`mb-2 ${uiBodyCls}`}>
         От даты старта объекта считаются этапы договора (дизайн / ремонт). Рассылка на{' '}
         <span className="font-medium tabular-nums">{SPRINT_NOTIFY_PHONE}</span>, прораба и
         владельца (телефоны в учётках). TG — через Feedback API + бот; без Docker/ngrok/токена
@@ -548,7 +551,7 @@ function ErrorLogPanel() {
         </button>
       </div>
       {entries.length === 0 ? (
-        <p className="text-sm text-gray-500">Пока пусто</p>
+        <p className={uiMutedCls}>Пока пусто</p>
       ) : (
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap rounded-md bg-gray-50 p-2 text-[11px] text-gray-800">
           {entries
@@ -588,14 +591,13 @@ function FeedbackApiSettings() {
     setSaved('Сохранено в этом браузере')
   }
 
-  const inputCls =
-    'block w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+  const inputCls = inputCompactCls
 
   return (
     <Panel title="Feedback API (Docker / Termux)">
       <form onSubmit={onSave} className="grid gap-3 sm:grid-cols-2">
         <label className="block sm:col-span-2">
-          <span className="mb-0.5 block text-xs text-gray-500">
+          <span className={`mb-0.5 block ${uiLabelCls}`}>
             Base URL (localhost при Docker на ПК, cloudflared / ngrok с телефона)
           </span>
           <input
@@ -606,7 +608,7 @@ function FeedbackApiSettings() {
           />
         </label>
         <label className="block sm:col-span-2">
-          <span className="mb-0.5 block text-xs text-gray-500">X-Feedback-Token</span>
+          <span className={`mb-0.5 block ${uiLabelCls}`}>X-Feedback-Token</span>
           <input
             className={inputCls}
             value={token}
@@ -652,14 +654,13 @@ function FeedbackEmailSettings() {
     setSaved('Сохранено в этом браузере')
   }
 
-  const inputCls =
-    'block w-full rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+  const inputCls = inputCompactCls
 
   return (
     <Panel title="Feedback email (Web3Forms → GitHub Pages)">
       <form onSubmit={onSave} className="grid gap-3 sm:grid-cols-2">
         <label className="block sm:col-span-2">
-          <span className="mb-0.5 block text-xs text-gray-500">
+          <span className={`mb-0.5 block ${uiLabelCls}`}>
             Метка ящика команды (в письме; доставка = email Access Key, не это поле)
           </span>
           <input
@@ -671,7 +672,7 @@ function FeedbackEmailSettings() {
           />
         </label>
         <label className="block sm:col-span-2">
-          <span className="mb-0.5 block text-xs text-gray-500">
+          <span className={`mb-0.5 block ${uiLabelCls}`}>
             Web3Forms Access Key (создайте ключ, подтвердив нужный ящик — на него и придут письма)
           </span>
           <input

@@ -31,6 +31,12 @@ import { useAuth } from '../../contexts/AuthContext'
 import {
   btnSecondaryCls,
   btnSoftPrimaryCls,
+  inputCompactCls,
+  uiBodyCls,
+  uiCardTitleCls,
+  uiLabelCls,
+  uiMutedCls,
+  uiPanelCls,
 } from '../documents/docUi'
 import { SoftDatePicker } from '../ui/SoftDatePicker'
 import { PhoneActions } from '../ui/PhoneActions'
@@ -103,12 +109,13 @@ function repairRegistryObjects(client: ClientCard): ClientObject[] {
 /**
  * Footprint ячейки дня в режиме lg (1–2 месяца): высота / радиус / кегль.
  * В сетке день — `w-full`; легенда — та же высота + min-w под текст («будущее»).
+ * Aligns with app compact scale (registry text-xs / h-8).
  */
 const dayCellLgFootprintCls =
-  'h-10 sm:h-9 rounded text-sm sm:text-base font-semibold tabular-nums leading-none'
+  'h-8 rounded text-xs font-semibold tabular-nums leading-none'
 
 /** Легенда: тот же footprint, что день; min-w = высота ячейки, шире по тексту. */
-const dayLegendChipCls = `inline-flex min-w-10 items-center justify-center px-1 sm:min-w-9 ${dayCellLgFootprintCls}`
+const dayLegendChipCls = `inline-flex min-w-8 items-center justify-center px-1 ${dayCellLgFootprintCls}`
 
 /** Дата договора: docDate ремонта, иначе startDate объекта. */
 function objectContractDateIso(o: ClientObject, clientId?: string): string | undefined {
@@ -260,18 +267,18 @@ function MiniMonth({
     <div className="min-w-0">
       <p
         className={`text-center font-semibold capitalize leading-none text-gray-700 ${
-          large ? 'mb-1.5 text-sm sm:text-base' : 'mb-0.5 text-[10px]'
+          large ? 'mb-1 text-xs' : 'mb-0.5 text-[10px]'
         }`}
       >
         {monthName(month)}
         {showYear ? ` ${year}` : ''}
       </p>
-      <div className={`grid grid-cols-7 ${large ? 'gap-0.5 sm:gap-1' : 'gap-px'}`}>
+      <div className={`grid grid-cols-7 ${large ? 'gap-0.5' : 'gap-px'}`}>
         {WEEKDAYS.map((d, i) => (
           <div
             key={`${d}-${i}`}
             className={`text-center leading-none text-gray-400 ${
-              large ? 'pb-0.5 text-[10px] sm:text-xs' : 'text-[8px]'
+              large ? 'pb-0.5 text-[10px]' : 'text-[8px]'
             }`}
           >
             {d}
@@ -316,13 +323,10 @@ function MiniMonth({
   )
 }
 
-const inputCls =
-  'block w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
-
 /** Единая панель обзора: период / клиент / объект */
-const panelCls = 'rounded-lg border border-gray-200 bg-white p-2.5 shadow-sm'
+const panelCls = uiPanelCls
 
-const panelLabelCls = 'text-xs font-medium text-gray-500'
+const panelLabelCls = uiLabelCls
 
 function ControlClientPickerModal({
   clients,
@@ -368,12 +372,12 @@ function ControlClientPickerModal({
         className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-xl bg-white shadow-xl sm:rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-3">
+        <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-3 py-2.5">
           <div className="min-w-0">
-            <h2 id="control-client-search-title" className="text-base font-semibold text-gray-900">
+            <h2 id="control-client-search-title" className="text-sm font-semibold text-gray-900">
               Выбор клиента
             </h2>
-            <p className="mt-0.5 text-[11px] leading-snug text-gray-400">
+            <p className={`mt-0.5 ${uiMutedCls}`}>
               В поиске — только клиенты с договором ремонта в реестре
             </p>
           </div>
@@ -381,9 +385,9 @@ function ControlClientPickerModal({
             Закрыть
           </button>
         </div>
-        <div className="space-y-2 px-4 py-3">
+        <div className="space-y-1.5 px-3 py-2.5">
           <input
-            className={inputCls}
+            className={inputCompactCls}
             placeholder="ФИО или телефон…"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -396,10 +400,10 @@ function ControlClientPickerModal({
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto border-t border-gray-100 divide-y divide-gray-100">
           {filtered.length === 0 ? (
-            <li className="px-4 py-6 text-center text-sm text-gray-500">
+            <li className={`px-3 py-5 text-center ${uiBodyCls} text-gray-500`}>
               <p>{emptyMessage}</p>
               {clients.length === 0 ? (
-                <p className="mt-1.5 text-[11px] leading-snug text-gray-400">
+                <p className={`mt-1.5 ${uiMutedCls}`}>
                   Клиенты появятся здесь, когда по ним будет выпущен договор ремонта
                 </p>
               ) : null}
@@ -413,7 +417,7 @@ function ControlClientPickerModal({
                   <button
                     type="button"
                     onClick={() => select(c)}
-                    className={`flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm hover:bg-blue-50/70 ${
+                    className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-blue-50/70 ${
                       selected ? 'bg-blue-50' : ''
                     }`}
                   >
@@ -843,7 +847,7 @@ export default function ObjectControlPage() {
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <div className="flex min-w-0 flex-1 flex-col rounded-md border border-gray-300 bg-white shadow-sm focus-within:border-sky-400 focus-within:ring-1 focus-within:ring-sky-400 sm:max-w-md sm:flex-row sm:items-stretch">
               <div
-                className="flex min-w-0 flex-1 items-center border-b border-gray-200 px-2.5 py-1.5 sm:border-b-0 sm:border-r"
+                className="flex min-h-8 min-w-0 flex-1 items-center border-b border-gray-200 px-2 py-1 sm:border-b-0 sm:border-r"
                 title="Дата начала"
               >
                 <SoftDatePicker
@@ -856,7 +860,7 @@ export default function ObjectControlPage() {
                 />
               </div>
               <div
-                className="flex min-w-0 flex-1 items-center px-2.5 py-1.5"
+                className="flex min-h-8 min-w-0 flex-1 items-center px-2 py-1"
                 title="Дата окончания"
               >
                 <SoftDatePicker
@@ -950,23 +954,23 @@ export default function ObjectControlPage() {
                     type="button"
                     aria-label="Предыдущий клиент"
                     onClick={() => goClientSlide(-1)}
-                    className="absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white"
+                    className="absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1 shadow-sm hover:bg-white"
                   >
-                    <RiArrowLeftSLine className="h-5 w-5 text-gray-700" />
+                    <RiArrowLeftSLine className="h-4 w-4 text-gray-700" />
                   </button>
                   <button
                     type="button"
                     aria-label="Следующий клиент"
                     onClick={() => goClientSlide(1)}
-                    className="absolute right-0 top-1/2 z-10 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1.5 shadow-sm hover:bg-white"
+                    className="absolute right-0 top-1/2 z-10 -translate-y-1/2 rounded-md border border-gray-200 bg-white/95 p-1 shadow-sm hover:bg-white"
                   >
-                    <RiArrowRightSLine className="h-5 w-5 text-gray-700" />
+                    <RiArrowRightSLine className="h-4 w-4 text-gray-700" />
                   </button>
                 </>
               ) : null}
 
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <p className="min-w-0 truncate text-sm font-semibold text-gray-900">
+                <p className={`min-w-0 truncate ${uiCardTitleCls}`}>
                   {client.name || 'Без имени'}
                 </p>
                 {client.mobile ? (
@@ -1059,7 +1063,7 @@ export default function ObjectControlPage() {
 
           {/* Ряд над календарём: левая колонка = слайдер, правая = тулбар (как sm:grid-cols-2 у месяцев) */}
           <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 sm:items-center">
-            <div className="flex min-h-9 w-full min-w-0 items-center gap-1.5">
+            <div className="flex min-h-8 w-full min-w-0 items-center gap-1.5">
               {inWorkObjects.length === 0 ? (
                 <div
                   className={`${btnSecondaryCls} max-w-full min-w-0 flex-1 cursor-default truncate border-dashed text-left text-gray-400`}
@@ -1080,9 +1084,9 @@ export default function ObjectControlPage() {
                       type="button"
                       aria-label="Предыдущий объект"
                       onClick={() => goSlide(-1)}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                     >
-                      <RiArrowLeftSLine className="h-5 w-5" />
+                      <RiArrowLeftSLine className="h-4 w-4" />
                     </button>
                   ) : null}
                   {(() => {
@@ -1110,9 +1114,9 @@ export default function ObjectControlPage() {
                       type="button"
                       aria-label="Следующий объект"
                       onClick={() => goSlide(1)}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                     >
-                      <RiArrowRightSLine className="h-5 w-5" />
+                      <RiArrowRightSLine className="h-4 w-4" />
                     </button>
                   ) : null}
                 </>
@@ -1148,7 +1152,7 @@ export default function ObjectControlPage() {
                   >
                     <RiArrowLeftSLine className="h-4 w-4" />
                   </button>
-                  <h2 className="min-w-[3.25rem] text-center text-sm font-semibold tabular-nums text-gray-900">
+                  <h2 className="min-w-[3.25rem] text-center text-xs font-semibold tabular-nums text-gray-900">
                     {viewYear}
                   </h2>
                   <button
@@ -1226,7 +1230,7 @@ export default function ObjectControlPage() {
               ) : null}
             </>
           ) : (
-            <div className="rounded-md border border-dashed border-gray-200 bg-gray-50/80 px-2.5 py-6 text-center text-sm text-gray-500">
+            <div className={`rounded-md border border-dashed border-gray-200 bg-gray-50/80 px-2.5 py-5 text-center ${uiBodyCls} text-gray-500`}>
               Выберите или добавьте объект в карточке клиента — слот календаря сохранён.
             </div>
           )}
