@@ -2,13 +2,13 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Clients list filter «С договорами» (ck)",
-  "next": "Ctrl+F5 /clients; toggle «С договорами»; CDN warm",
+  "goal": "Control client picker repair-contract hint (cl)",
+  "next": "Ctrl+F5 /control; open «Выбор клиента»; CDN warm",
   "blockers": [],
   "hot_files": [
-    "src/components/clients/ClientsListPage.tsx",
+    "src/components/control/ObjectControlPage.tsx",
     "data/changelog.json",
-    "data/releases/2026-12-04-ck.md",
+    "data/releases/2026-12-04-cl.md",
     "src/lib/buildStamp.ts"
   ]
 }

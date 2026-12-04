@@ -369,9 +369,14 @@ function ControlClientPickerModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-3">
-          <h2 id="control-client-search-title" className="text-base font-semibold text-gray-900">
-            Выбор клиента
-          </h2>
+          <div className="min-w-0">
+            <h2 id="control-client-search-title" className="text-base font-semibold text-gray-900">
+              Выбор клиента
+            </h2>
+            <p className="mt-0.5 text-[11px] leading-snug text-gray-400">
+              В поиске — только клиенты с договором ремонта в реестре
+            </p>
+          </div>
           <button type="button" className={`shrink-0 ${btnSecondaryCls}`} onClick={onClose}>
             Закрыть
           </button>
@@ -391,7 +396,14 @@ function ControlClientPickerModal({
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto border-t border-gray-100 divide-y divide-gray-100">
           {filtered.length === 0 ? (
-            <li className="px-4 py-6 text-center text-sm text-gray-500">{emptyMessage}</li>
+            <li className="px-4 py-6 text-center text-sm text-gray-500">
+              <p>{emptyMessage}</p>
+              {clients.length === 0 ? (
+                <p className="mt-1.5 text-[11px] leading-snug text-gray-400">
+                  Клиенты появятся здесь, когда по ним будет выпущен договор ремонта
+                </p>
+              ) : null}
+            </li>
           ) : (
             filtered.map((c) => {
               const workCount = repairRegistryObjects(c).length
@@ -613,7 +625,7 @@ export default function ObjectControlPage() {
         ? 'Нет объектов ремонта в реестре, закреплённых за вами (поле «Прораб» у клиента)'
         : 'Нет клиентов с выпущенным договором ремонта в реестре'
     }
-    return 'Ничего не найдено'
+    return 'Ничего не найдено — в списке только клиенты с договором ремонта'
   }
 
   const client = clients.find((c) => c.id === clientId) ?? null
