@@ -118,7 +118,26 @@ export const registryThCls = 'px-3 py-2 font-medium'
 export const registryTdCls = 'px-3 py-2'
 export const registryTbodyCls = 'divide-y divide-gray-100'
 export const registryRowCls = 'cursor-pointer hover:bg-gray-50/80'
+/** Soft sky pastel — wizard «Вернуться в реестр» lands on this row. */
+export const registryRowHighlightCls =
+  'registry-row-highlight bg-sky-100/90 ring-1 ring-inset ring-sky-200/80'
 export const registryBadgeCls = 'rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-700'
+
+/** Hub deep-link after issue: `?highlight=<id>` (+ optional kind filter). */
+export function documentsRegistryHighlightHref(
+  docId: string,
+  opts?: { kind?: string },
+): string {
+  const p = new URLSearchParams()
+  p.set('highlight', docId)
+  if (opts?.kind) p.set('kind', opts.kind)
+  return `/documents?${p.toString()}`
+}
+
+/** Location.state payload for the same highlight (query is preferred). */
+export type DocumentsHighlightState = {
+  highlightDocId?: string
+}
 export const registryLinkCls = 'text-blue-700 hover:underline'
 export const registryActionLinkCls =
   'text-left text-xs font-medium text-blue-700 hover:underline'

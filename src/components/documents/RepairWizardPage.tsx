@@ -42,9 +42,11 @@ import {
   btnDangerCls,
   btnPrimaryCls,
   btnSecondaryCls,
+  btnSoftPrimaryCls,
   btnSuccessCls,
   btnSuccessSolidCls,
   calcVersionRowCls,
+  documentsRegistryHighlightHref,
   inputCls,
   todayIso,
   useClientObjectPicker,
@@ -614,6 +616,14 @@ export default function RepairWizardPage() {
                     : 'Выпустить договор + скачать PDF'}
               </button>
             )}
+            {step === 4 && editDocId && (
+              <Link
+                to={documentsRegistryHighlightHref(editDocId, { kind: 'repair' })}
+                className={btnSoftPrimaryCls}
+              >
+                Вернуться в реестр документов
+              </Link>
+            )}
             {msg && (
               <span
                 className={`text-sm ${
@@ -827,17 +837,16 @@ export default function RepairWizardPage() {
             {msg || 'Пакет обработан.'} Можно выписывать акты.
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
+            {editDocId && (
+              <Link
+                to={documentsRegistryHighlightHref(editDocId, { kind: 'repair' })}
+                className="font-medium text-blue-700 hover:underline"
+              >
+                Вернуться в реестр документов →
+              </Link>
+            )}
             <Link to="/documents/acts" className="font-medium text-blue-700 hover:underline">
               Перейти к актам →
-            </Link>
-            <Link
-              to="/documents?kind=repair"
-              className="font-medium text-blue-700 hover:underline"
-            >
-              Реестр · Ремонт →
-            </Link>
-            <Link to="/documents" className="font-medium text-blue-700 hover:underline">
-              ← Хаб
             </Link>
           </div>
         </div>

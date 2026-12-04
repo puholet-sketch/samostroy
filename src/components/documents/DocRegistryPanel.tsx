@@ -25,11 +25,13 @@ import {
   registryBadgeCls,
   registryLinkCls,
   registryRowCls,
+  registryRowHighlightCls,
   registryTableCls,
   registryTbodyCls,
   registryTdCls,
   registryThCls,
   registryTheadCls,
+  type DocumentsHighlightState,
 } from './docUi'
 
 
@@ -62,6 +64,9 @@ export default function DocRegistryPanel() {
   const [busyId, setBusyId] = useState('')
   const [err, setErr] = useState('')
   const [cardDocId, setCardDocId] = useState('')
+  const highlightFromState = (location.state as DocumentsHighlightState | null)?.highlightDocId || ''
+  const highlightParam = params.get('highlight') || highlightFromState
+  const [highlightId, setHighlightId] = useState(highlightParam)
 
   const refresh = useCallback(() => setTick((t) => t + 1), [])
 
@@ -113,6 +118,12 @@ export default function DocRegistryPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only rewrite when hidden kind lands
   }, [kindParam, setParams])
 
+  /** Land on issued row from wizard «Вернуться в реестр документов». */
+  useEffect(() => {
+    if (!highlightParam) return
+    setHighlightId(highlightParam)
+  }, [highlightParam, location.key])
+
   const docs = useMemo(
     () => {
       void tick
@@ -140,6 +151,19 @@ export default function DocRegistryPanel() {
         .includes(s),
     )
   }, [docs, q])
+
+  useEffect(() => {
+    if (!highlightId) return
+    if (!docsFiltered.some((d) => d.id === highlightId)) return
+    const frame = window.requestAnimationFrame(() => {
+      const el = document.querySelector(
+        `[data-doc-id="${CSS.escape(highlightId)}"]`,
+      ) as HTMLElement | null
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      el?.focus({ preventScroll: true })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [highlightId, docsFiltered, tick])
 
   const client = clients.find((c) => c.id === clientId)
   const objects = client?.objects ?? []
@@ -267,10 +291,15 @@ export default function DocRegistryPanel() {
                   const c = clients.find((x) => x.id === d.clientId)
                   const href = wizardHrefForDoc(d)
                   const dirty = isDocDirtyVsIssued(d)
+                  const highlighted = highlightId === d.id
                   return (
                     <tr
                       key={d.id}
-                      className={registryRowCls}
+                      data-doc-id={d.id}
+                      tabIndex={highlighted ? -1 : undefined}
+                      className={`${registryRowCls}${
+                        highlighted ? ` ${registryRowHighlightCls}` : ''
+                      }`}
                       onClick={() => openCard(d)}
                     >
                       <td className={`${registryTdCls} font-medium text-gray-900`}>

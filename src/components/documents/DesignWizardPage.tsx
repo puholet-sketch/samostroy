@@ -27,6 +27,7 @@ import {
   btnSoftPrimaryCls,
   btnSecondaryCls,
   btnSuccessSolidCls,
+  documentsRegistryHighlightHref,
   inputCls,
   todayIso,
   useClientObjectPicker,
@@ -325,12 +326,12 @@ export default function DesignWizardPage() {
                   : 'Выпустить и скачать PDF'}
             </button>
           )}
-          {step === 4 && (
+          {step === 4 && editDocId && (
             <Link
-              to="/documents?kind=design"
+              to={documentsRegistryHighlightHref(editDocId, { kind: 'design' })}
               className={btnSoftPrimaryCls}
             >
-              В реестр дизайна
+              Вернуться в реестр документов
             </Link>
           )}
           {step === 3 && !area ? areaHint : msg && <span className="text-sm text-gray-600">{msg}</span>}
@@ -444,9 +445,14 @@ export default function DesignWizardPage() {
           </p>
           <p className="mt-1">PDF скачан. Запись в реестре и на карточке клиента.</p>
           <div className="mt-3 flex flex-wrap gap-3">
-            <Link to="/documents" className="font-medium text-blue-700 hover:underline">
-              ← В хаб
-            </Link>
+            {editDocId && (
+              <Link
+                to={documentsRegistryHighlightHref(editDocId, { kind: 'design' })}
+                className="font-medium text-blue-700 hover:underline"
+              >
+                Вернуться в реестр документов →
+              </Link>
+            )}
             <button
               type="button"
               className="font-medium text-blue-700 hover:underline"

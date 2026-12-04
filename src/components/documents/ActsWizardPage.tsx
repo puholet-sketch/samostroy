@@ -27,8 +27,10 @@ import {
   Field,
   WizardShell,
   btnSecondaryCls,
+  btnSoftPrimaryCls,
   btnSuccessCls,
   btnSuccessSolidCls,
+  documentsRegistryHighlightHref,
   inputCls,
   todayIso,
   wizardFooterActionsCls,
@@ -52,6 +54,7 @@ export default function ActsWizardPage() {
   const [versions, setVersions] = useState<CalcVersion[]>([])
   const [versionId, setVersionId] = useState('')
   const [calcTick, setCalcTick] = useState(0)
+  const [issuedId, setIssuedId] = useState('')
 
   function refreshContracts() {
     const list = listAgreedRepairContracts()
@@ -287,6 +290,7 @@ export default function ActsWizardPage() {
       })
       refreshContracts()
       setLockedStage(stageNo)
+      setIssuedId(saved.id)
       setMsg(
         editing
           ? `Акт этап ${stageNo} обновлён (тот же номер), PDF скачан`
@@ -319,6 +323,14 @@ export default function ActsWizardPage() {
                 ? 'Сохранить и скачать PDF'
                 : 'Выпустить акт (PDF)'}
           </button>
+          {issuedId && (
+            <Link
+              to={documentsRegistryHighlightHref(issuedId, { kind: 'act' })}
+              className={btnSoftPrimaryCls}
+            >
+              Вернуться в реестр документов
+            </Link>
+          )}
           {msg && <span className="text-sm text-gray-600">{msg}</span>}
         </div>
       }

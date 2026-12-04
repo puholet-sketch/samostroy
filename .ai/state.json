@@ -2,13 +2,13 @@
   "v": 4,
   "updated": "2026-12-04",
   "status": "active",
-  "goal": "Gate Далее on estimate: save then agree; deploy cb",
-  "next": "Commit/push master → GITHUB_PAGES build → gh-pages → CDN",
+  "goal": "Return to registry with soft highlight after issue; deploy cd",
+  "next": "Ctrl+F5; issue act/design → Вернуться в реестр → row highlight",
   "blockers": [],
   "hot_files": [
-    "src/lib/calcVersions.ts",
-    "src/components/documents/RepairWizardPage.tsx",
-    "src/components/documents/SmetaWizardPage.tsx",
+    "src/components/documents/DocRegistryPanel.tsx",
+    "src/components/documents/docUi.tsx",
+    "src/components/documents/ActsWizardPage.tsx",
     "data/changelog.json",
     "src/lib/buildStamp.ts"
   ]

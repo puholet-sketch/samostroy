@@ -35,9 +35,11 @@ import {
   btnDangerCls,
   btnPrimaryCls,
   btnSecondaryCls,
+  btnSoftPrimaryCls,
   btnSuccessCls,
   btnSuccessSolidCls,
   calcVersionRowCls,
+  documentsRegistryHighlightHref,
   inputCls,
   todayIso,
   wizardFooterActionsCls,
@@ -401,13 +403,23 @@ export default function SmetaWizardPage() {
               </button>
             )}
             {step === 4 && (
-              <button
-                type="button"
-                className={btnPrimaryCls}
-                onClick={transferToRepair}
-              >
-                Перенести в договор
-              </button>
+              <>
+                {editDocId && (
+                  <Link
+                    to={documentsRegistryHighlightHref(editDocId, { kind: 'smeta' })}
+                    className={btnSoftPrimaryCls}
+                  >
+                    Вернуться в реестр документов
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  className={btnPrimaryCls}
+                  onClick={transferToRepair}
+                >
+                  Перенести в договор
+                </button>
+              </>
             )}
             {msg && (
               <span
@@ -618,6 +630,14 @@ export default function SmetaWizardPage() {
             уже будет заполнен.
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
+            {editDocId && (
+              <Link
+                to={documentsRegistryHighlightHref(editDocId, { kind: 'smeta' })}
+                className="font-medium text-blue-700 hover:underline"
+              >
+                Вернуться в реестр документов →
+              </Link>
+            )}
             <button
               type="button"
               className="font-medium text-blue-700 underline"
@@ -625,9 +645,6 @@ export default function SmetaWizardPage() {
             >
               Перенести в договор →
             </button>
-            <Link to="/documents" className="font-medium text-blue-700 hover:underline">
-              ← Хаб
-            </Link>
           </div>
         </div>
       )}

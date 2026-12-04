@@ -32,6 +32,20 @@
   }
 }
 
+/* Soft sky land-on-row after wizard «Вернуться в реестр документов» */
+@keyframes registry-row-highlight-in {
+  from {
+    background-color: rgb(186 230 253); /* sky-200 */
+  }
+  to {
+    background-color: rgb(224 242 254 / 0.9); /* sky-100/90 */
+  }
+}
+
+.registry-row-highlight {
+  animation: registry-row-highlight-in 1.2s ease-out;
+}
+
 /* Tremor cards: force light readable surface (no dark bleed) */
 .tremor-Card-root,
 [class*='tremor-Card'] {
