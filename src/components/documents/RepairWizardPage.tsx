@@ -68,7 +68,10 @@ export default function RepairWizardPage() {
     searchParams.get('clientId') || '',
     searchParams.get('objectId') || '',
   )
-  const [step, setStep] = useState(1)
+  const stepFromUrl = Number(searchParams.get('step') || '1')
+  const [step, setStep] = useState(
+    stepFromUrl >= 1 && stepFromUrl <= 4 ? stepFromUrl : 1,
+  )
   const [date, setDate] = useState(todayIso)
   const [city, setCity] = useState('Москва')
   const [workDays, setWorkDays] = useState(80)
@@ -206,12 +209,38 @@ export default function RepairWizardPage() {
     if (step >= 4) return
     const next = new URLSearchParams()
     if (editDocId) next.set('docId', editDocId)
+    if (fromSmetaId) next.set('fromSmetaId', fromSmetaId)
     if (picker.clientId) next.set('clientId', picker.clientId)
     if (picker.objectId) next.set('objectId', picker.objectId)
+    next.set('step', String(step))
     const cur = searchParams.toString()
     const want = next.toString()
     if (cur !== want) setSearchParams(next, { replace: true })
-  }, [picker.clientId, picker.objectId, editDocId, step])
+  }, [picker.clientId, picker.objectId, editDocId, fromSmetaId, step])
+
+  // После добавления объекта в КК — подтянуть свежий список
+  useEffect(() => {
+    picker.reloadClients()
+    const onVis = () => {
+      if (document.visibilityState === 'visible') picker.reloadClients()
+    }
+    window.addEventListener('focus', picker.reloadClients)
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      window.removeEventListener('focus', picker.reloadClients)
+      document.removeEventListener('visibilitychange', onVis)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload on mount / focus only
+  }, [])
+
+  function addObjectReturnPath() {
+    const p = new URLSearchParams()
+    if (editDocId) p.set('docId', editDocId)
+    if (fromSmetaId) p.set('fromSmetaId', fromSmetaId)
+    if (picker.clientId) p.set('clientId', picker.clientId)
+    p.set('step', '1')
+    return `/documents/repair?${p.toString()}`
+  }
 
   const activeVersion = versions.find((v) => v.id === versionId)
   const agreed = versions.find((v) => v.agreed)
@@ -677,7 +706,9 @@ export default function RepairWizardPage() {
         </p>
       )}
 
-      {step === 1 && <ClientObjectPicker picker={picker} />}
+      {step === 1 && (
+        <ClientObjectPicker picker={picker} returnTo={addObjectReturnPath()} />
+      )}
 
       {step === 2 && (
         <div className="space-y-3">

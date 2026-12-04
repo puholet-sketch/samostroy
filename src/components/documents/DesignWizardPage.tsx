@@ -148,13 +148,24 @@ export default function DesignWizardPage() {
   const total = area * tariff.ratePerM2
   const editing = Boolean(editDocId && lockedNumber)
 
-  function wizardReturnPath() {
+  function wizardReturnPath(resumeStep: number) {
     const p = new URLSearchParams()
     if (editDocId) p.set('docId', editDocId)
     if (picker.clientId) p.set('clientId', picker.clientId)
     if (picker.objectId) p.set('objectId', picker.objectId)
     p.set('tariff', tariffId)
-    p.set('step', '3')
+    p.set('step', String(resumeStep))
+    if (date) p.set('date', date)
+    if (city) p.set('city', city)
+    return `/documents/design?${p.toString()}`
+  }
+
+  function addObjectReturnPath() {
+    const p = new URLSearchParams()
+    if (editDocId) p.set('docId', editDocId)
+    if (picker.clientId) p.set('clientId', picker.clientId)
+    p.set('tariff', tariffId)
+    p.set('step', '1')
     if (date) p.set('date', date)
     if (city) p.set('city', city)
     return `/documents/design?${p.toString()}`
@@ -162,9 +173,9 @@ export default function DesignWizardPage() {
 
   const editObjectHref =
     picker.client && picker.objectId
-      ? `/clients/${picker.client.id}/objects?objectId=${encodeURIComponent(picker.objectId)}&returnTo=${encodeURIComponent(wizardReturnPath())}`
+      ? `/clients/${picker.client.id}/objects?objectId=${encodeURIComponent(picker.objectId)}&returnTo=${encodeURIComponent(wizardReturnPath(3))}`
       : picker.client
-        ? `/clients/${picker.client.id}/objects?returnTo=${encodeURIComponent(wizardReturnPath())}`
+        ? `/clients/${picker.client.id}/objects?returnTo=${encodeURIComponent(wizardReturnPath(3))}`
         : ''
 
   function goClientNext() {
@@ -371,7 +382,9 @@ export default function DesignWizardPage() {
         </p>
       )}
 
-      {step === 1 && <ClientObjectPicker picker={picker} />}
+      {step === 1 && (
+        <ClientObjectPicker picker={picker} returnTo={addObjectReturnPath()} />
+      )}
 
       {step === 2 && (
         <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">

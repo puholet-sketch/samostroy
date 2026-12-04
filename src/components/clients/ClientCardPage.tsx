@@ -36,6 +36,8 @@ import {
   btnSecondaryCls,
   btnSoftAmberCls,
   btnSoftPrimaryCls,
+  safeAppReturnPath,
+  withReturnQuery,
 } from '../documents/docUi'
 import { Panel } from '../ui/Kpi'
 import { SoftDatePicker } from '../ui/SoftDatePicker'
@@ -260,13 +262,23 @@ export default function ClientCardPage() {
   const skipAutosaveMsg = useRef(true)
   const saveMsgTimer = useRef<number | null>(null)
   const focusObjectId = searchParams.get('objectId') || ''
-  const returnToRaw = searchParams.get('returnTo') || ''
-  const returnTo =
-    returnToRaw.startsWith('/') && !returnToRaw.startsWith('//') ? returnToRaw : ''
+  const returnTo = safeAppReturnPath(searchParams.get('returnTo'))
+  const wantAddObject = searchParams.get('addObject') === '1'
+  const addObjectHandled = useRef('')
 
   const active = (CLIENT_SECTIONS.some((s) => s.id === section) ? section : 'main') as ClientSection
 
   const client = useMemo(() => clients.find((c) => c.id === id) ?? null, [clients, id])
+
+  const returnHref = useMemo(() => {
+    if (!returnTo) return ''
+    const oid = focusObjectId || client?.objects[client.objects.length - 1]?.id || ''
+    return withReturnQuery(returnTo, {
+      clientId: id || undefined,
+      objectId: oid || undefined,
+      step: '1',
+    })
+  }, [returnTo, focusObjectId, client?.objects, id])
 
   useEffect(() => {
     if (!focusObjectId || active !== 'objects') return
@@ -278,6 +290,46 @@ export default function ClientCardPage() {
     }, 80)
     return () => window.clearTimeout(t)
   }, [focusObjectId, active, client?.id])
+
+  /** Wizard «Добавить объект»: create once, focus, strip flag from URL. */
+  useEffect(() => {
+    if (!wantAddObject || !id || !client) return
+    const guardKey = `samostroy:wizardAddObject:${id}:${returnTo}`
+    if (addObjectHandled.current === guardKey || sessionStorage.getItem(guardKey)) {
+      addObjectHandled.current = guardKey
+      if (searchParams.get('addObject') === '1') {
+        const next = new URLSearchParams(searchParams)
+        next.delete('addObject')
+        navigate(`/clients/${id}/objects?${next.toString()}`, { replace: true })
+      }
+      return
+    }
+    addObjectHandled.current = guardKey
+    sessionStorage.setItem(guardKey, '1')
+    const o: ClientObject = {
+      id: `obj-${Date.now()}`,
+      address: '',
+      title: 'Новый объект',
+      contractNumber: '',
+      areaM2: 0,
+      startDate: '',
+      inWork: false,
+    }
+    setClients((prev) =>
+      prev.map((c) =>
+        c.id === id
+          ? { ...c, objects: [...c.objects, o], updatedAt: new Date().toISOString() }
+          : c,
+      ),
+    )
+    const next = new URLSearchParams(searchParams)
+    next.delete('addObject')
+    next.set('objectId', o.id)
+    if (returnTo) next.set('returnTo', returnTo)
+    navigate(`/clients/${id}/objects?${next.toString()}`, { replace: true })
+    window.setTimeout(() => sessionStorage.removeItem(guardKey), 60_000)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot add from wizard
+  }, [wantAddObject, id, client?.id])
 
   const headerMeta = useMemo(() => {
     if (!client) return null
@@ -409,15 +461,15 @@ export default function ClientCardPage() {
 
   return (
     <div className="space-y-2">
-      {returnTo && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm text-blue-950">
+      {returnHref && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-sm text-sky-950">
           <span>
             {focusObjectId
-              ? 'Укажите площадь объекта и вернитесь в мастер договора.'
-              : 'После правок можно вернуться в мастер документов.'}
+              ? 'Заполните адрес (и площадь) объекта, затем вернитесь к документу.'
+              : 'После правок можно вернуться к заполнению документа.'}
           </span>
-          <Link to={returnTo} className={btnSoftPrimaryCls}>
-            ← Вернуться в мастер
+          <Link to={returnHref} className={btnSoftPrimaryCls}>
+            Сохранить и вернуться к заполнению документа
           </Link>
         </div>
       )}

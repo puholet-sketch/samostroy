@@ -323,10 +323,38 @@ export function useClientObjectPicker(initialClientId = '', initialObjectId = ''
   }
 }
 
+/** Safe in-app return path for client-card → wizard round-trip. */
+export function safeAppReturnPath(raw: string | null | undefined): string {
+  const v = (raw || '').trim()
+  if (!v.startsWith('/') || v.startsWith('//')) return ''
+  return v
+}
+
+/** Inject/override query keys on a relative return path (e.g. objectId after add). */
+export function withReturnQuery(
+  returnTo: string,
+  patch: Record<string, string | undefined | null>,
+): string {
+  const base = safeAppReturnPath(returnTo)
+  if (!base) return ''
+  const qIdx = base.indexOf('?')
+  const path = qIdx >= 0 ? base.slice(0, qIdx) : base
+  const params = new URLSearchParams(qIdx >= 0 ? base.slice(qIdx + 1) : '')
+  for (const [k, v] of Object.entries(patch)) {
+    if (v == null || v === '') params.delete(k)
+    else params.set(k, v)
+  }
+  const qs = params.toString()
+  return qs ? `${path}?${qs}` : path
+}
+
 export function ClientObjectPicker({
   picker,
+  returnTo,
 }: {
   picker: ReturnType<typeof useClientObjectPicker>
+  /** Wizard URL restored after «Добавить объект» on the client card. */
+  returnTo?: string
 }) {
   const {
     filtered,
@@ -341,6 +369,13 @@ export function ClientObjectPicker({
     clearClient,
   } = picker
   const showList = q.trim().length > 0 || !client
+  const safeReturn = safeAppReturnPath(returnTo)
+  const addObjectHref =
+    client && safeReturn
+      ? `/clients/${client.id}/objects?addObject=1&returnTo=${encodeURIComponent(safeReturn)}`
+      : client
+        ? `/clients/${client.id}/objects`
+        : ''
 
   return (
     <div className="space-y-2 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
@@ -410,37 +445,43 @@ export function ClientObjectPicker({
         )}
       </div>
       {client && (
-        <Field
-          label="Объект"
-          hint={
-            objects.length > 1
-              ? 'У клиента несколько объектов — выберите конкретный'
-              : undefined
-          }
-        >
-          {objects.length === 0 ? (
-            <p className="text-xs text-amber-700">
-              Нет объектов — добавьте адрес в{' '}
-              <Link to={`/clients/${client.id}/main`} className="underline">
-                карточке
-              </Link>
-              .
-            </p>
-          ) : (
-            <select
-              className={inputControlCls}
-              value={objectId}
-              onChange={(e) => setObjectId(e.target.value)}
+        <div className="space-y-1">
+          <Field
+            label="Объект"
+            hint={
+              objects.length > 1
+                ? 'У клиента несколько объектов — выберите конкретный'
+                : undefined
+            }
+          >
+            {objects.length === 0 ? (
+              <p className="text-xs text-amber-700">
+                Нет объектов — добавьте адрес через «Добавить объект».
+              </p>
+            ) : (
+              <select
+                className={inputControlCls}
+                value={objectId}
+                onChange={(e) => setObjectId(e.target.value)}
+              >
+                <option value="">Выберите объект…</option>
+                {objects.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {objectLabel(o)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          {addObjectHref && (
+            <Link
+              to={addObjectHref}
+              className="inline-flex text-[11px] font-medium text-sky-700 hover:text-sky-900 hover:underline"
             >
-              <option value="">Выберите объект…</option>
-              {objects.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {objectLabel(o)}
-                </option>
-              ))}
-            </select>
+              + Добавить объект
+            </Link>
           )}
-        </Field>
+        </div>
       )}
     </div>
   )
