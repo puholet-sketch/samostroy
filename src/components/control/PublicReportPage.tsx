@@ -3,6 +3,12 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { RiAttachment2 } from '@remixicon/react'
 import { useAuth } from '../../contexts/AuthContext'
 import {
+  formatCompressNote,
+  MAX_VIDEO_UPLOAD_BYTES,
+  prepareMediaUpload,
+  type PreparedMedia,
+} from '../../lib/mediaCompress'
+import {
   attachmentKind,
   formatBytes,
   getMediaBlob,
@@ -186,15 +192,27 @@ export default function PublicReportPage() {
     e.target.value = ''
     setMsg('')
     let used = media.reduce((s, m) => s + (m.size || 0), 0)
-    for (const file of files) {
-      const kind = attachmentKind(file.type)
+    const preparedBatch: PreparedMedia[] = []
+    for (const raw of files) {
+      let prepared: PreparedMedia
+      try {
+        prepared = await prepareMediaUpload(raw, {
+          maxVideoBytes: Math.min(MAX_VIDEO_UPLOAD_BYTES, MAX_REPORT_MEDIA_BYTES - used),
+          maxBytes: MAX_REPORT_MEDIA_BYTES - used,
+        })
+      } catch (err) {
+        setMsg(err instanceof Error ? err.message : 'Не удалось обработать файл')
+        break
+      }
+      const file = prepared.file
+      const kind = attachmentKind(file.type || raw.type)
       if (kind === 'file') {
-        setMsg(`«${file.name}» — нужны фото или видео`)
+        setMsg(`«${raw.name}» — нужны фото или видео`)
         continue
       }
       if (used + file.size > MAX_REPORT_MEDIA_BYTES) {
         setMsg(
-          `Лимит вложений ${formatBytes(MAX_REPORT_MEDIA_BYTES)} на отчёт. Сейчас ${formatBytes(used)}, «${file.name}» не помещается.`,
+          `Лимит вложений ${formatBytes(MAX_REPORT_MEDIA_BYTES)} на отчёт. Сейчас ${formatBytes(used)}, «${raw.name}» не помещается.`,
         )
         break
       }
@@ -208,9 +226,12 @@ export default function PublicReportPage() {
         kind,
       }
       used += file.size
+      preparedBatch.push(prepared)
       setMedia((prev) => [...prev, meta])
       setPreviews((prev) => ({ ...prev, [id]: URL.createObjectURL(file) }))
     }
+    const note = formatCompressNote(preparedBatch)
+    if (note) setMsg(`Вложение: ${note}`)
   }
 
   function removeMedia(id: string) {
@@ -245,7 +266,8 @@ export default function PublicReportPage() {
     }
     setBusy(true)
     setMsg(media.length ? 'Отправка отчёта и фото…' : 'Отправка отчёта…')
-    const HARD_UI_MS = 55_000
+    // Safety net above saveDailyReportAsync budget (35 s) — always leave «Отправка…».
+    const HARD_UI_MS = 40_000
     try {
       const payload = {
         token,
@@ -477,8 +499,8 @@ export default function PublicReportPage() {
               «ждал доставку» — это в проблемы).
             </li>
             <li>
-              <strong>Фото/видео:</strong> до 5 МБ суммарно · лучше результат работ и проблемные
-              места.
+              <strong>Фото/видео:</strong> до 5 МБ суммарно (фото сжимаются автоматически) ·
+              лучше результат работ и проблемные места.
             </li>
             <li>
               <strong>Проблемы:</strong> чего не хватает, вопросы к офису, риски срыва срока.

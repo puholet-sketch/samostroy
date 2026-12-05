@@ -1,5 +1,6 @@
 /** Passport / registration scans: metadata in client card, binary in IDB (+ API disk). */
 
+import { prepareMediaUpload } from './mediaCompress'
 import {
   deleteMediaBlob,
   formatBytes,
@@ -85,12 +86,21 @@ export async function attachClientScan(
   if (!isAllowedScanMime(file.type || '')) {
     throw new Error('Нужны изображение или PDF')
   }
-  if (file.size > MAX_CLIENT_SCAN_BYTES) {
+  let upload = file
+  const mimeIn = (file.type || '').toLowerCase()
+  if (mimeIn.startsWith('image/')) {
+    const prepared = await prepareMediaUpload(file, {
+      maxBytes: MAX_CLIENT_SCAN_BYTES,
+      targetBytes: 1.2 * 1024 * 1024,
+      maxSide: 2000,
+    })
+    upload = prepared.file
+  } else if (file.size > MAX_CLIENT_SCAN_BYTES) {
     throw new Error(`Файл больше ${formatBytes(MAX_CLIENT_SCAN_BYTES)}`)
   }
   const id = newScanId(clientId, kind)
-  const mime = file.type || 'application/octet-stream'
-  await putMediaBlob(id, file)
+  const mime = upload.type || 'application/octet-stream'
+  await putMediaBlob(id, upload)
 
   let remote = false
   if (isClientScansApiConfigured()) {
@@ -99,10 +109,10 @@ export async function attachClientScan(
         id,
         clientId,
         kind,
-        name: file.name,
+        name: upload.name,
         mime,
-        size: file.size,
-      }, file)
+        size: upload.size,
+      }, upload)
       remote = true
     } catch (e) {
       console.warn('client scan upload failed, kept in IndexedDB', e)
@@ -112,9 +122,9 @@ export async function attachClientScan(
   return {
     id,
     kind,
-    name: file.name,
+    name: upload.name,
     mime,
-    size: file.size,
+    size: upload.size,
     uploadedAt: new Date().toISOString(),
     remote,
   }

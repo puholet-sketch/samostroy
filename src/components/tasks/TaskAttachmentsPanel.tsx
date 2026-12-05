@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import type { TaskAttachment } from '../../services/types'
 import {
+  formatCompressNote,
+  MAX_VIDEO_UPLOAD_BYTES,
+  prepareMediaUpload,
+  type PreparedMedia,
+} from '../../lib/mediaCompress'
+import {
   MAX_ATTACHMENT_BYTES,
   attachmentKind,
   deleteMediaBlob,
@@ -86,6 +92,7 @@ export default function TaskAttachmentsPanel({
   const inputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
 
   async function onFilesSelected(e: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? [])
@@ -93,21 +100,32 @@ export default function TaskAttachmentsPanel({
     if (!files.length || !writable) return
 
     setError('')
+    setInfo('')
     setUploading(true)
     try {
       const added: TaskAttachment[] = []
-      for (const file of files) {
-        if (file.size > MAX_ATTACHMENT_BYTES) {
-          setError(`«${file.name}» больше ${formatBytes(MAX_ATTACHMENT_BYTES)}`)
+      const preparedBatch: PreparedMedia[] = []
+      let lastErr = ''
+      for (const raw of files) {
+        let prepared: PreparedMedia
+        try {
+          prepared = await prepareMediaUpload(raw, {
+            maxBytes: MAX_ATTACHMENT_BYTES,
+            maxVideoBytes: Math.min(MAX_VIDEO_UPLOAD_BYTES, MAX_ATTACHMENT_BYTES),
+          })
+        } catch (err) {
+          lastErr = err instanceof Error ? err.message : `«${raw.name}» не принят`
           continue
         }
-        const kind = attachmentKind(file.type || 'application/octet-stream')
+        const file = prepared.file
+        const kind = attachmentKind(file.type || raw.type || 'application/octet-stream')
         if (kind === 'file') {
-          setError(`«${file.name}»: нужны фото или видео`)
+          lastErr = `«${raw.name}»: нужны фото или видео`
           continue
         }
         const id = newAttId()
         await putMediaBlob(id, file)
+        preparedBatch.push(prepared)
         added.push({
           id,
           name: file.name,
@@ -121,6 +139,9 @@ export default function TaskAttachmentsPanel({
       if (added.length) {
         await onChange([...attachments, ...added])
       }
+      if (lastErr) setError(lastErr)
+      const note = formatCompressNote(preparedBatch)
+      if (note) setInfo(note)
     } catch {
       setError('Не удалось сохранить файл')
     } finally {
@@ -168,10 +189,11 @@ export default function TaskAttachmentsPanel({
 
       <p className="text-xs text-gray-500">
         Файлы хранятся в браузере (IndexedDB), в JSON только метаданные. До{' '}
-        {formatBytes(MAX_ATTACHMENT_BYTES)} на файл.
+        {formatBytes(MAX_ATTACHMENT_BYTES)} на файл; фото сжимаются автоматически.
       </p>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
+      {info && !error && <p className="text-sm text-emerald-700">{info}</p>}
 
       {attachments.length === 0 ? (
         <p className="text-sm text-gray-400">Пока нет вложений</p>

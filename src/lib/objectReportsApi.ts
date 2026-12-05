@@ -18,10 +18,22 @@ async function fetchWithTimeout(
   input: string,
   init: RequestInit & { timeoutMs?: number; logKind?: string } = {},
 ): Promise<Response> {
-  const { timeoutMs = DEFAULT_TIMEOUT_MS, logKind = 'object-reports-api', ...rest } = init
+  const {
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    logKind = 'object-reports-api',
+    signal: outerSignal,
+    ...rest
+  } = init
   const ctrl = new AbortController()
   const timeoutMsg = `таймаут ${Math.round(timeoutMs / 1000)} с`
   let timer = 0
+  const onOuterAbort = () => ctrl.abort()
+  if (outerSignal) {
+    if (outerSignal.aborted) {
+      throw new Error(timeoutMsg)
+    }
+    outerSignal.addEventListener('abort', onOuterAbort, { once: true })
+  }
   const timeoutPromise = new Promise<never>((_, reject) => {
     timer = window.setTimeout(() => {
       ctrl.abort()
@@ -37,7 +49,8 @@ async function fetchWithTimeout(
   } catch (e) {
     if (
       (e instanceof DOMException && e.name === 'AbortError') ||
-      (e instanceof Error && e.message.startsWith('таймаут'))
+      (e instanceof Error && e.message.startsWith('таймаут')) ||
+      outerSignal?.aborted
     ) {
       logFetchFailure({ kind: logKind, url: input, error: new Error(timeoutMsg) })
       throw new Error(timeoutMsg)
@@ -46,6 +59,7 @@ async function fetchWithTimeout(
     throw e
   } finally {
     window.clearTimeout(timer)
+    outerSignal?.removeEventListener('abort', onOuterAbort)
   }
 }
 
@@ -86,6 +100,7 @@ export async function fetchObjectReportsRemote(token: string): Promise<ObjectDai
 
 export async function postObjectReportRemote(
   report: ObjectDailyReport,
+  opts?: { signal?: AbortSignal; timeoutMs?: number },
 ): Promise<ObjectDailyReport> {
   const cfg = loadFeedbackApiConfig()
   if (!isFeedbackApiConfigured(cfg)) {
@@ -96,7 +111,8 @@ export async function postObjectReportRemote(
     method: 'POST',
     headers: headers(cfg.token, { 'Content-Type': 'application/json' }),
     body: JSON.stringify(report),
-    timeoutMs: 25_000,
+    timeoutMs: opts?.timeoutMs ?? 15_000,
+    signal: opts?.signal,
     logKind: 'object-reports-post',
   })
   if (!res.ok) {
@@ -142,30 +158,46 @@ export async function postControlLinkRemote(link: ControlLink): Promise<ControlL
 export async function uploadReportMediaRemote(
   meta: ReportMediaMeta,
   blob: Blob,
+  opts?: { signal?: AbortSignal; timeoutMs?: number },
 ): Promise<{ id: string; ok: boolean }> {
   const cfg = loadFeedbackApiConfig()
   if (!isFeedbackApiConfigured(cfg)) {
     throw new Error('API не настроен')
   }
-  const fd = new FormData()
-  fd.append('id', meta.id)
-  fd.append('name', meta.name)
-  fd.append('mime', meta.mime || blob.type || 'application/octet-stream')
-  fd.append('kind', meta.kind)
-  fd.append('file', blob, meta.name || meta.id)
   const url = `${cfg.baseUrl}/api/object-report-media`
-  const res = await fetchWithTimeout(url, {
-    method: 'POST',
-    headers: headers(cfg.token),
-    body: fd,
-    // Free LHR is slow; hard-cap so UI never hangs on «…»
-    timeoutMs: 20_000,
-    logKind: 'object-report-media-post',
-  })
-  if (!res.ok) {
-    await assertOk(res, 'object-report-media-post', 'POST media')
+  const buildFd = () => {
+    const fd = new FormData()
+    fd.append('id', meta.id)
+    fd.append('name', meta.name)
+    fd.append('mime', meta.mime || blob.type || 'application/octet-stream')
+    fd.append('kind', meta.kind)
+    fd.append('file', blob, meta.name || meta.id)
+    return fd
   }
-  return (await res.json()) as { id: string; ok: boolean }
+  const attempt = async (timeoutMs: number) => {
+    const res = await fetchWithTimeout(url, {
+      method: 'POST',
+      headers: headers(cfg.token),
+      body: buildFd(),
+      // Free LHR is slow; hard-cap so UI never hangs on «…»
+      timeoutMs,
+      signal: opts?.signal,
+      logKind: 'object-report-media-post',
+    })
+    if (!res.ok) {
+      await assertOk(res, 'object-report-media-post', 'POST media')
+    }
+    return (await res.json()) as { id: string; ok: boolean }
+  }
+  const timeoutMs = opts?.timeoutMs ?? 18_000
+  try {
+    return await attempt(timeoutMs)
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : ''
+    // One retry for flaky tunnel (not after hard timeout / abort).
+    if (msg.startsWith('таймаут') || opts?.signal?.aborted) throw e
+    return await attempt(Math.min(timeoutMs, 12_000))
+  }
 }
 
 export async function fetchReportMediaRemote(id: string): Promise<Blob | null> {
