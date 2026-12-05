@@ -8,6 +8,7 @@ import {
   prepareMediaUpload,
   type PreparedMedia,
 } from '../../lib/mediaCompress'
+import { loadClients } from '../../lib/clients'
 import {
   attachmentKind,
   formatBytes,
@@ -81,13 +82,32 @@ export default function PublicReportPage() {
   const fileRef = useRef<HTMLInputElement>(null)
 
   // Залогиненный с доступом к контролю — форма внутри AppShell
+  // (прораб чужого объекта остаётся на публичной странице → отказ ниже)
   useEffect(() => {
-    if (embedded || !token || loading || !permissionsReady) return
-    if (user && can('object_control')) {
-      const qs = searchParams.toString()
-      navigate(`/control/report/${token}${qs ? `?${qs}` : ''}`, { replace: true })
-    }
-  }, [embedded, token, user, can, loading, permissionsReady, navigate, searchParams])
+    if (embedded || !token || loading || !permissionsReady || !link) return
+    if (!user || !can('object_control')) return
+    const assigned =
+      link.foremanUserId ||
+      (link.clientId && link.objectId
+        ? loadClients()
+            .find((c) => c.id === link.clientId)
+            ?.objects.find((o) => o.id === link.objectId)?.foremanUserId
+        : '') ||
+      ''
+    if (user.role === 'foreman' && (!assigned || assigned !== user.id)) return
+    const qs = searchParams.toString()
+    navigate(`/control/report/${token}${qs ? `?${qs}` : ''}`, { replace: true })
+  }, [
+    embedded,
+    token,
+    link,
+    user,
+    can,
+    loading,
+    permissionsReady,
+    navigate,
+    searchParams,
+  ])
 
   const [workerName, setWorkerName] = useState('')
   const [workDone, setWorkDone] = useState('')
@@ -320,8 +340,34 @@ export default function PublicReportPage() {
     }
   }
 
+  const assignedForemanId = (() => {
+    if (!link) return ''
+    if (link.foremanUserId) return link.foremanUserId
+    if (!link.clientId || !link.objectId) return ''
+    const client = loadClients().find((c) => c.id === link.clientId)
+    return client?.objects.find((o) => o.id === link.objectId)?.foremanUserId || ''
+  })()
+
+  /** Залогиненный прораб — только свой объект; токен без логина остаётся основным секретом. */
+  const foremanMismatch =
+    Boolean(user) &&
+    user?.role === 'foreman' &&
+    Boolean(assignedForemanId) &&
+    assignedForemanId !== user.id
+
+  const foremanUnassigned =
+    Boolean(user) && user?.role === 'foreman' && !assignedForemanId
+
   // Публичная страница: пока редиректим в shell — не мигать формой
-  if (!embedded && !loading && permissionsReady && user && can('object_control')) {
+  if (
+    !embedded &&
+    !loading &&
+    permissionsReady &&
+    user &&
+    can('object_control') &&
+    !foremanMismatch &&
+    !foremanUnassigned
+  ) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center bg-gray-50 px-4">
         <p className="text-sm text-gray-500">Открываем форму в CRM…</p>
@@ -333,6 +379,18 @@ export default function PublicReportPage() {
     return (
       <div className="flex min-h-[40vh] items-center justify-center bg-gray-50 px-4">
         <p className="text-sm text-gray-600">Ссылка недействительна</p>
+      </div>
+    )
+  }
+
+  if (foremanMismatch || foremanUnassigned) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center bg-violet-50/80 px-4">
+        <p className="max-w-sm text-center text-sm text-violet-900">
+          {foremanUnassigned
+            ? 'На объект не назначен прораб — форма недоступна.'
+            : 'Эта ссылка привязана к другому прорабу.'}
+        </p>
       </div>
     )
   }

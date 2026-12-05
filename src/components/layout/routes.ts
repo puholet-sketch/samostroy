@@ -58,6 +58,7 @@ export function routeTitle(pathname: string): string {
 /** Стартовый раздел после входа */
 export function homePathForUser(user: User): string {
   if (user.role === 'foreman') return '/control'
+  if (user.role === 'manager') return '/clients'
   if (user.role === 'developer') return '/updates'
   const mods = user.allowedModules
   if (mods && mods.length === 1) {

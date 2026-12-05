@@ -1,6 +1,7 @@
 export type Role =
   | 'owner'
   | 'developer'
+  | 'manager'
   | 'seller'
   | 'foreman'
   | 'builder'

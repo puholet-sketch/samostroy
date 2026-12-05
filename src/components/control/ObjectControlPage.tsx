@@ -2,6 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { RiArrowLeftSLine, RiArrowRightSLine, RiQuestionLine } from '@remixicon/react'
 import {
+  clientVisibleInControlForForeman,
+  filterClientsForUser,
+  filterObjectsForControl,
+} from '../../lib/clientAcl'
+import {
   loadClients,
   matchClientSearch,
   type ClientCard,
@@ -219,23 +224,6 @@ function monthsForViewYear(
   const cm = now.getMonth()
   const prev = cm === 0 ? { year: cy - 1, month: 11 } : { year: cy, month: cm - 1 }
   return [prev, { year: cy, month: cm }]
-}
-
-/**
- * Прораб видит клиентов, где `client.prorab` совпадает с именем или логином
- * текущего пользователя (подстрока, без регистра). Пустой prorab — не свой.
- */
-function clientMatchesForeman(
-  client: ClientCard,
-  user: { name?: string; login?: string } | null | undefined,
-): boolean {
-  const prorab = (client.prorab || '').trim().toLowerCase()
-  if (!prorab || !user) return false
-  const name = (user.name || '').trim().toLowerCase()
-  const login = (user.login || '').trim().toLowerCase()
-  const hit = (needle: string) =>
-    Boolean(needle) && (prorab === needle || prorab.includes(needle) || needle.includes(prorab))
-  return hit(name) || hit(login)
 }
 
 const WEEKDAYS = ['п', 'в', 'с', 'ч', 'п', 'с', 'в']
@@ -460,6 +448,7 @@ function useObjectControlReports(
       objectId: object.id,
       objectTitle: object.title || object.address,
       objectAddress: object.address,
+      foremanUserId: object.foremanUserId,
     })
   }, [client, object])
 
@@ -602,31 +591,32 @@ export default function ObjectControlPage() {
     setPeriodTo(next.to > today ? today : next.to)
   }
 
-  /** Клиенты с ≥1 issued repair в реестре; у прораба — только свои. */
+  /** Клиенты с ≥1 issued repair; менеджер — свои; прораб — с назначением на объект. */
   const inWorkClients = useMemo(() => {
-    const withRepair = clients.filter(clientHasIssuedRepair)
-    const excluded = clients.length - withRepair.length
+    const scoped = filterClientsForUser(clients, user)
+    const withRepair = scoped.filter(clientHasIssuedRepair)
+    const excluded = scoped.length - withRepair.length
     if (excluded > 0) {
-      const sample = clients
+      const sample = scoped
         .filter((c) => !clientHasIssuedRepair(c))
         .slice(0, 5)
         .map((c) => ({ id: c.id, name: c.name || '' }))
       logDocs('control.carousel.filter', {
-        totalClients: clients.length,
+        totalClients: scoped.length,
         withIssuedRepair: withRepair.length,
         excluded,
         reason: 'no kind=repair in issued_docs registry',
         excludedSample: sample,
       })
     }
-    if (!isForeman) return withRepair
-    return withRepair.filter((c) => clientMatchesForeman(c, user))
+    if (!isForeman || !user) return withRepair
+    return withRepair.filter((c) => clientVisibleInControlForForeman(c, user))
   }, [clients, isForeman, user])
 
   function clientPickerEmptyMessage(): string {
     if (inWorkClients.length === 0) {
       return isForeman
-        ? 'Нет объектов ремонта в реестре, закреплённых за вами (поле «Прораб» у клиента)'
+        ? 'Нет объектов с назначением на вас (прораб на объекте в карточке клиента)'
         : 'Нет клиентов с выпущенным договором ремонта в реестре'
     }
     return 'Ничего не найдено — в списке только клиенты с договором ремонта'
@@ -639,10 +629,11 @@ export default function ObjectControlPage() {
     return i >= 0 ? i : 0
   }, [inWorkClients, clientId])
 
-  const inWorkObjects: ClientObject[] = useMemo(
-    () => (client ? repairRegistryObjects(client) : []),
-    [client],
-  )
+  const inWorkObjects: ClientObject[] = useMemo(() => {
+    if (!client) return []
+    const repairObjs = repairRegistryObjects(client)
+    return filterObjectsForControl(repairObjs, user)
+  }, [client, user])
 
   const slideIndex = useMemo(() => {
     const i = inWorkObjects.findIndex((o) => o.id === objectId)
@@ -677,6 +668,7 @@ export default function ObjectControlPage() {
 
   async function copyForemanLink() {
     if (!focusedLink || typeof window === 'undefined') return
+    if (!focusedObject?.foremanUserId) return
     const shareUrl = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}/report/${focusedLink.token}`
     await navigator.clipboard.writeText(shareUrl)
     setCopiedLink(true)
@@ -1130,8 +1122,13 @@ export default function ObjectControlPage() {
                     <button
                       type="button"
                       onClick={() => void copyForemanLink()}
-                      className={`${btnSoftPrimaryCls} shrink-0 !px-2.5 whitespace-nowrap`}
-                      title="Скопировать ссылку формы для прораба"
+                      disabled={!focusedObject?.foremanUserId}
+                      className={`${btnSoftPrimaryCls} shrink-0 !px-2.5 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50`}
+                      title={
+                        focusedObject?.foremanUserId
+                          ? 'Скопировать ссылку формы для назначенного прораба'
+                          : 'Сначала назначьте прораба на объект в карточке клиента'
+                      }
                     >
                       {copiedLink ? 'Скопировано' : 'Ссылка прорабу'}
                     </button>

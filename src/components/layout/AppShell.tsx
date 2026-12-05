@@ -59,6 +59,7 @@ function ColoredIcon({ ink, Icon }: NavIcon) {
 const ROLE_LABEL: Record<string, string> = {
   owner: 'Владелец',
   developer: 'Разработчик',
+  manager: 'Менеджер',
   seller: 'Продавец',
   foreman: 'Прораб',
   builder: 'Строитель',

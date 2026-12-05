@@ -35,5 +35,15 @@
     "phone": "",
     "active": true,
     "allowedModules": ["object_control"]
+  },
+  {
+    "id": "u-manager-1",
+    "login": "manager",
+    "password": "manager123",
+    "name": "Менеджер",
+    "role": "manager",
+    "phone": "",
+    "active": true,
+    "allowedModules": ["clients", "documents", "object_control", "updates"]
   }
 ]

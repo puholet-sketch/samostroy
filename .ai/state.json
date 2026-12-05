@@ -2,14 +2,14 @@
   "v": 4,
   "updated": "2026-12-05",
   "status": "active",
-  "goal": "cv: repair-only download + media compress + report sync",
-  "next": "CDN check after gh-pages; verify report upload on site",
+  "goal": "cw: per-object foreman ACL + manager role",
+  "next": "Commit + GITHUB_PAGES deploy; smoke foreman assign + manager scope",
   "blockers": [],
   "hot_files": [
-    "src/components/documents/RepairWizardPage.tsx",
-    "src/lib/mediaCompress.ts",
-    "src/lib/objectReports.ts",
-    "src/components/control/PublicReportPage.tsx",
+    "src/lib/clientAcl.ts",
+    "src/lib/clients.ts",
+    "src/components/control/ObjectControlPage.tsx",
+    "src/components/clients/ClientCardPage.tsx",
     "data/changelog.json"
   ]
 }

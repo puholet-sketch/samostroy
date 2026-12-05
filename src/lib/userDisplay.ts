@@ -4,6 +4,7 @@ import type { Role, User } from '../services/types'
 export const ASSIGNABLE_ROLES: Role[] = [
   'owner',
   'developer',
+  'manager',
   'seller',
   'foreman',
   'builder',

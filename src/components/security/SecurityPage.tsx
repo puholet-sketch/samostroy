@@ -62,6 +62,11 @@ const ROLE_OPTS: { id: Role; label: string; defaultModules: ModuleKey[] }[] = [
     defaultModules: ['updates', 'object_control'],
   },
   {
+    id: 'manager',
+    label: 'Менеджер',
+    defaultModules: ['clients', 'documents', 'object_control', 'updates'],
+  },
+  {
     id: 'foreman',
     label: 'Прораб',
     defaultModules: ['object_control'],
@@ -230,7 +235,7 @@ export default function SecurityPage() {
     <div className="space-y-3">
       <p className={uiMutedCls}>
         Роли: владелец (полный контур), разработчик (обновления / контроль, без PII клиентов),
-        прораб (контроль объекта).
+        менеджер (свои клиенты), прораб (контроль объекта).
       </p>
 
       <div className="flex flex-wrap gap-0.5 border-b border-gray-200">

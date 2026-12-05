@@ -10,6 +10,7 @@ import {
 import { RiAttachment2, RiCloseLine } from '@remixicon/react'
 import { useAuth } from '../../contexts/AuthContext'
 import { usePageHeaderActions, usePageHeaderMeta } from '../../contexts/PageHeaderContext'
+import { canAssignObjectForeman, canViewClient } from '../../lib/clientAcl'
 import {
   CHANNEL_OPTIONS,
   deleteClient,
@@ -18,6 +19,8 @@ import {
   type ClientCard,
   type ClientObject,
 } from '../../lib/clients'
+import { api } from '../../services/api'
+import type { User } from '../../services/types'
 import {
   attachClientScan,
   CLIENT_SCAN_ACCEPT,
@@ -263,6 +266,7 @@ export default function ClientCardPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const isOwner = user?.role === 'owner'
+  const [foremanUsers, setForemanUsers] = useState<User[]>([])
   const [clients, setClients] = useState<ClientCard[]>(() => {
     const loaded = loadClients()
     const seed = (location.state as ClientCardLocationState | null)?.seedClient
@@ -332,6 +336,23 @@ export default function ClientCardPage() {
     }, 80)
     return () => window.clearTimeout(t)
   }, [focusObjectId, active, client?.id])
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const list = await api.users.list()
+        if (!cancelled) {
+          setForemanUsers(list.filter((u) => u.active && u.role === 'foreman'))
+        }
+      } catch {
+        if (!cancelled) setForemanUsers([])
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   /** Wizard «Добавить объект»: create once, focus, strip flag from URL. */
   useEffect(() => {
@@ -451,6 +472,10 @@ export default function ClientCardPage() {
         </Link>
       </Panel>
     )
+  }
+
+  if (!canViewClient(user, client)) {
+    return <Navigate to="/clients" replace />
   }
 
   if (!section || !CLIENT_SECTIONS.some((s) => s.id === section)) {
@@ -989,6 +1014,46 @@ export default function ClientCardPage() {
                           />
                           В работе
                         </label>
+                      </Field>
+                      <Field label="Прораб на объекте" className="sm:col-span-2 lg:col-span-1">
+                        {canAssignObjectForeman(user, client) ? (
+                          <select
+                            className={`${inputCls} border-violet-100 bg-violet-50/70 text-violet-950`}
+                            value={o.foremanUserId || ''}
+                            title="Учётка прораба для Контроля и ссылки отчёта"
+                            onChange={(e) => {
+                              const fid = e.target.value || undefined
+                              const named = foremanUsers.find((u) => u.id === fid)
+                              const objects = client.objects.map((row) =>
+                                row.id === o.id ? { ...row, foremanUserId: fid } : row,
+                              )
+                              patch({
+                                objects,
+                                ...(named?.name ? { prorab: named.name } : {}),
+                              })
+                            }}
+                          >
+                            <option value="">Не назначен</option>
+                            {foremanUsers.map((u) => (
+                              <option key={u.id} value={u.id}>
+                                {u.name || u.login}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input
+                            className={`${inputCls} cursor-default bg-gray-50 text-gray-700`}
+                            readOnly
+                            disabled
+                            value={
+                              foremanUsers.find((u) => u.id === o.foremanUserId)?.name ||
+                              (o.foremanUserId ? 'Назначен' : 'Не назначен')
+                            }
+                          />
+                        )}
+                        <span className="mt-0.5 block text-[11px] leading-snug text-violet-700/70">
+                          Без назначения объект скрыт у всех прорабов в Контроле
+                        </span>
                       </Field>
                     </div>
                   </div>

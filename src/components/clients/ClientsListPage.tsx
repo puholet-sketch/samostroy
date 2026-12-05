@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { flushSync } from 'react-dom'
+import { useAuth } from '../../contexts/AuthContext'
 import { usePageHeaderActions } from '../../contexts/PageHeaderContext'
+import { filterClientsForUser } from '../../lib/clientAcl'
 import {
   CHANNEL_OPTIONS,
   emptyClient,
@@ -100,6 +102,7 @@ const VIEWPORT_FILL =
 
 export default function ClientsListPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [clients, setClients] = useState<ClientCard[]>(() => loadClients())
   const [qName, setQName] = useState('')
   const [qPhone, setQPhone] = useState('')
@@ -144,7 +147,11 @@ export default function ClientsListPage() {
    * navigate on the next macrotask.
    */
   const addClient = useCallback(() => {
-    const row = emptyClient({ name: 'Новый клиент', tag: 'лид' })
+    const row = emptyClient({
+      name: 'Новый клиент',
+      tag: 'лид',
+      createdBy: user?.id,
+    })
     const to = `/clients/${row.id}/main`
     flushSync(() => {
       setClients((prev) => {
@@ -161,7 +168,7 @@ export default function ClientsListPage() {
     window.setTimeout(() => {
       navigate(to, { state: { seedClient: row } })
     }, 0)
-  }, [navigate])
+  }, [navigate, user?.id])
 
   const headerBtn = useMemo(
     () => (
@@ -187,7 +194,8 @@ export default function ClientsListPage() {
             .filter(Boolean),
         )
       : null
-    const matched = clients.filter((c) => {
+    const scoped = filterClientsForUser(clients, user)
+    const matched = scoped.filter((c) => {
       if (!matchClientFilters(c, { name: qName, phone: qPhone, channel: qChannel })) {
         return false
       }
@@ -200,7 +208,7 @@ export default function ClientsListPage() {
       return true
     })
     return sortClientsRecentFirst(matched)
-  }, [clients, qName, qPhone, qChannel, onlyInWork, onlyWithDocs, inWorkObjectCounts])
+  }, [clients, user, qName, qPhone, qChannel, onlyInWork, onlyWithDocs, inWorkObjectCounts])
 
   /** Сколько строк помещается в высоту скролл-контейнера (ResizeObserver). */
   useEffect(() => {

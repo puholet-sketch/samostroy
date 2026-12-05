@@ -41,6 +41,8 @@ export type ControlLink = {
   objectId: string
   objectTitle: string
   objectAddress: string
+  /** Прораб, которому выдана ссылка (сверка при логине; токен — основной секрет) */
+  foremanUserId?: string
 }
 
 const LINKS_KEY = 'samostroy:control_links_v2'
@@ -127,24 +129,28 @@ export function getOrCreateControlLink(opts: {
   objectId: string
   objectTitle: string
   objectAddress: string
+  foremanUserId?: string
 }): ControlLink {
   const list = loadLinks()
   const found = list.find(
     (l) => l.clientId === opts.clientId && l.objectId === opts.objectId,
   )
+  const nextForeman = opts.foremanUserId || undefined
   if (found) {
     const updated: ControlLink = {
       ...found,
       objectTitle: opts.objectTitle || found.objectTitle,
       objectAddress: opts.objectAddress || found.objectAddress,
+      foremanUserId: nextForeman ?? found.foremanUserId,
     }
     if (
       updated.objectTitle !== found.objectTitle ||
-      updated.objectAddress !== found.objectAddress
+      updated.objectAddress !== found.objectAddress ||
+      updated.foremanUserId !== found.foremanUserId
     ) {
       saveLinks(list.map((l) => (l.token === found.token ? updated : l)))
+      void syncControlLinkRemote(updated)
     }
-    void syncControlLinkRemote(updated)
     return updated
   }
   const link: ControlLink = {
@@ -153,6 +159,7 @@ export function getOrCreateControlLink(opts: {
     objectId: opts.objectId,
     objectTitle: opts.objectTitle || 'Объект',
     objectAddress: opts.objectAddress || '',
+    foremanUserId: nextForeman,
   }
   list.push(link)
   saveLinks(list)

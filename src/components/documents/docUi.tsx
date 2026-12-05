@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
+import { filterClientsForUser } from '../../lib/clientAcl'
 import { loadClients, type ClientCard, type ClientObject } from '../../lib/clients'
 import { PhoneActions } from '../ui/PhoneActions'
 
@@ -297,7 +299,12 @@ export function isWizardGateMessage(msg: string): boolean {
 }
 
 export function useClientObjectPicker(initialClientId = '', initialObjectId = '') {
-  const [clients, setClients] = useState(() => loadClients())
+  const { user } = useAuth()
+  const [clientsRaw, setClientsRaw] = useState(() => loadClients())
+  const clients = useMemo(
+    () => filterClientsForUser(clientsRaw, user),
+    [clientsRaw, user],
+  )
   const [q, setQ] = useState('')
   const [clientId, setClientId] = useState(initialClientId)
   const [objectId, setObjectId] = useState(initialObjectId)
@@ -313,7 +320,7 @@ export function useClientObjectPicker(initialClientId = '', initialObjectId = ''
   const selectedObject = objects.find((o) => o.id === objectId) ?? null
 
   function reloadClients() {
-    setClients(loadClients())
+    setClientsRaw(loadClients())
   }
 
   function pickClient(c: ClientCard) {

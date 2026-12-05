@@ -41,15 +41,32 @@ export class JsonRepository implements IRepository {
   async getUsers(): Promise<User[]> {
     // v4: phone on users for TG / deadline notify
     const seed = usersSeed as User[]
+    const mergeMissingSeed = (list: User[]): User[] => {
+      const byId = new Map(list.map((u) => [u.id, u]))
+      let changed = false
+      for (const s of seed) {
+        if (!byId.has(s.id)) {
+          byId.set(s.id, {
+            ...s,
+            phone: typeof s.phone === 'string' ? s.phone : '',
+          })
+          changed = true
+        }
+      }
+      const next = [...byId.values()]
+      if (changed) save('users_v4', next)
+      return next
+    }
     try {
       const rawV4 = localStorage.getItem(PREFIX + 'users_v4')
       if (rawV4) {
         const parsed = JSON.parse(rawV4) as User[]
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((u) => ({
+          const normalized = parsed.map((u) => ({
             ...u,
             phone: typeof u.phone === 'string' ? u.phone : '',
           }))
+          return mergeMissingSeed(normalized)
         }
       }
     } catch {
@@ -61,8 +78,9 @@ export class JsonRepository implements IRepository {
       phone: typeof (u as User).phone === 'string' ? (u as User).phone : '',
       name: u.id === 'u-owner' && (!u.name || u.name === 'Владелец') ? 'Даниил' : u.name,
     }))
-    save('users_v4', migrated)
-    return migrated
+    const withSeed = mergeMissingSeed(migrated)
+    save('users_v4', withSeed)
+    return withSeed
   }
 
   async saveUsers(users: User[]): Promise<void> {

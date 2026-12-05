@@ -22,6 +22,7 @@ const PRIORITY_LABEL: Record<TaskPriority, string> = {
 const ROLE_LABEL: Record<string, string> = {
   owner: 'Директор',
   developer: 'Разработчик',
+  manager: 'Менеджер',
   seller: 'Продавец',
   foreman: 'Прораб',
   builder: 'Строитель',

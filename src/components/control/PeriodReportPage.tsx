@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
+import { filterClientsForUser } from '../../lib/clientAcl'
 import { loadClients } from '../../lib/clients'
 import {
   buildPeriodReportRows,
@@ -92,6 +94,7 @@ function SummaryStats({ rows }: { rows: PeriodReportRow[] }) {
 }
 
 export default function PeriodReportPage() {
+  const { user } = useAuth()
   const [params] = useSearchParams()
   const defaults = defaultPeriodRange()
   const from = parseIso(params.get('from'), defaults.from)
@@ -122,7 +125,14 @@ export default function PeriodReportPage() {
     }
     return base
   })
-  const clients = useMemo(() => loadClients(), [])
+  const clients = useMemo(
+    () => filterClientsForUser(loadClients(), user),
+    [user],
+  )
+  const allowedClientIds = useMemo(
+    () => new Set(clients.map((c) => c.id)),
+    [clients],
+  )
   const objects = useMemo(() => {
     const c = clients.find((x) => x.id === filters.clientId)
     return c?.objects ?? []
@@ -139,8 +149,10 @@ export default function PeriodReportPage() {
         objectId: filters.objectId || undefined,
         reportPresence: filters.reportPresence,
         onlyInWork: filters.onlyInWork,
+        allowedClientIds:
+          user?.role === 'manager' ? allowedClientIds : undefined,
       }),
-    [from, to, filters],
+    [from, to, filters, user?.role, allowedClientIds],
   )
 
   const scopedObjectLabel = useMemo(() => {

@@ -131,6 +131,8 @@ export type BuildPeriodReportOpts = {
   /** '' | 'has' | 'missing' */
   reportPresence?: '' | 'has' | 'missing'
   onlyInWork?: boolean
+  /** ACL менеджера: только эти clientId (сироты без clientId отбрасываются) */
+  allowedClientIds?: ReadonlySet<string>
 }
 
 /**
@@ -173,6 +175,11 @@ export function buildPeriodReportRows(
   }
   if (opts.onlyInWork) {
     objects = objects.filter((o) => inWorkKeys.has(`${o.clientId}:${o.objectId}`))
+  }
+  if (opts.allowedClientIds) {
+    objects = objects.filter(
+      (o) => o.clientId && opts.allowedClientIds!.has(o.clientId),
+    )
   }
 
   const rows: PeriodReportRow[] = []

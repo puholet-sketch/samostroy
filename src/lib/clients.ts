@@ -15,6 +15,8 @@ export type ClientObject = {
   startDate: string
   /** Статус «в работе» */
   inWork: boolean
+  /** Учётка роли «прораб», закреплённая за объектом (Контроль + ссылка отчёта) */
+  foremanUserId?: string
 }
 
 export const CHANNEL_OPTIONS = ['Соцсети', 'Маркетолог', 'Рекомендация', 'Сайт', 'Другое'] as const
@@ -82,6 +84,8 @@ export type ClientCard = {
   /** Момент создания (для сортировки «недавно добавленные») */
   createdAt: string
   updatedAt: string
+  /** User id создателя карточки (менеджер ведущий / ACL) */
+  createdBy?: string
 }
 
 export const emptyClient = (partial?: Partial<ClientCard>): ClientCard => ({

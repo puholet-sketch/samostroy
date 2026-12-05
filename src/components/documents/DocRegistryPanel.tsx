@@ -1,6 +1,8 @@
 import { EllipsisHorizontalIcon } from '@heroicons/react/24/outline'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../../contexts/AuthContext'
+import { filterClientsForUser } from '../../lib/clientAcl'
 import { loadClients } from '../../lib/clients'
 import {
   formatCalcVersionChipLabel,
@@ -58,6 +60,7 @@ const CLIENTS_STORAGE_KEY = 'samostroy:client_cards_v4'
 
 /** Full contracts registry: filters + table. Row / ⋯ → modal card. */
 export default function DocRegistryPanel() {
+  const { user } = useAuth()
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const kindParam = params.get('kind') || ''
@@ -76,8 +79,8 @@ export default function DocRegistryPanel() {
 
   const clients = useMemo(() => {
     void tick
-    return loadClients()
-  }, [tick])
+    return filterClientsForUser(loadClients(), user)
+  }, [tick, user])
 
   useEffect(() => {
     const cid = params.get('clientId') || ''
@@ -151,17 +154,26 @@ export default function DocRegistryPanel() {
     [kind, clientId, objectId, tick],
   )
 
+  const allowedClientIds = useMemo(
+    () => new Set(clients.map((c) => c.id)),
+    [clients],
+  )
+
   const docsFiltered = useMemo(() => {
-    if (!q.trim()) return docs
+    const scoped =
+      user?.role === 'manager'
+        ? docs.filter((d) => !d.clientId || allowedClientIds.has(d.clientId))
+        : docs
+    if (!q.trim()) return scoped
     const s = q.trim().toLowerCase()
-    return docs.filter((d) =>
+    return scoped.filter((d) =>
       [d.title, d.contractNumber, d.objectAddress, d.stageName, d.id]
         .filter(Boolean)
         .join(' ')
         .toLowerCase()
         .includes(s),
     )
-  }, [docs, q])
+  }, [docs, q, user?.role, allowedClientIds])
 
   /** Newest creation first (createdAt), independent of docDate / kind rank from listIssuedDocs. */
   const docsSorted = useMemo(() => {

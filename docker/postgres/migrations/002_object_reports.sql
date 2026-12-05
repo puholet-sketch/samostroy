@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS control_links (
   object_id TEXT NOT NULL DEFAULT '',
   object_title TEXT NOT NULL DEFAULT '',
   object_address TEXT NOT NULL DEFAULT '',
+  foreman_user_id TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

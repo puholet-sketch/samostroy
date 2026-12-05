@@ -57,6 +57,7 @@ function rowToLink(row) {
     objectId: row.object_id ?? '',
     objectTitle: row.object_title ?? '',
     objectAddress: row.object_address ?? '',
+    foremanUserId: row.foreman_user_id || undefined,
   }
 }
 
@@ -224,13 +225,14 @@ function createPgStore(databaseUrl, imgDir) {
       const now = new Date().toISOString()
       await pool.query(
         `insert into control_links (
-          token, client_id, object_id, object_title, object_address, created_at, updated_at
-        ) values ($1,$2,$3,$4,$5,$6,$7)
+          token, client_id, object_id, object_title, object_address, foreman_user_id, created_at, updated_at
+        ) values ($1,$2,$3,$4,$5,$6,$7,$8)
         on conflict (token) do update set
           client_id = excluded.client_id,
           object_id = excluded.object_id,
           object_title = excluded.object_title,
           object_address = excluded.object_address,
+          foreman_user_id = excluded.foreman_user_id,
           updated_at = excluded.updated_at
         `,
         [
@@ -239,6 +241,7 @@ function createPgStore(databaseUrl, imgDir) {
           link.objectId ?? '',
           link.objectTitle ?? '',
           link.objectAddress ?? '',
+          link.foremanUserId ?? '',
           now,
           now,
         ],

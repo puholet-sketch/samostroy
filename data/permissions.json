@@ -91,8 +91,8 @@
     },
     "developer": {
       "clients": {
-        "read": false,
-        "write": false
+        "read": true,
+        "write": true
       },
       "calculator": {
         "read": false,
@@ -222,6 +222,76 @@
       },
       "reports_finance": {
         "read": false,
+        "write": false
+      },
+      "feedback": {
+        "read": false,
+        "write": false
+      }
+    },
+    "manager": {
+      "clients": {
+        "read": true,
+        "write": true
+      },
+      "calculator": {
+        "read": true,
+        "write": true
+      },
+      "documents": {
+        "read": true,
+        "write": true
+      },
+      "object_control": {
+        "read": true,
+        "write": true
+      },
+      "security": {
+        "read": false,
+        "write": false
+      },
+      "updates": {
+        "read": true,
+        "write": false
+      },
+      "dashboard": {
+        "read": true,
+        "write": false
+      },
+      "objects": {
+        "read": true,
+        "write": true
+      },
+      "pipeline": {
+        "read": true,
+        "write": false
+      },
+      "map": {
+        "read": true,
+        "write": true
+      },
+      "tasks": {
+        "read": true,
+        "write": true
+      },
+      "daily_reports": {
+        "read": false,
+        "write": false
+      },
+      "checklist": {
+        "read": true,
+        "write": true
+      },
+      "reports_ops": {
+        "read": false,
+        "write": false
+      },
+      "reports_sales": {
+        "read": true,
+        "write": false
+      },
+      "reports_finance": {
+        "read": true,
         "write": false
       },
       "feedback": {
