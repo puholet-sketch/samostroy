@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom'
 import { RiAttachment2, RiCloseLine } from '@remixicon/react'
 import { useAuth } from '../../contexts/AuthContext'
 import { usePageHeaderActions, usePageHeaderMeta } from '../../contexts/PageHeaderContext'
@@ -245,13 +252,31 @@ function ScanAttachField({
   )
 }
 
+type ClientCardLocationState = {
+  seedClient?: ClientCard
+}
+
 export default function ClientCardPage() {
   const { id, section } = useParams<{ id: string; section?: string }>()
   const [searchParams] = useSearchParams()
+  const location = useLocation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const isOwner = user?.role === 'owner'
-  const [clients, setClients] = useState<ClientCard[]>(() => loadClients())
+  const [clients, setClients] = useState<ClientCard[]>(() => {
+    const loaded = loadClients()
+    const seed = (location.state as ClientCardLocationState | null)?.seedClient
+    if (seed?.id && !loaded.some((c) => c.id === seed.id)) {
+      const next = [seed, ...loaded]
+      try {
+        saveClients(next)
+      } catch {
+        /* ignore */
+      }
+      return next
+    }
+    return loaded
+  })
   const [saveMsg, setSaveMsg] = useState('')
   const [cardDocId, setCardDocId] = useState('')
   const skipAutosaveMsg = useRef(true)
@@ -262,6 +287,28 @@ export default function ClientCardPage() {
   const addObjectHandled = useRef('')
 
   const active = (CLIENT_SECTIONS.some((s) => s.id === section) ? section : 'main') as ClientSection
+
+  /** Safari: if deferred navigate wins the race, ensure this id exists in state/storage. */
+  useEffect(() => {
+    if (!id) return
+    setClients((prev) => {
+      if (prev.some((c) => c.id === id)) return prev
+      const loaded = loadClients()
+      if (loaded.some((c) => c.id === id)) return loaded
+      const seed = (location.state as ClientCardLocationState | null)?.seedClient
+      if (seed?.id === id) {
+        const next = [seed, ...loaded]
+        try {
+          saveClients(next)
+        } catch {
+          /* ignore */
+        }
+        return next
+      }
+      return loaded
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when opening another card
+  }, [id])
 
   const client = useMemo(() => clients.find((c) => c.id === id) ?? null, [clients, id])
 

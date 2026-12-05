@@ -85,7 +85,7 @@ export type ClientCard = {
 }
 
 export const emptyClient = (partial?: Partial<ClientCard>): ClientCard => ({
-  id: `c${Date.now()}`,
+  id: partial?.id ?? `c${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
   fizurlico: 'fiz',
   name: '',
   email: '',

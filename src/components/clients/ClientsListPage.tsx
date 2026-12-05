@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { flushSync } from 'react-dom'
 import { usePageHeaderActions } from '../../contexts/PageHeaderContext'
 import {
   CHANNEL_OPTIONS,
@@ -136,14 +137,31 @@ export default function ClientsListPage() {
     saveClients(clients)
   }, [clients])
 
-  function addClient() {
+  /**
+   * Safari/WebKit: sync setState + navigate in the same click from a header
+   * button (ported via context) often keeps the URL on /clients while state
+   * already shows «Новый клиент». Persist first, flush the list update, then
+   * navigate on the next macrotask.
+   */
+  const addClient = useCallback(() => {
     const row = emptyClient({ name: 'Новый клиент', tag: 'лид' })
-    const next = [row, ...clients]
-    setClients(next)
-    saveClients(next)
-    setPage(1)
-    navigate(`/clients/${row.id}/main`)
-  }
+    const to = `/clients/${row.id}/main`
+    flushSync(() => {
+      setClients((prev) => {
+        const next = [row, ...prev]
+        try {
+          saveClients(next)
+        } catch {
+          /* private mode / quota — card still gets row via location.state */
+        }
+        return next
+      })
+      setPage(1)
+    })
+    window.setTimeout(() => {
+      navigate(to, { state: { seedClient: row } })
+    }, 0)
+  }, [navigate])
 
   const headerBtn = useMemo(
     () => (
@@ -155,8 +173,7 @@ export default function ClientsListPage() {
         + Новый клиент
       </button>
     ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [clients],
+    [addClient],
   )
   usePageHeaderActions(headerBtn)
 

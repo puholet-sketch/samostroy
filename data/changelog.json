@@ -1,5 +1,32 @@
 [
   {
+    "id": "2026-12-05-cu",
+    "at": "2026-12-05T18:29:35+03:00",
+    "title": "Safari: переход в карточку нового клиента",
+    "items": [
+      {
+        "section": "Клиенты",
+        "text": "«+ Новый клиент» в Safari: flushSync + отложенный navigate, seedClient в state карточки"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-12-05 · Safari new-client navigate"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-12-05-cu",
+        "href": "/updates/2026-12-05-cu",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-12-04-ct",
     "at": "2026-12-04T19:00:00+03:00",
     "title": "Inter + высоты контролов + mobile",
