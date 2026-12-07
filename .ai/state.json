@@ -1,9 +1,9 @@
 {
   "v": 4,
   "updated": "2026-12-07",
-  "status": "active",
-  "goal": "cx: deploy vzapare.ru apex base / + api hostname",
-  "next": "Verify live vzapare.ru assets + api-config after CDN",
+  "status": "done",
+  "goal": "cx shipped: vzapare.ru apex base / + api.vzapare.ru",
+  "next": "Smoke CRM on https://vzapare.ru (login, clients, control)",
   "blockers": [],
   "hot_files": [
     "vite.config.ts",
