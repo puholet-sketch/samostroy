@@ -1,9 +1,9 @@
 {
   "v": 4,
   "updated": "2026-12-08",
-  "status": "active",
-  "goal": "cz deploy: login no demo + help contacts",
-  "next": "Commit + GITHUB_PAGES build + push gh-pages",
+  "status": "done",
+  "goal": "cz shipped: login no demo + Max/WA/TG help",
+  "next": "Smoke login page on vzapare.ru: empty fields, no demo hint, help links",
   "blockers": [],
   "hot_files": [
     "src/components/auth/LoginPage.tsx",
