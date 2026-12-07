@@ -39,34 +39,58 @@ function save<T>(key: string, value: T): void {
 
 export class JsonRepository implements IRepository {
   async getUsers(): Promise<User[]> {
-    // v4: phone on users for TG / deadline notify
+    // v4: phone on users for TG / deadline notify.
+    // Accounts are people (N per role). Do not re-inject deleted seed rows on every read.
     const seed = usersSeed as User[]
-    const mergeMissingSeed = (list: User[]): User[] => {
+
+    const withPhone = (u: User): User => ({
+      ...u,
+      phone: typeof u.phone === 'string' ? u.phone : '',
+    })
+
+    /** First migration only: fill missing seed ids (developer/manager/foreman demos). */
+    const mergeMissingSeedOnce = (list: User[]): User[] => {
       const byId = new Map(list.map((u) => [u.id, u]))
-      let changed = false
+      const logins = new Set(list.map((u) => u.login.toLowerCase()))
       for (const s of seed) {
-        if (!byId.has(s.id)) {
-          byId.set(s.id, {
-            ...s,
-            phone: typeof s.phone === 'string' ? s.phone : '',
-          })
-          changed = true
-        }
+        if (byId.has(s.id) || logins.has(s.login.toLowerCase())) continue
+        byId.set(s.id, withPhone(s))
+        logins.add(s.login.toLowerCase())
       }
-      const next = [...byId.values()]
-      if (changed) save('users_v4', next)
+      return [...byId.values()]
+    }
+
+    /** Safety net: never leave the store without an owner (seed Даниил). */
+    const ensureOwner = (list: User[]): User[] => {
+      if (list.some((u) => u.role === 'owner')) return list
+      const seedOwner = seed.find((s) => s.role === 'owner') ?? seed.find((s) => s.id === 'u-owner')
+      if (!seedOwner) return list
+      const loginKey = seedOwner.login.toLowerCase()
+      const byLogin = list.findIndex((u) => u.login.toLowerCase() === loginKey)
+      let next: User[]
+      if (byLogin >= 0) {
+        next = list.map((u, i) =>
+          i === byLogin ? { ...u, role: 'owner', active: true } : u,
+        )
+      } else {
+        const byId = list.findIndex((u) => u.id === seedOwner.id)
+        next =
+          byId >= 0
+            ? list.map((u, i) =>
+                i === byId ? { ...u, role: 'owner', active: true } : u,
+              )
+            : [...list, withPhone(seedOwner)]
+      }
+      save('users_v4', next)
       return next
     }
+
     try {
       const rawV4 = localStorage.getItem(PREFIX + 'users_v4')
       if (rawV4) {
         const parsed = JSON.parse(rawV4) as User[]
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const normalized = parsed.map((u) => ({
-            ...u,
-            phone: typeof u.phone === 'string' ? u.phone : '',
-          }))
-          return mergeMissingSeed(normalized)
+          return ensureOwner(parsed.map(withPhone))
         }
       }
     } catch {
@@ -74,11 +98,10 @@ export class JsonRepository implements IRepository {
     }
     const legacy = load('users_v3', seed)
     const migrated = (Array.isArray(legacy) ? legacy : seed).map((u) => ({
-      ...u,
-      phone: typeof (u as User).phone === 'string' ? (u as User).phone : '',
+      ...withPhone(u as User),
       name: u.id === 'u-owner' && (!u.name || u.name === 'Владелец') ? 'Даниил' : u.name,
     }))
-    const withSeed = mergeMissingSeed(migrated)
+    const withSeed = ensureOwner(mergeMissingSeedOnce(migrated))
     save('users_v4', withSeed)
     return withSeed
   }

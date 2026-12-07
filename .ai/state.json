@@ -1,15 +1,15 @@
 {
   "v": 4,
-  "updated": "2026-12-07",
-  "status": "done",
-  "goal": "cx shipped: vzapare.ru apex base / + api.vzapare.ru",
-  "next": "Smoke CRM on https://vzapare.ru (login, clients, control)",
+  "updated": "2026-12-08",
+  "status": "active",
+  "goal": "Deploy 2026-12-08-cy: multi-user × 4 roles",
+  "next": "Build GITHUB_PAGES=1 and push gh-pages",
   "blockers": [],
   "hot_files": [
-    "vite.config.ts",
-    "public/api-config.json",
     "data/changelog.json",
     "src/lib/buildStamp.ts",
-    "data/releases/2026-12-07-cx.md"
+    "data/releases/2026-12-08-cy.md",
+    "src/components/security/SecurityPage.tsx",
+    "src/services/repository/JsonRepository.ts"
   ]
 }

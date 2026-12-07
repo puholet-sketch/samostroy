@@ -1,14 +1,11 @@
 import type { Role, User } from '../services/types'
 
-/** Роли, которым можно назначать задачи (не клиент). */
+/** Роли сотрудников CRM (ровно 4; legacy seller/builder/… в типе остаются для старых данных). */
 export const ASSIGNABLE_ROLES: Role[] = [
   'owner',
   'developer',
   'manager',
-  'seller',
   'foreman',
-  'builder',
-  'supervisor',
 ]
 
 export function isAssignableUser(user: User): boolean {

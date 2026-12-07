@@ -1,2 +1,2 @@
 /** Visible in Updates + feedback metadata; bump on every Pages deploy. */
-export const BUILD_STAMP = '2026-12-07 · vzapare.ru apex'
+export const BUILD_STAMP = '2026-12-08 · multi-user roles'

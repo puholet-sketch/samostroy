@@ -12,21 +12,25 @@
 
 ## Роли
 
+Ровно 4 роли; учёток (людей) может быть много — у каждой одна роль. Прорабов и менеджеров — сколько нужно.
+
 | Роль | Смысл |
 |------|--------|
-| `owner` | Полный контур: клиенты, договоры, безопасность, замечания… |
-| `developer` | Внутренние инструменты в том же CRM: замечания (full), обновления (read), опц. контроль объекта (read); без PII клиентов |
-| `foreman` | Только `object_control` (+ форма отчёта в shell); старт `/control` |
+| `owner` | Полный контур: клиенты, договоры, безопасность, замечания… Минимум один; последнего нельзя удалить/снять |
+| `developer` | Обновления / контроль, без PII клиентов |
+| `manager` | Свои клиенты (`createdBy`) |
+| `foreman` | Контроль объекта по назначению (`foremanUserId`); старт `/control` |
 
-Модули назначаются чекбоксами на учётку (`ModuleKey` в `services/types`).
+Модули: пресет роли при смене роли; уже сохранённые `allowedModules` на учётке не затираются при открытии.
 
-Демо: `developer` / `developer123`.
+Демо-сиды: `owner`/`owner123` (Даниил), `developer`/`developer123`, `foreman`/`foreman123`, `manager`/`manager123`.
 
 ## Данные
 
 | Что | Где |
 |-----|-----|
 | Пользователи (seed) | `data/users.json` |
+| Пользователи (runtime) | localStorage `samostroy:v1:users_v4` (не Postgres) |
 | Права / шаблоны | `data/permissions.json` |
 | Сессия | localStorage `samostroy:session` |
 | Feedback API URL/token | localStorage / env (см. feedback.md) |

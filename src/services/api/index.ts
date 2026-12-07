@@ -61,11 +61,27 @@ export const api = {
     saveAll: (users: User[]) => repository.saveUsers(users),
     findByLogin: async (login: string) => {
       const users = await repository.getUsers()
-      return users.find((u) => u.login === login && u.active) ?? null
+      const key = login.trim().toLowerCase()
+      return users.find((u) => u.login.toLowerCase() === key && u.active) ?? null
     },
     upsert: async (user: User) => {
       const users = await repository.getUsers()
+      const loginKey = user.login.trim().toLowerCase()
+      const loginTaken = users.some(
+        (u) => u.login.toLowerCase() === loginKey && u.id !== user.id,
+      )
+      if (loginTaken) {
+        throw new Error('Такой логин уже занят')
+      }
       const idx = users.findIndex((u) => u.id === user.id)
+      const prev = idx >= 0 ? users[idx] : null
+      if (prev?.role === 'owner') {
+        const owners = users.filter((u) => u.role === 'owner')
+        const demoting = user.role !== 'owner' || !user.active
+        if (demoting && owners.length <= 1) {
+          throw new Error('Нужен хотя бы один активный владелец')
+        }
+      }
       if (idx >= 0) users[idx] = user
       else users.push(user)
       await repository.saveUsers(users)
@@ -73,6 +89,13 @@ export const api = {
     },
     remove: async (id: string) => {
       const users = await repository.getUsers()
+      const target = users.find((u) => u.id === id)
+      if (target?.role === 'owner') {
+        const owners = users.filter((u) => u.role === 'owner')
+        if (owners.length <= 1) {
+          throw new Error('Нельзя удалить последнего владельца')
+        }
+      }
       await repository.saveUsers(users.filter((u) => u.id !== id))
     },
   },

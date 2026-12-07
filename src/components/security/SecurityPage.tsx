@@ -170,8 +170,18 @@ export default function SecurityPage() {
   }
 
   function onRoleChange(role: Role) {
-    const def = ROLE_OPTS.find((r) => r.id === role)?.defaultModules ?? []
-    setForm((f) => ({ ...f, role, allowedModules: [...def] }))
+    setForm((f) => {
+      // Смена роли → пресет модулей; повторный выбор той же роли не затирает overrides.
+      if (normalizeSecurityRole(f.role) === role) return { ...f, role }
+      const def = ROLE_OPTS.find((r) => r.id === role)?.defaultModules ?? []
+      return { ...f, role, allowedModules: [...def] }
+    })
+  }
+
+  function isLastOwner(id: string | null | undefined): boolean {
+    if (!id) return false
+    const owners = users.filter((u) => u.role === 'owner')
+    return owners.length <= 1 && owners.some((u) => u.id === id)
   }
 
   async function onSubmit(e: FormEvent) {
@@ -189,6 +199,13 @@ export default function SecurityPage() {
       if (role !== 'owner') {
         const i = mods.indexOf('security')
         if (i >= 0) mods.splice(i, 1)
+      }
+      const prev = editingId ? users.find((u) => u.id === editingId) : undefined
+      if (prev?.role === 'owner' && isLastOwner(prev.id)) {
+        if (role !== 'owner' || !form.active) {
+          setMsg('Нужен хотя бы один активный владелец')
+          return
+        }
       }
       const row: User = {
         id: editingId || `u-${Date.now()}`,
@@ -212,6 +229,8 @@ export default function SecurityPage() {
       await reload()
       selectAccount(row)
       setMsg(wasCreate ? 'Учётная запись создана' : 'Учётная запись обновлена')
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : String(err))
     } finally {
       setBusy(false)
     }
@@ -222,11 +241,19 @@ export default function SecurityPage() {
       setMsg('Нельзя удалить свою учётную запись')
       return
     }
+    if (isLastOwner(id)) {
+      setMsg('Нельзя удалить последнего владельца')
+      return
+    }
     if (!confirm('Удалить учётную запись?')) return
-    await api.users.remove(id)
-    await reload()
-    if (editingId === id) clearPane()
-    setMsg('Удалено')
+    try {
+      await api.users.remove(id)
+      await reload()
+      if (editingId === id) clearPane()
+      setMsg('Удалено')
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : String(err))
+    }
   }
 
   const inputCls = inputCompactCls
@@ -234,8 +261,9 @@ export default function SecurityPage() {
   return (
     <div className="space-y-3">
       <p className={uiMutedCls}>
-        Роли: владелец (полный контур), разработчик (обновления / контроль, без PII клиентов),
-        менеджер (свои клиенты), прораб (контроль объекта).
+        Учётки — это люди: сколько угодно записей, у каждой одна из 4 ролей. Роли: владелец
+        (полный контур), разработчик (обновления / контроль, без PII клиентов), менеджер (свои
+        клиенты), прораб (контроль объекта). Прорабов и менеджеров можно заводить много.
       </p>
 
       <div className="flex flex-wrap gap-0.5 border-b border-gray-200">
@@ -280,6 +308,7 @@ export default function SecurityPage() {
               {users.map((u) => {
                 const selected = pane === 'edit' && editingId === u.id
                 const role = roleLabel(normalizeSecurityRole(u.role))
+                const deleteBlocked = u.id === me?.id || isLastOwner(u.id)
                 return (
                   <li key={u.id} className="flex items-center gap-2 py-1.5">
                     <button
@@ -303,6 +332,14 @@ export default function SecurityPage() {
                     </button>
                     <button
                       type="button"
+                      disabled={deleteBlocked}
+                      title={
+                        u.id === me?.id
+                          ? 'Нельзя удалить свою учётную запись'
+                          : isLastOwner(u.id)
+                            ? 'Нельзя удалить последнего владельца'
+                            : undefined
+                      }
                       className={`${btnDangerCls} ${settingsActionBtnCls}`}
                       onClick={(e) => {
                         e.stopPropagation()
