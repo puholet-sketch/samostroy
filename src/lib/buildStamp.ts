@@ -1,2 +1,2 @@
 /** Visible in Updates + feedback metadata; bump on every Pages deploy. */
-export const BUILD_STAMP = '2026-12-05 · foreman ACL + manager'
+export const BUILD_STAMP = '2026-12-07 · vzapare.ru apex'

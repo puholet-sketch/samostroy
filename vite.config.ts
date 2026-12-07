@@ -36,13 +36,26 @@ function spaGithubPagesFallback(): Plugin {
       if (!existsSync(indexHtml)) return
       copyFileSync(indexHtml, join(outDir, '404.html'))
       writeFileSync(join(outDir, '.nojekyll'), '')
+      // Preserve custom domain when publishing gh-pages (file can be wiped otherwise).
+      if (process.env.GITHUB_PAGES === '1') {
+        writeFileSync(join(outDir, 'CNAME'), 'vzapare.ru\n')
+      }
     },
   }
 }
 
+/** Primary host: custom domain vzapare.ru (apex → base `/`).
+ * Optional project-pages path: GITHUB_PAGES_BASE=/samostroy/ with GITHUB_PAGES=1.
+ */
+function pagesBase(): string {
+  if (process.env.GITHUB_PAGES !== '1') return '/'
+  const override = process.env.GITHUB_PAGES_BASE?.trim()
+  if (override) return override.endsWith('/') ? override : `${override}/`
+  return '/'
+}
+
 export default defineConfig({
-  // GitHub Pages: /samostroy/ ; локально и preview: /
-  base: process.env.GITHUB_PAGES === '1' ? '/samostroy/' : '/',
+  base: pagesBase(),
   plugins: [react(), localCrmSeedApi(), spaGithubPagesFallback()],
   resolve: {
     alias: {

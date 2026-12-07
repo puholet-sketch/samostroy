@@ -17,7 +17,7 @@ MVP CRM для ремонта: карточка клиента → догово�
 | Медиа | IndexedDB (`src/lib/mediaStore.ts`) + диск API | фото/видео отчётов, скрины замечаний, сканы паспорта (`client-scans`) |
 | Local API | `bots/feedback-bot/` (+ Docker `api`) | REST: feedback + object reports + control links + client-scans; Telegram notify |
 | СУБД (local) | `docker-compose.yml` → Postgres 16 `:5433` | durable store замечаний и дневных отчётов |
-| Деплой | GitHub Pages (`gh-pages`) | статика; `GITHUB_PAGES=1` → base `/samostroy/` |
+| Деплой | GitHub Pages (`gh-pages`) | статика; primary `vzapare.ru`; `GITHUB_PAGES=1` → base `/` (опц. `GITHUB_PAGES_BASE=/samostroy/`) |
 
 ## Роли (MVP UI)
 

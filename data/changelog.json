@@ -1,5 +1,41 @@
 [
   {
+    "id": "2026-12-07-cx",
+    "at": "2026-12-07T23:56:12+03:00",
+    "title": "Кастомный домен vzapare.ru + API hostname",
+    "items": [
+      {
+        "section": "Деплой",
+        "text": "Primary host vzapare.ru: Vite base `/` при GITHUB_PAGES=1 (опц. GITHUB_PAGES_BASE=/samostroy/)"
+      },
+      {
+        "section": "API",
+        "text": "public/api-config.json → https://api.vzapare.ru"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-12-07 · vzapare.ru apex; CNAME vzapare.ru в dist при Pages-сборке"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-12-07-cx",
+        "href": "/updates/2026-12-07-cx",
+        "kind": "app"
+      },
+      {
+        "label": "Архитектура",
+        "href": "docs/architecture.md",
+        "kind": "repo"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-12-05-cw",
     "at": "2026-12-05T18:40:19+03:00",
     "title": "Прораб на объекте + роль менеджера",
