@@ -1,5 +1,40 @@
 [
   {
+    "id": "2026-12-08-cz",
+    "at": "2026-12-08T00:40:00+03:00",
+    "title": "Вход без демо-учёток + помощь разработчика",
+    "items": [
+      {
+        "section": "Вход",
+        "text": "Поля логина и пароля пустые; autocomplete отключён (форма autoComplete=off, пароль new-password)"
+      },
+      {
+        "section": "Вход",
+        "text": "Убрана подсказка с демо-учётками owner/manager/foreman"
+      },
+      {
+        "section": "Вход",
+        "text": "Футер помощи: Max · WhatsApp · Telegram @puholet (+79773639300)"
+      },
+      {
+        "section": "Сборка",
+        "text": "BUILD_STAMP 2026-12-08 · login help contacts"
+      }
+    ],
+    "docs": [
+      {
+        "label": "Релиз 2026-12-08-cz",
+        "href": "/updates/2026-12-08-cz",
+        "kind": "app"
+      },
+      {
+        "label": "Модуль обновлений",
+        "href": "docs/modules/updates.md",
+        "kind": "repo"
+      }
+    ]
+  },
+  {
     "id": "2026-12-08-cy",
     "at": "2026-12-08T00:30:00+03:00",
     "title": "Много учёток × 4 роли + защита владельца",

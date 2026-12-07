@@ -1,15 +1,14 @@
 {
   "v": 4,
   "updated": "2026-12-08",
-  "status": "done",
-  "goal": "cy shipped: multi-user × 4 roles + last-owner",
-  "next": "Smoke: add 2nd foreman in Settings → Учётки; assign on client object",
+  "status": "active",
+  "goal": "cz deploy: login no demo + help contacts",
+  "next": "Commit + GITHUB_PAGES build + push gh-pages",
   "blockers": [],
   "hot_files": [
-    "src/components/security/SecurityPage.tsx",
-    "src/services/repository/JsonRepository.ts",
-    "src/services/api/index.ts",
+    "src/components/auth/LoginPage.tsx",
     "data/changelog.json",
+    "data/releases/2026-12-08-cz.md",
     "src/lib/buildStamp.ts"
   ]
 }
